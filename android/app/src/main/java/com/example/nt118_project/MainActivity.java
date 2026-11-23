@@ -13,6 +13,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.databinding.ActivityMainBinding;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.badge.BadgeWatcher;
 import com.example.nt118_project.ui.common.ScreenTransitions;
 
@@ -60,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
         // Server trả 401: phiên đã bị xóa trong AuthInterceptor, đưa người dùng về màn đăng nhập
         App.container().session.sessionExpired().observe(this, event -> {
             if (event != null && event.consume() != null && !App.container().session.isLoggedIn()) {
-                Toast.makeText(this, R.string.session_expired, Toast.LENGTH_LONG).show();
+                Notice.show(this, R.string.session_expired, Toast.LENGTH_LONG);
                 navController().navigate(R.id.login, null,
                         new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
             }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="path_locked_rim">#1F2836</color>
+    <color name="app_orange_soft">#3D2E12</color>
+    <color name="app_teal_soft">#12352F</color>
+    <color name="app_purple_soft">#2A2350</color>
+    <color name="cover_start">#2A5BC4</color>
+    <color name="cover_end">#173A86</color>
+</resources>

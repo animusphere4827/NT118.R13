@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi cho bản làm mới Trang chủ, Lộ trình và Hồ sơ -->
+<resources>
+    <!-- Lộ trình -->
+    <string name="path_unit_index">PHẦN %1$d</string>
+    <string name="path_unit_progress">%1$d/%2$d bài</string>
+    <string name="path_start">BẮT ĐẦU</string>
+    <string name="path_summary">%1$d/%2$d bài đã xong · học lần lượt trong từng phần</string>
+
+    <!-- Trang chủ -->
+    <string name="home_continue_button">Học tiếp</string>
+    <string name="home_finished_button">Làm đề thi thử</string>
+    <string name="home_path_progress">%1$d/%2$d bài · %3$d%%</string>
+    <string name="home_streak_title">%1$d ngày liên tiếp</string>
+    <string name="home_streak_title_unknown">Chuỗi ngày học</string>
+    <string name="home_streak_hint_today">Hôm nay bạn đã học rồi, giữ lửa nhé!</string>
+    <string name="home_streak_hint_todo">Học một bài hôm nay để giữ chuỗi.</string>
+    <string name="home_streak_day_done">%1$s, đã học</string>
+    <string name="home_streak_day_todo">%1$s, chưa học</string>
+    <string-array name="home_week_days">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+    <string name="home_section_news">Tin tức tiếng Anh</string>
+
+    <!-- Bài bị khoá -->
+    <string name="locked_title">“%1$s” đang khoá</string>
+    <string name="locked_body">Học xong bài “%1$s” ở phía trên để mở khoá bài này.</string>
+    <string name="locked_go">Học “%1$s”</string>
+    <string name="locked_later">Để sau</string>
+
+    <!-- Chúc mừng sau bài -->
+    <string name="done_title">Tuyệt vời!</string>
+    <string name="done_body">Bạn vừa hoàn thành “%1$s”.</string>
+    <string name="done_body_many">Bạn vừa hoàn thành %1$d bài mới.</string>
+    <string name="done_progress">%1$d/%2$d</string>
+    <string name="done_progress_caption">bài lộ trình</string>
+    <string name="done_streak">%1$d ngày</string>
+    <string name="done_streak_unknown">…</string>
+    <string name="done_streak_caption">chuỗi ngày học</string>
+    <string name="done_next">Học tiếp: %1$s</string>
+    <string name="done_finished">Xem đề thi thử</string>
+    <string name="done_later">Để sau</string>
+
+    <!-- Vuốt thẻ flashcard -->
+    <string name="swipe_known">ĐÃ THUỘC</string>
+    <string name="swipe_again">ÔN LẠI</string>
+    <string name="swipe_hint">Chạm để lật · vuốt phải: đã thuộc · vuốt trái: ôn lại</string>
+    <string name="swipe_action_known">Đánh dấu đã thuộc</string>
+    <string name="swipe_action_again">Đánh dấu cần ôn lại</string>
+
+    <!-- Thanh tab -->
+    <string name="tab_profile_unread">%1$s, %2$d thông báo chưa đọc</string>
+
+    <!-- Hồ sơ -->
+    <string name="profile_group_study">HỌC TẬP</string>
+    <string name="profile_group_account">TÀI KHOẢN</string>
+</resources>

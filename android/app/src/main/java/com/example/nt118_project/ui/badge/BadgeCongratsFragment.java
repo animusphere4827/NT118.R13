@@ -16,6 +16,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.data.remote.dto.BadgeDto;
 import com.example.nt118_project.common.ServerTime;
 import com.example.nt118_project.databinding.FragmentBadgeCongratsBinding;
@@ -100,12 +101,12 @@ public class BadgeCongratsFragment extends Fragment {
             }
             binding.btnFeature.setEnabled(true);
             if (r.isSuccess()) {
-                Toast.makeText(requireContext(), getString(R.string.badge_featured, badge.name), Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), getString(R.string.badge_featured, badge.name), Toast.LENGTH_SHORT);
                 if (!nav.popBackStack(R.id.profile, false)) {
                     nav.navigate(R.id.profile);
                 }
             } else {
-                Toast.makeText(requireContext(), r.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), r.message, Toast.LENGTH_LONG);
             }
         });
     }

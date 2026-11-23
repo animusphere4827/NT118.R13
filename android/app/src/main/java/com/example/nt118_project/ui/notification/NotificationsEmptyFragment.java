@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.ScreenFragment;
 
 /** Chưa có thông báo. "Về Trang chủ" nối qua tag; nút cài đặt giờ nhắc học chưa có API nên chỉ báo. */
@@ -17,6 +18,6 @@ public class NotificationsEmptyFragment extends ScreenFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         view.findViewById(R.id.btnSettings).setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.notif_settings_soon, Toast.LENGTH_SHORT).show());
+                Notice.show(requireContext(), R.string.notif_settings_soon, Toast.LENGTH_SHORT));
     }
 }

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.common.StateView;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.data.remote.dto.BadgeDto;
@@ -46,8 +47,8 @@ public class BadgesFragment extends Fragment {
             if (badge.unlocked) {
                 nav.navigate(R.id.badge_congrats, BadgeCongratsFragment.args(badge));
             } else {
-                Toast.makeText(requireContext(), getString(R.string.badge_locked_hint, badge.description,
-                        badge.progress, badge.target), Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), getString(R.string.badge_locked_hint, badge.description,
+                        badge.progress, badge.target), Toast.LENGTH_LONG);
             }
         });
         binding.rvBadges.setLayoutManager(new GridLayoutManager(requireContext(), 3));

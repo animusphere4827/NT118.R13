@@ -9,5 +9,5 @@
     android:textColor="@color/app_text"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
+    android:foreground="@drawable/fg_ripple_sm"
     style="@style/Text.Body" />

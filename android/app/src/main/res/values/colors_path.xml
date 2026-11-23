@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu từng phần trong lộ trình (mặt nút / gờ dưới), xoay vòng theo thứ tự phần -->
+    <color name="path_blue">#2F6FED</color>
+    <color name="path_blue_rim">#1E4FB8</color>
+    <color name="path_teal">#0E9F8F</color>
+    <color name="path_teal_rim">#0A766A</color>
+    <color name="path_purple">#7C5CFA</color>
+    <color name="path_purple_rim">#5A3ED6</color>
+    <color name="path_orange">#F08A24</color>
+    <color name="path_orange_rim">#C26A12</color>
+    <!-- Bài đã xong: vàng như huy chương -->
+    <color name="path_gold">#FFC531</color>
+    <color name="path_gold_rim">#E09E00</color>
+    <color name="path_locked_rim">#C5CEDA</color>
+    <!-- Nền nhạt cho icon lửa của chuỗi ngày học -->
+    <color name="app_orange_soft">#FFF1DA</color>
+    <color name="app_teal_soft">#DDF3F0</color>
+    <color name="app_purple_soft">#ECE7FF</color>
+    <!-- Ảnh bìa hồ sơ: chuyển màu xanh -->
+    <color name="cover_start">#3B7BF5</color>
+    <color name="cover_end">#1E4FB8</color>
+</resources>

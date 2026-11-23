@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.common.StateView;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.data.remote.dto.NotificationDto;
@@ -115,7 +116,7 @@ public class NotificationsFragment extends Fragment {
         viewModel.message().observe(getViewLifecycleOwner(), e -> {
             String m = e.consume();
             if (m != null) {
-                Toast.makeText(requireContext(), m, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), m, Toast.LENGTH_LONG);
             }
         });
         viewModel.reload();

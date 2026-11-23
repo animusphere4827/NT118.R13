@@ -28,7 +28,8 @@
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent">
         <LinearLayout
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_width="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical">
@@ -96,9 +97,10 @@
                         android:maxLength="150"
                         android:imeOptions="actionSearch" />
                     <ImageButton
+                android:scaleType="center"
                         android:id="@+id/btnClearQuery"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:src="@drawable/ic_x"
                         app:tint="@color/app_text_secondary"

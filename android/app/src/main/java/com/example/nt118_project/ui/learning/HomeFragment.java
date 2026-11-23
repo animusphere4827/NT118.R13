@@ -1,15 +1,27 @@
 package com.example.nt118_project.ui.learning;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -31,6 +43,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TimeZone;
 import java.util.Date;
 import java.util.Calendar;
 import java.util.Locale;
@@ -39,7 +55,7 @@ import static com.example.nt118_project.learning.StudyJson.number;
 import static com.example.nt118_project.learning.StudyJson.rows;
 import static com.example.nt118_project.learning.StudyJson.value;
 
-/** Trang chủ (L1.3): bài đang học, streak, tiến độ lộ trình, bài báo mới (vuốt ngang) và lối vào các luồng học. */
+/** Trang chủ (L1.3): thẻ Học tiếp theo màu phần đang học, chuỗi ngày học theo tuần, bài báo mới và lưới luyện tập. */
 public class HomeFragment extends Fragment {
 
     @Nullable
@@ -74,19 +90,34 @@ public class HomeFragment extends Fragment {
         });
         b.btnAvatar.setOnClickListener(v -> view.findViewById(R.id.tabProfile).performClick());
         b.searchBar.setOnClickListener(v -> LessonNavigator.navigate(this, R.id.dictionary_search, null));
-        entry(b.entryPath, R.drawable.ic_book_open, R.string.tv3_entry_path, R.string.tv3_entry_path_hint, R.id.learn_path);
-        entry(b.entryQuiz, R.drawable.ic_clipboard_check, R.string.tv3_entry_quiz, R.string.tv3_entry_quiz_hint, R.id.quiz_part5);
-        entry(b.entryReading, R.drawable.ic_file_text, R.string.tv3_entry_reading, R.string.tv3_entry_reading_hint, R.id.reading_list);
+        entry(b.entryPath, R.drawable.ic_book_open, R.color.path_blue, R.string.tv3_entry_path, R.string.tv3_entry_path_hint, R.id.learn_path);
+        entry(b.entryQuiz, R.drawable.ic_clipboard_check, R.color.path_purple, R.string.tv3_entry_quiz, R.string.tv3_entry_quiz_hint, R.id.quiz_part5);
+        entry(b.entryReading, R.drawable.ic_file_text, R.color.path_teal, R.string.tv3_entry_reading, R.string.tv3_entry_reading_hint, R.id.reading_list);
         b.newsSeeAll.setOnClickListener(v -> LessonNavigator.navigate(this, R.id.reading_list, null));
-        entry(b.entryExam, R.drawable.ic_clock, R.string.tv3_entry_exam, R.string.tv3_entry_exam_hint, R.id.exam_list);
+        entry(b.entryExam, R.drawable.ic_clock, R.color.path_orange, R.string.tv3_entry_exam, R.string.tv3_entry_exam_hint, R.id.exam_list);
+        bindWeek(b, null, -1);
 
         viewModel = new ViewModelProvider(requireActivity()).get(LearningPathViewModel.class);
         viewModel.state().observe(getViewLifecycleOwner(), this::render);
+        b.refresh.setColorSchemeResources(R.color.app_primary);
+        b.refresh.setProgressBackgroundColorSchemeResource(R.color.app_surface);
+        b.refresh.setOnRefreshListener(() -> {
+            viewModel.load();
+            loadStreak();
+            loadNews();
+        });
     }
 
-    private void entry(ItemTv3EntryBinding row, @DrawableRes int icon, @StringRes int title,
+    /** Ô luyện tập: icon màu riêng trên nền cùng màu nhạt để bốn ô phân biệt được bằng mắt. */
+    private void entry(ItemTv3EntryBinding row, @DrawableRes int icon, @ColorRes int colorRes, @StringRes int title,
                        @StringRes int hint, @IdRes int destination) {
+        int color = ContextCompat.getColor(requireContext(), colorRes);
+        GradientDrawable box = new GradientDrawable();
+        box.setCornerRadius(PathStyle.dp(requireContext(), 12));
+        box.setColor((color & 0x00FFFFFF) | 0x24000000);
+        row.entryIconBox.setBackground(box);
         row.entryIcon.setImageResource(icon);
+        row.entryIcon.setColorFilter(color);
         row.entryTitle.setText(title);
         row.entryHint.setText(hint);
         row.getRoot().setOnClickListener(v -> LessonNavigator.navigate(this, destination, null));
@@ -94,16 +125,26 @@ public class HomeFragment extends Fragment {
 
     private void render(LearningPathViewModel.UiState ui) {
         FragmentTv3HomeBinding b = binding;
+        if (b != null && !ui.loading) b.refresh.setRefreshing(false);
         if (b == null || !StateViews.render(ui, b.content, b.state, b.mockBadge, viewModel::load)) {
             return;
         }
+        LessonCelebration.check(this, ui);
         PathUnlockPolicy.Result progress = ui.progress;
-        b.progressRing.setMax(progress.totalCount());
-        b.progressRing.setProgress(progress.completedCount);
-        b.progressCount.setText(getString(R.string.tv3_progress_count, progress.completedCount, progress.totalCount()));
-        b.progressLabel.setText(getString(R.string.tv3_progress_label, progress.percent()));
+        b.progressBar.setMax(Math.max(1, progress.totalCount()));
+        b.progressBar.setProgress(progress.completedCount);
+        b.progressLabel.setText(getString(R.string.home_path_progress,
+                progress.completedCount, progress.totalCount(), progress.percent()));
 
         PathUnlockPolicy.Entry current = progress.current;
+        // Thẻ mang màu của phần đang học, giống banner phần đó trong Lộ trình
+        int unitIndex = current == null ? 0 : Math.max(0, ui.units.indexOf(current.unit));
+        b.continueCard.setBackground(PathStyle.raisedBlock(requireContext(),
+                PathStyle.unitColor(requireContext(), unitIndex), PathStyle.unitRim(requireContext(), unitIndex), 16));
+        int accent = PathStyle.unitColor(requireContext(), unitIndex);
+        b.continueButton.setTextColor(accent);
+        b.continueButton.setCompoundDrawableTintList(ColorStateList.valueOf(accent));
+        b.continueButton.setText(current == null ? R.string.home_finished_button : R.string.home_continue_button);
         if (current == null) {
             b.continueLabel.setVisibility(View.GONE);
             b.continueTitle.setText(R.string.tv3_finished_title);
@@ -136,9 +177,84 @@ public class HomeFragment extends Fragment {
             FragmentTv3HomeBinding b = binding;
             if (b == null) return;
             JsonElement streak = r.isSuccess() && r.data != null ? r.data.get("current_streak") : null;
-            b.streakValue.setText(streak == null || streak.isJsonNull()
-                    ? getString(R.string.home_streak_unknown) : String.valueOf(streak.getAsInt()));
+            int days = streak == null || streak.isJsonNull() ? -1 : streak.getAsInt();
+            Set<String> active = new HashSet<>();
+            JsonArray activity = r.isSuccess() && r.data != null && r.data.has("activity") && r.data.get("activity").isJsonArray()
+                    ? r.data.getAsJsonArray("activity") : new JsonArray();
+            for (JsonElement row : activity) {
+                if (row.isJsonObject()) active.add(value(row.getAsJsonObject(), "day"));
+            }
+            bindWeek(b, r.isSuccess() ? active : null, days);
         });
+    }
+
+    /**
+     * Dải 7 ngày từ thứ Hai đến Chủ nhật của tuần này (giờ Việt Nam, cùng cách server đếm streak).
+     * Ngày đã học: tròn cam có lửa; hôm nay chưa học: viền cam; ngày khác: xám. {@code active} null khi chưa tải được.
+     */
+    private void bindWeek(FragmentTv3HomeBinding b, @Nullable Set<String> active, int streakDays) {
+        Context c = requireContext();
+        SimpleDateFormat key = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        TimeZone zone = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+        key.setTimeZone(zone);
+        Calendar day = Calendar.getInstance(zone);
+        String todayKey = key.format(day.getTime());
+        int todayIndex = (day.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        day.add(Calendar.DAY_OF_MONTH, -todayIndex);
+        boolean studiedToday = active != null && active.contains(todayKey);
+
+        b.streakTitle.setText(streakDays < 0 ? getString(R.string.home_streak_title_unknown)
+                : getString(R.string.home_streak_title, streakDays));
+        b.streakHint.setText(studiedToday ? R.string.home_streak_hint_today : R.string.home_streak_hint_todo);
+
+        int orange = ContextCompat.getColor(c, R.color.app_orange);
+        int idle = ContextCompat.getColor(c, R.color.app_disabled);
+        String[] names = getResources().getStringArray(R.array.home_week_days);
+        b.weekRow.removeAllViews();
+        for (int i = 0; i < 7; i++) {
+            boolean done = active != null && active.contains(key.format(day.getTime()));
+            boolean today = i == todayIndex;
+
+            LinearLayout cell = new LinearLayout(c);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            cell.setContentDescription(getString(done ? R.string.home_streak_day_done : R.string.home_streak_day_todo, names[i]));
+
+            TextView label = new TextView(c);
+            label.setText(names[i]);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            label.setTextColor(ContextCompat.getColor(c, today ? R.color.app_text : R.color.app_text_secondary));
+            label.setTypeface(null, today ? Typeface.BOLD : Typeface.NORMAL);
+            label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(label);
+
+            FrameLayout dot = new FrameLayout(c);
+            int size = PathStyle.dp(c, 32);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(size, size);
+            dotLp.topMargin = PathStyle.dp(c, 6);
+            dot.setLayoutParams(dotLp);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            if (done) {
+                bg.setColor(orange);
+                ImageView flame = new ImageView(c);
+                flame.setImageResource(R.drawable.ic_flame);
+                flame.setColorFilter(ContextCompat.getColor(c, R.color.white));
+                int icon = PathStyle.dp(c, 16);
+                dot.addView(flame, new FrameLayout.LayoutParams(icon, icon, Gravity.CENTER));
+            } else if (today) {
+                bg.setColor(ContextCompat.getColor(c, R.color.app_surface));
+                bg.setStroke(PathStyle.dp(c, 2), orange);
+            } else {
+                bg.setColor(idle);
+            }
+            dot.setBackground(bg);
+            dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(dot);
+            b.weekRow.addView(cell);
+            day.add(Calendar.DAY_OF_MONTH, 1);
+        }
     }
 
     /** Vài bài báo RSS mới nhất, vuốt ngang; lỗi hoặc chưa có bài thì ẩn cả mục. */

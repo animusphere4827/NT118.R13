@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Trang chủ có dữ liệu (L1.3): tiếp tục học, streak + tiến độ lộ trình, bài báo mới (vuốt ngang), lối vào luyện tập -->
+<!-- Trang chủ có dữ liệu (L1.3): thẻ Học tiếp nổi bật, chuỗi ngày học theo tuần, tin tức vuốt ngang, lưới luyện tập -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -27,32 +27,23 @@
         app:layout_constraintEnd_toEndOf="@id/guideEnd"
         app:layout_constraintStart_toStartOf="@id/guideStart"
         app:layout_constraintTop_toTopOf="parent">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        <LinearLayout style="@style/ScreenHeader">
             <!-- Lời chào theo buổi trong ngày (HomeFragment.bindGreeting) -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
                 android:paddingEnd="8dp">
                 <TextView
                     android:id="@+id/txtGreeting"
-                    style="@style/Text.Title"
+                    style="@style/Text.ScreenTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
                     android:text="@string/tv3_home_title" />
                 <TextView
                     android:id="@+id/txtGreetingHint"
-                    style="@style/Text.Caption"
+                    style="@style/Text.ScreenSubtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -75,8 +66,8 @@
                 android:contentDescription="@string/home_avatar_desc">
                 <FrameLayout
                     android:id="@+id/avatarFrame"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_circle_soft"
                     android:importantForAccessibility="noHideDescendants">
@@ -87,7 +78,7 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:textColor="@color/app_primary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
                     <ImageView
                         android:id="@+id/imgAvatar"
                         android:layout_width="match_parent"
@@ -110,248 +101,314 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
-            <androidx.core.widget.NestedScrollView
-                android:id="@+id/content"
+            <!-- Kéo xuống để tải lại; vòng xoay chỉ hiện khi đã có dữ liệu (lần đầu dùng khung xương) -->
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/refresh"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone">
-                <LinearLayout
+                android:layout_height="match_parent">
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/content"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingStart="20dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="28dp">
-                    <LinearLayout
-                        android:id="@+id/searchBar"
-                        style="@style/Field"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground">
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_search"
-                            app:tint="@color/app_text_secondary" />
-                        <TextView
-                            style="@style/Text.Caption"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:text="@string/tv3_search_hint" />
-                    </LinearLayout>
-                    <LinearLayout
-                        android:id="@+id/continueCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:background="@drawable/bg_hero"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:minHeight="84dp"
-                        android:orientation="horizontal"
-                        android:paddingStart="16dp"
-                        android:paddingTop="16dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="20dp">
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                android:id="@+id/continueLabel"
-                                style="@style/Text.Label"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/tv3_continue_label"
-                                android:textColor="@color/white" />
-                            <TextView
-                                android:id="@+id/continueTitle"
-                                style="@style/Text.Heading"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textColor="@color/white"
-                                android:textSize="22sp" />
-                            <TextView
-                                android:id="@+id/continueSubtitle"
-                                style="@style/Text.Caption"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textColor="@color/white" />
-                        </LinearLayout>
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_arrow_right"
-                            app:tint="@color/white" />
-                    </LinearLayout>
+                    android:layout_height="match_parent"
+                    android:visibility="gone">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-                    <LinearLayout
-                        android:id="@+id/streakCard"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="12dp"
-                        android:background="@drawable/bg_card"
-                        android:gravity="center_vertical"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:paddingStart="20dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="20dp"
+                        android:paddingBottom="28dp">
                         <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:id="@+id/searchBar"
+                            style="@style/Field"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="@drawable/fg_ripple_sm">
                             <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
                                 android:importantForAccessibility="no"
-                                android:src="@drawable/ic_flame"
-                                app:tint="@color/app_orange" />
+                                android:src="@drawable/ic_search"
+                                app:tint="@color/app_text_secondary" />
                             <TextView
                                 style="@style/Text.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/home_streak" />
+                                android:layout_marginStart="12dp"
+                                android:text="@string/tv3_search_hint"
+                                android:textSize="14sp" />
                         </LinearLayout>
+
+                        <!-- Thẻ Học tiếp: màu theo phần đang học (HomeFragment.render), có linh vật và tiến độ lộ trình -->
                         <LinearLayout
-                            android:layout_width="wrap_content"
+                            android:id="@+id/continueCard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:background="@drawable/bg_hero"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="@drawable/fg_ripple_lg"
+                            android:orientation="vertical"
+                            android:paddingStart="18dp"
+                            android:paddingTop="16dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="22dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/continueLabel"
+                                        style="@style/Text.Label"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_icon_glass"
+                                        android:letterSpacing="0.08"
+                                        android:paddingStart="10dp"
+                                        android:paddingTop="5dp"
+                                        android:paddingEnd="10dp"
+                                        android:paddingBottom="5dp"
+                                        android:text="@string/tv3_continue_label"
+                                        android:textColor="@color/white"
+                                        android:textSize="11sp" />
+                                    <TextView
+                                        android:id="@+id/continueTitle"
+                                        style="@style/Text.Heading"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="10dp"
+                                        android:ellipsize="end"
+                                        android:maxLines="2"
+                                        android:textColor="@color/white"
+                                        android:textSize="22sp" />
+                                    <TextView
+                                        android:id="@+id/continueSubtitle"
+                                        style="@style/Text.Caption"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:alpha="0.9"
+                                        android:textColor="@color/white"
+                                        android:textSize="13sp" />
+                                </LinearLayout>
+                                <ImageView
+                                    android:layout_width="84dp"
+                                    android:layout_height="90dp"
+                                    android:layout_marginStart="8dp"
+                                    android:importantForAccessibility="no"
+                                    android:src="@drawable/mascot_cheer" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <com.google.android.material.progressindicator.LinearProgressIndicator
+                                    android:id="@+id/progressBar"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:importantForAccessibility="no"
+                                    app:indicatorColor="@color/white"
+                                    app:trackColor="#40FFFFFF"
+                                    app:trackCornerRadius="4dp"
+                                    app:trackThickness="8dp" />
+                                <TextView
+                                    android:id="@+id/progressLabel"
+                                    style="@style/Text.Caption"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:textColor="@color/white"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                            <!-- Chỉ để nhìn: cả thẻ đã bấm được nên nút không nhận chạm riêng -->
+                            <TextView
+                                android:id="@+id/continueButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+            android:minHeight="44dp"
+                                android:layout_marginTop="14dp"
+                                android:background="@drawable/bg_button_light"
+                                android:drawableEnd="@drawable/ic_arrow_right"
+                                android:drawablePadding="8dp"
+                                android:drawableTint="@color/app_primary"
+                                android:gravity="center"
+                                android:importantForAccessibility="no"
+                                android:paddingStart="20dp"
+                                android:paddingEnd="16dp"
+                                android:text="@string/home_continue_button"
+                                android:textColor="@color/app_primary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Chuỗi ngày học: số ngày + 7 ô thứ trong tuần (GET /learn/analytics, trường activity) -->
+                        <LinearLayout
+                            android:id="@+id/streakCard"
+                        android:focusable="true"
+                        android:screenReaderFocusable="true"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_card_big"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <FrameLayout
+                                    android:layout_width="44dp"
+                                    android:layout_height="44dp"
+                                    android:background="@drawable/bg_circle_orange_soft">
+                                    <ImageView
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:layout_gravity="center"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_flame"
+                                        app:tint="@color/app_orange" />
+                                </FrameLayout>
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="12dp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:id="@+id/streakTitle"
+                                        style="@style/Text.Title"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/home_streak_title_unknown" />
+                                    <TextView
+                                        android:id="@+id/streakHint"
+                                        style="@style/Text.Caption"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="@string/home_streak_hint_todo" />
+                                </LinearLayout>
+                            </LinearLayout>
+                            <LinearLayout
+                                android:id="@+id/weekRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:orientation="horizontal" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/newsSection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="24dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <TextView
+                                    style="@style/Text.Section"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/home_news_heading" />
+                                <TextView
+                                    android:id="@+id/newsSeeAll"
+                                    style="@style/Text.Link"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/fg_ripple_sm"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="40dp"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="4dp"
+                                    android:text="@string/home_news_see_all"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                            <!-- Tràn ra hai mép màn để thẻ trượt sát cạnh; padding giữ thẻ đầu thẳng hàng với nội dung -->
+                            <HorizontalScrollView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-20dp"
+                                android:layout_marginEnd="-20dp"
+                                android:clipToPadding="false"
+                                android:paddingStart="20dp"
+                                android:paddingEnd="20dp"
+                                android:scrollbars="none">
+                                <LinearLayout
+                                    android:id="@+id/newsRow"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal" />
+                            </HorizontalScrollView>
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Text.Section"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:text="@string/tv3_practice_heading" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:baselineAligned="true"
+                            android:baselineAligned="false"
                             android:orientation="horizontal">
-                            <TextView
-                                android:id="@+id/streakValue"
-                                style="@style/Text.Heading"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_streak_unknown"
-                                android:textSize="28sp" />
-                            <TextView
-                                style="@style/Text.Caption"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:text="@string/home_streak_days" />
-                        </LinearLayout>
-                    </LinearLayout>
-                    <LinearLayout
-                        android:id="@+id/progressCard"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="2"
-                        android:background="@drawable/bg_card"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="12dp">
-                        <FrameLayout
-                            android:layout_width="68dp"
-                            android:layout_height="68dp">
-                            <com.google.android.material.progressindicator.CircularProgressIndicator
-                                android:id="@+id/progressRing"
-                                android:layout_width="68dp"
-                                android:layout_height="68dp"
-                                app:indicatorColor="@color/app_primary"
-                                app:indicatorSize="56dp"
-                                app:trackColor="@color/app_border"
-                                app:trackCornerRadius="4dp"
-                                app:trackThickness="8dp" />
-                            <TextView
-                                android:id="@+id/progressCount"
-                                style="@style/Text.Body"
-                                android:layout_width="match_parent"
+                            <include
+                                android:id="@+id/entryPath"
+                                layout="@layout/item_tv3_entry"
+                                android:layout_width="0dp"
                                 android:layout_height="match_parent"
-                                android:gravity="center"
-                                android:textStyle="bold" />
-                        </FrameLayout>
-                        <TextView
-                            android:id="@+id/progressLabel"
-                            style="@style/Text.Caption"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1" />
-                    </LinearLayout>
-                    </LinearLayout>
-                    <LinearLayout
-                        android:id="@+id/newsSection"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
+                                android:layout_weight="1" />
+                            <Space
+                                android:layout_width="12dp"
+                                android:layout_height="1dp" />
+                            <include
+                                android:id="@+id/entryQuiz"
+                                layout="@layout/item_tv3_entry"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1" />
+                        </LinearLayout>
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
-                            android:gravity="center_vertical"
+                            android:baselineAligned="false"
                             android:orientation="horizontal">
-                            <TextView
-                                style="@style/Text.Title"
+                            <include
+                                android:id="@+id/entryReading"
+                                layout="@layout/item_tv3_entry"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/home_news_heading" />
-                            <TextView
-                                android:id="@+id/newsSeeAll"
-                                style="@style/Text.Link"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="?attr/selectableItemBackground"
-                                android:minHeight="40dp"
-                                android:gravity="center_vertical"
-                                android:paddingStart="8dp"
-                                android:text="@string/home_news_see_all" />
+                                android:layout_height="match_parent"
+                                android:layout_weight="1" />
+                            <Space
+                                android:layout_width="12dp"
+                                android:layout_height="1dp" />
+                            <include
+                                android:id="@+id/entryExam"
+                                layout="@layout/item_tv3_entry"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1" />
                         </LinearLayout>
-                        <!-- Tràn ra hai mép màn để thẻ trượt sát cạnh; padding giữ thẻ đầu thẳng hàng với nội dung -->
-                        <HorizontalScrollView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="-20dp"
-                            android:layout_marginEnd="-20dp"
-                            android:clipToPadding="false"
-                            android:paddingStart="20dp"
-                            android:paddingEnd="20dp"
-                            android:scrollbars="none">
-                            <LinearLayout
-                                android:id="@+id/newsRow"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal" />
-                        </HorizontalScrollView>
                     </LinearLayout>
-                    <TextView
-                        style="@style/Text.Title"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/tv3_practice_heading" />
-                    <include
-                        android:id="@+id/entryPath"
-                        layout="@layout/item_tv3_entry" />
-                    <include
-                        android:id="@+id/entryQuiz"
-                        layout="@layout/item_tv3_entry" />
-                    <include
-                        android:id="@+id/entryReading"
-                        layout="@layout/item_tv3_entry" />
-                    <include
-                        android:id="@+id/entryExam"
-                        layout="@layout/item_tv3_entry" />
-                </LinearLayout>
-            </androidx.core.widget.NestedScrollView>
+                </androidx.core.widget.NestedScrollView>
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
             <include
                 android:id="@+id/state"
                 layout="@layout/layout_tv3_state" />

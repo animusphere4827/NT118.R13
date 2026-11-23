@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Speaker;
 import com.example.nt118_project.data.remote.dto.CardRequest;
 import com.example.nt118_project.data.remote.dto.VocabularyDto;
@@ -97,7 +98,7 @@ public class DictionaryDetailFragment extends Fragment {
                 loaded = true;
                 bind(state.data, preview.topic);
             } else {
-                Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), state.message, Toast.LENGTH_SHORT);
             }
         });
         viewModel.start(vocabularyId, preview.word);
@@ -110,7 +111,7 @@ public class DictionaryDetailFragment extends Fragment {
         } else if (loaded && shown != null) {
             AddToDeckDialog.show(this, CardRequest.fromExternal(shown));
         } else {
-            Toast.makeText(requireContext(), R.string.dict_external_loading, Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), R.string.dict_external_loading, Toast.LENGTH_SHORT);
         }
     }
 

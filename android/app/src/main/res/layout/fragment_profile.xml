@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Hồ sơ: ảnh bìa màu có linh vật, avatar lớn đè lên mép bìa, hai chỉ số, menu gom nhóm kiểu cài đặt.
+     Các dòng menu, đăng xuất và thanh tab vẫn nối bằng android:tag qua ScreenFragment. -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -26,119 +28,153 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bottomNavHost"
         android:orientation="vertical">
-        <LinearLayout
-            android:layout_height="56dp"
-            android:layout_width="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:paddingStart="16dp"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:layout_height="wrap_content"
-                style="@style/Text.Title"
-                android:text="@string/profile_14" />
-            <ImageButton
-                style="@style/IconButton"
-                android:src="@drawable/ic_sliders"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/notifications_empty_07" />
-        </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:fillViewport="true">
             <LinearLayout
-                android:paddingStart="20dp"
-                android:paddingTop="16dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="28dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
                 <FrameLayout
-                    android:id="@+id/avatarFrame"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:layout_gravity="center_horizontal"
-                    android:background="@drawable/bg_circle_soft">
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="140dp"
+                        android:background="@drawable/bg_profile_cover" />
                     <TextView
-                        android:id="@+id/txtInitials"
-                        android:gravity="center"
-                        android:layout_height="match_parent"
-                        android:textColor="@color/app_primary"
-                        android:textSize="24sp"
-                        android:layout_width="match_parent"
-                        style="@style/Text.Title"
-                        android:text="@string/profile_08" />
+                        style="@style/Text.ScreenTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="20dp"
+                        android:text="@string/profile_14"
+                        android:textColor="@color/white" />
                     <ImageView
-                        android:id="@+id/imgAvatar"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone"
-                        android:contentDescription="@string/avatar_desc" />
+                        android:layout_width="84dp"
+                        android:layout_height="90dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="30dp"
+                        android:layout_marginEnd="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/mascot_wave" />
+                    <FrameLayout
+                        android:layout_width="108dp"
+                        android:layout_height="108dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="84dp"
+                        android:background="@drawable/bg_avatar_ring">
+                        <FrameLayout
+                            android:id="@+id/avatarFrame"
+                            android:layout_width="96dp"
+                            android:layout_height="96dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_circle_soft">
+                            <TextView
+                                android:id="@+id/txtInitials"
+                                android:gravity="center"
+                                android:layout_height="match_parent"
+                                android:textColor="@color/app_primary"
+                                android:textSize="32sp"
+                                android:layout_width="match_parent"
+                                style="@style/Text.Title"
+                                android:text="@string/profile_08" />
+                            <ImageView
+                                android:id="@+id/imgAvatar"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone"
+                                android:contentDescription="@string/avatar_desc" />
+                        </FrameLayout>
+                    </FrameLayout>
                 </FrameLayout>
-                <TextView
-                    android:id="@+id/txtName"
-                    android:gravity="center"
-                    android:textSize="20sp"
-                    android:layout_marginTop="12dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Text.Title"
-                    android:text="@string/profile_09" />
-                <TextView
-                    android:id="@+id/txtEmail"
-                    android:gravity="center"
-                    android:layout_marginTop="2dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Text.Caption"
-                    android:text="@string/forgot_email_04" />
-                <TextView
-                    android:id="@+id/txtFeaturedBadge"
-                    style="@style/Badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp"
-                    android:visibility="gone" />
                 <LinearLayout
-                    android:layout_marginTop="16dp"
-                    android:gravity="top"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="28dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/txtName"
+                        android:gravity="center"
+                        android:textSize="22sp"
+                        android:layout_marginTop="10dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Text.Title"
+                        android:text="@string/profile_09" />
+                    <TextView
+                        android:id="@+id/txtEmail"
+                        android:gravity="center"
+                        android:layout_marginTop="4dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/Text.Caption"
+                        android:textSize="13sp"
+                        android:text="@string/forgot_email_04" />
+                    <TextView
+                        android:id="@+id/txtFeaturedBadge"
+                        style="@style/Badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="10dp"
+                        android:drawableStart="@drawable/ic_award"
+                        android:drawablePadding="4dp"
+                        android:drawableTint="@color/app_primary"
+                        android:gravity="center_vertical"
+                        android:visibility="gone" />
+                    <LinearLayout
+                        android:layout_marginTop="20dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:padding="14dp"
-                        android:background="@drawable/bg_card"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_flame"
-                            android:importantForAccessibility="no" />
-                        <TextView
-                            android:id="@+id/txtStreak"
-                            android:textSize="20sp"
-                            android:layout_marginTop="6dp"
-                            android:layout_width="match_parent"
+                        android:padding="14dp"
+                        android:background="@drawable/bg_card_big"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <FrameLayout
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_icon_square_orange">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_flame"
+                                app:tint="@color/app_orange"
+                                android:importantForAccessibility="no" />
+                        </FrameLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
                             android:layout_height="wrap_content"
-                            style="@style/Text.Title"
-                            android:text="@string/profile_streak_loading" />
-                        <TextView
-                            android:layout_marginTop="2dp"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            style="@style/Text.Caption"
-                            android:text="@string/profile_10" />
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:id="@+id/txtStreak"
+                                style="@style/Text.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:text="@string/profile_streak_loading" />
+                            <TextView
+                                style="@style/Text.Caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/profile_10" />
+                        </LinearLayout>
                     </LinearLayout>
                     <Space
                         android:layout_width="12dp"
@@ -146,44 +182,64 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:padding="14dp"
-                        android:background="@drawable/bg_card"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_target"
-                            app:tint="@color/app_primary"
-                            android:importantForAccessibility="no" />
-                        <TextView
-                            android:id="@+id/txtTarget"
-                            android:textSize="20sp"
-                            android:layout_marginTop="6dp"
-                            android:layout_width="match_parent"
+                        android:padding="14dp"
+                        android:background="@drawable/bg_card_big"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <FrameLayout
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_icon_square">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_target"
+                                app:tint="@color/app_primary"
+                                android:importantForAccessibility="no" />
+                        </FrameLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
                             android:layout_height="wrap_content"
-                            style="@style/Text.Title"
-                            android:text="@string/profile_11" />
-                        <TextView
-                            android:layout_marginTop="2dp"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            style="@style/Text.Caption"
-                            android:text="@string/profile_12" />
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+                            <TextView
+                                android:id="@+id/txtTarget"
+                                style="@style/Text.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:text="@string/profile_11" />
+                            <TextView
+                                style="@style/Text.Caption"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/profile_12" />
+                        </LinearLayout>
                     </LinearLayout>
-                </LinearLayout>
-                <LinearLayout
-                    android:padding="4dp"
-                    android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <LinearLayout
-                        android:padding="12dp"
-                        android:minHeight="64dp"
+                    </LinearLayout>
+                    <TextView
+                        style="@style/Text.GroupLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:text="@string/profile_group_study" />
+                    <LinearLayout
+                        android:background="@drawable/bg_card_big"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:clickable="true"
@@ -205,7 +261,7 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
                             <TextView
@@ -228,11 +284,19 @@
                             app:tint="@color/app_text_secondary"
                             android:importantForAccessibility="no" />
                     </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="68dp"
+                        android:background="@color/app_border" />
                     <LinearLayout
-                        android:padding="12dp"
-                        android:minHeight="64dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:clickable="true"
@@ -242,19 +306,19 @@
                         <FrameLayout
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_square">
+                            android:background="@drawable/bg_icon_square_orange">
                             <ImageView
                                 android:layout_gravity="center"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_award"
-                                app:tint="@color/app_primary"
+                                app:tint="@color/app_orange"
                                 android:importantForAccessibility="no" />
                         </FrameLayout>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
                             <TextView
@@ -278,11 +342,25 @@
                             app:tint="@color/app_text_secondary"
                             android:importantForAccessibility="no" />
                     </LinearLayout>
-                    <LinearLayout
-                        android:padding="12dp"
-                        android:minHeight="64dp"
+                    </LinearLayout>
+                    <TextView
+                        style="@style/Text.GroupLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:text="@string/profile_group_account" />
+                    <LinearLayout
+                        android:background="@drawable/bg_card_big"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:clickable="true"
@@ -292,19 +370,19 @@
                         <FrameLayout
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_square">
+                            android:background="@drawable/bg_icon_square_purple">
                             <ImageView
                                 android:layout_gravity="center"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_bell"
-                                app:tint="@color/app_primary"
+                                app:tint="@color/path_purple"
                                 android:importantForAccessibility="no" />
                         </FrameLayout>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
                             <TextView
@@ -314,10 +392,10 @@
                                 style="@style/Text.Body"
                                 android:text="@string/home_19" />
                             <TextView
+                                android:id="@+id/txtUnreadSummary"
                                 android:layout_marginTop="2dp"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:id="@+id/txtUnreadSummary"
                                 style="@style/Text.Caption"
                                 android:text="@string/profile_unread_none" />
                         </LinearLayout>
@@ -328,11 +406,19 @@
                             app:tint="@color/app_text_secondary"
                             android:importantForAccessibility="no" />
                     </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="68dp"
+                        android:background="@color/app_border" />
                     <LinearLayout
-                        android:padding="12dp"
-                        android:minHeight="64dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="12dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:clickable="true"
@@ -342,19 +428,19 @@
                         <FrameLayout
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_icon_square">
+                            android:background="@drawable/bg_icon_square_teal">
                             <ImageView
                                 android:layout_gravity="center"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_user"
-                                app:tint="@color/app_primary"
+                                app:tint="@color/path_teal"
                                 android:importantForAccessibility="no" />
                         </FrameLayout>
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="14dp"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
                             <TextView
@@ -377,35 +463,42 @@
                             app:tint="@color/app_text_secondary"
                             android:importantForAccessibility="no" />
                     </LinearLayout>
-                </LinearLayout>
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-                <LinearLayout
-                    android:gravity="center"
-                    android:minHeight="48dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:tag="logout"
-                    android:foreground="?attr/selectableItemBackground">
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_log_out"
-                        app:tint="@color/app_text_secondary"
-                        android:importantForAccessibility="no" />
-                    <TextView
-                        android:layout_marginStart="8dp"
-                        android:textStyle="bold"
-                        android:layout_width="wrap_content"
+                    </LinearLayout>
+                    <LinearLayout
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:layout_marginTop="16dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:background="@drawable/bg_card_big"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        style="@style/Text.Body"
-                        android:text="@string/profile_13" />
+                        android:orientation="horizontal"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tag="logout"
+                        android:foreground="@drawable/fg_ripple_lg">
+                        <FrameLayout
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_icon_square_error">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_log_out"
+                                app:tint="@color/app_error"
+                                android:importantForAccessibility="no" />
+                        </FrameLayout>
+                        <TextView
+                            android:layout_marginStart="14dp"
+                            android:textStyle="bold"
+                            android:textColor="@color/app_error"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Body"
+                            android:text="@string/profile_13" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

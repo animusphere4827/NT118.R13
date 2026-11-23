@@ -27,7 +27,8 @@
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent">
         <LinearLayout
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_width="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical">
@@ -97,7 +98,9 @@
                     <EditText
                         style="@style/Field.Input"
                         android:hint="@string/register_05"
-                        android:inputType="textPersonName"
+                        android:inputType="textPersonName|textCapWords"
+                        android:autofillHints="name"
+                        android:imeOptions="actionNext"
                         android:id="@+id/edtName" />
                 </LinearLayout>
                 <TextView
@@ -108,8 +111,7 @@
                     android:text="@string/register_06" />
                 <LinearLayout
                     style="@style/Field"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_field_ok">
+                    android:layout_marginTop="8dp">
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
@@ -120,6 +122,8 @@
                         style="@style/Field.Input"
                         android:hint="@string/register_06"
                         android:inputType="textEmailAddress"
+                        android:autofillHints="emailAddress"
+                        android:imeOptions="actionNext"
                         android:id="@+id/edtEmail" />
                 </LinearLayout>
                 <TextView
@@ -141,15 +145,17 @@
                         style="@style/Field.Input"
                         android:hint="@string/register_02"
                         android:inputType="textPassword"
+                        android:autofillHints="newPassword"
+                        android:imeOptions="actionDone"
                         android:id="@+id/edtPassword" />
                     <ImageButton
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         style="@style/IconButton"
                         android:src="@drawable/ic_eye"
                         app:tint="@color/app_text_secondary"
                         android:id="@+id/btnTogglePassword"
-                        android:contentDescription="@string/register_01" />
+                        android:contentDescription="@string/password_show" />
                 </LinearLayout>
                 <LinearLayout
                     android:layout_marginTop="12dp"
@@ -204,7 +210,7 @@
                         android:id="@+id/chkTerms"
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
-                        android:checked="true"
+                        android:checked="false"
                         android:minWidth="0dp"
                         android:minHeight="0dp" />
                     <TextView

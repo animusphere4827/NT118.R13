@@ -35,7 +35,7 @@ public class LoginFragment extends BaseAuthFragment {
         // Màn đầu tiên của back stack (sau khi đăng xuất, hết phiên) thì không có gì để quay lại
         binding.btnBack.setVisibility(nav.getPreviousBackStackEntry() == null ? View.INVISIBLE : View.VISIBLE);
         binding.btnBack.setOnClickListener(v -> nav.popBackStack());
-        binding.btnTogglePassword.setOnClickListener(v -> togglePassword(binding.edtPassword));
+        binding.btnTogglePassword.setOnClickListener(v -> togglePassword(binding.edtPassword, binding.btnTogglePassword));
         binding.edtPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submit();

@@ -1,50 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Một bước trong lộ trình: nút tròn có gờ, lệch trái/phải theo đường zigzag (LearnPathFragment đặt translationX) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:background="@drawable/bg_card"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    android:gravity="center_vertical"
-    android:minHeight="64dp"
-    android:orientation="horizontal"
-    android:padding="12dp">
-    <FrameLayout
-        android:id="@+id/lessonBadge"
-        android:layout_width="40dp"
-        android:layout_height="40dp">
-        <ImageView
-            android:id="@+id/lessonIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no" />
-    </FrameLayout>
+    android:clipChildren="false"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+    <ImageView
+        android:id="@+id/lessonMascot"
+        android:layout_width="92dp"
+        android:layout_height="98dp"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/lessonColumn"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
+        android:layout_gravity="center_horizontal"
+        android:clipChildren="false"
+        android:gravity="center_horizontal"
         android:orientation="vertical">
         <TextView
-            android:id="@+id/lessonTitle"
-            style="@style/Text.Body"
-            android:layout_width="match_parent"
+            android:id="@+id/lessonBubble"
+            style="@style/Text.Label"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:importantForAccessibility="no"
+            android:letterSpacing="0.08"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:text="@string/path_start"
+            android:visibility="gone" />
+        <FrameLayout
+            android:id="@+id/lessonRing"
+            android:layout_width="96dp"
+            android:layout_height="96dp">
+            <FrameLayout
+                android:id="@+id/lessonBadge"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:id="@+id/lessonIcon"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center"
+                    android:layout_marginBottom="3dp"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/lessonState"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:padding="5dp"
+                android:visibility="gone" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/lessonTitle"
+            style="@style/Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxWidth="150dp"
+            android:maxLines="2"
+            android:textColor="@color/app_text"
             android:textStyle="bold" />
         <TextView
             android:id="@+id/lessonMeta"
             style="@style/Text.Caption"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxWidth="150dp"
+            android:maxLines="1"
+            android:textSize="11sp" />
     </LinearLayout>
-    <TextView
-        android:id="@+id/lessonState"
-        style="@style/Badge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp" />
-</LinearLayout>
+</FrameLayout>

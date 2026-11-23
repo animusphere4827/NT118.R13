@@ -21,6 +21,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.data.repository.fake.FakePasswordRepository;
 import com.example.nt118_project.databinding.FragmentForgotOtpBinding;
 
@@ -55,8 +56,8 @@ public class ForgotOtpFragment extends Fragment {
         if (viewModel.markOtpScreenStarted()) {
             viewModel.startResendTimer(args.getInt(ForgotEmailFragment.ARG_RESEND_AFTER, 60));
             if (App.container().config.fakeForgotPassword) {
-                Toast.makeText(requireContext(), getString(R.string.forgot_fake_hint, FakePasswordRepository.OTP),
-                        Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), getString(R.string.forgot_fake_hint, FakePasswordRepository.OTP),
+                        Toast.LENGTH_LONG);
             }
         }
 
@@ -100,8 +101,8 @@ public class ForgotOtpFragment extends Fragment {
                 return;
             }
             viewModel.consumeSend();
-            Toast.makeText(requireContext(), state.isSuccess() ? getString(R.string.forgot_resent) : state.message,
-                    Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), state.isSuccess() ? getString(R.string.forgot_resent) : state.message,
+                    Toast.LENGTH_SHORT);
             startCountdown();
         });
         viewModel.verifyState().observe(getViewLifecycleOwner(), state -> {
@@ -118,8 +119,8 @@ public class ForgotOtpFragment extends Fragment {
                 next.putString(ARG_RESET_TOKEN, state.data.resetToken);
                 nav.navigate(R.id.forgot_new, next);
             } else {
-                Toast.makeText(requireContext(), state.code == 429
-                        ? getString(R.string.error_too_many_requests) : state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.code == 429
+                        ? getString(R.string.error_too_many_requests) : state.message, Toast.LENGTH_LONG);
                 viewModel.clearAutoSubmitted();
                 binding.edtOtp.setText("");
             }
@@ -130,7 +131,7 @@ public class ForgotOtpFragment extends Fragment {
     private void submit() {
         String otp = binding.edtOtp.getText().toString();
         if (otp.length() != OTP_LENGTH) {
-            Toast.makeText(requireContext(), R.string.error_otp_length, Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), R.string.error_otp_length, Toast.LENGTH_SHORT);
             return;
         }
         viewModel.verify(email, otp);

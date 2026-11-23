@@ -57,7 +57,16 @@
         android:paddingBottom="16dp"
         android:visibility="gone">
 
+        <!-- Linh vật thay cho icon khi trạng thái có tư thế phù hợp (StateView.mascotFor) -->
+        <ImageView
+            android:id="@+id/imgMascot"
+            android:layout_width="112dp"
+            android:layout_height="120dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
         <FrameLayout
+            android:id="@+id/emptyIconCircle"
             android:layout_width="96dp"
             android:layout_height="96dp"
             android:background="@drawable/bg_circle_soft">

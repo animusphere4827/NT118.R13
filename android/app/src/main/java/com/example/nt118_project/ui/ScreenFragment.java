@@ -20,6 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.auth.GoogleSignInHelper;
 import com.example.nt118_project.ui.notification.BellBadge;
 import com.example.nt118_project.ui.common.BottomNavHelper;
@@ -129,7 +130,7 @@ public class ScreenFragment extends Fragment {
         android.content.Context app = requireContext().getApplicationContext();
         App.container().authRepository.logout(() -> {
             GoogleSignInHelper.clearState(app);
-            android.widget.Toast.makeText(app, R.string.auth_logged_out, android.widget.Toast.LENGTH_SHORT).show();
+            Notice.show(app, R.string.auth_logged_out, android.widget.Toast.LENGTH_SHORT);
             if (isAdded()) {
                 go(nav, "login");
             }

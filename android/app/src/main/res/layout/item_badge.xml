@@ -9,7 +9,7 @@
     android:background="@drawable/bg_card"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
+    android:foreground="@drawable/fg_ripple_md"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="8dp">

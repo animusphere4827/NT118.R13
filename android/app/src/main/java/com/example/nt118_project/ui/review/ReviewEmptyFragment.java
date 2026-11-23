@@ -12,6 +12,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.ui.ScreenFragment;
 
 /** Chưa có bộ thẻ: nút "Tạo bộ thẻ" tạo bộ đầu tiên rồi mở bộ đó để thêm thẻ. */
@@ -33,8 +34,8 @@ public class ReviewEmptyFragment extends ScreenFragment {
                                         new NavOptions.Builder().setPopUpTo(R.id.review_empty, true).build());
                                 nav.navigate(R.id.deck_detail, ReviewArgs.deck(r.data.id, name));
                             } else {
-                                Toast.makeText(requireContext(), r.code == 409
-                                        ? getString(R.string.error_deck_exists) : r.message, Toast.LENGTH_LONG).show();
+                                Notice.show(requireContext(), r.code == 409
+                                        ? getString(R.string.error_deck_exists) : r.message, Toast.LENGTH_LONG);
                             }
                         })));
     }

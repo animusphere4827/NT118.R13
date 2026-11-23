@@ -4,4 +4,6 @@
     <color name="app_success_soft">#E6F6EC</color>
     <color name="app_error">#E5484D</color>
     <color name="app_error_soft">#FDECEE</color>
+    <!-- Nền nút bị vô hiệu -->
+    <color name="app_disabled">#DCE3EC</color>
 </resources>

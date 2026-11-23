@@ -9,7 +9,8 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:foreground="@drawable/fg_ripple_sm">
     <TextView
         android:id="@+id/txtLabel"
         android:textColor="@color/app_text_secondary"

@@ -31,10 +31,11 @@
     <string name="reading_hide_translation">Ẩn bản dịch</string>
     <string name="reading_mark_done">Đã đọc xong</string>
     <string name="reading_completed">Đã hoàn thành · đọc lại để ôn</string>
-    <string name="reading_lookup">Tra từ</string>
+    <string name="reading_lookup">Tra nghĩa</string>
     <string name="reading_not_found">Chưa tìm được nghĩa của từ này. Kiểm tra kết nối mạng rồi thử lại.</string>
     <string name="reading_looking_up">Đang tra nghĩa…</string>
     <string name="reading_external_meaning">%1$s (từ điển mở)</string>
+    <string name="reading_machine_translation">%1$s (dịch máy)</string>
     <string name="reading_meaning">%1$s · %2$s</string>
     <string name="reading_pick">Chọn một bài đọc trong thư viện.</string>
     <string name="reading_choose_deck">Chọn bộ thẻ</string>

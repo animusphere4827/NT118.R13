@@ -1,31 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Một phần trong lộ trình: banner màu có tiến độ, bên dưới là các nút bài xếp zigzag -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
     android:orientation="vertical"
-    android:paddingTop="16dp">
+    android:paddingTop="20dp">
     <LinearLayout
+        android:id="@+id/unitBanner"
+        android:focusable="true"
+        android:screenReaderFocusable="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_panel"
-        android:orientation="vertical"
-        android:padding="12dp">
-        <TextView
-            android:id="@+id/unitTitle"
-            style="@style/Text.Link"
-            android:layout_width="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="18dp">
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true" />
-        <TextView
-            android:id="@+id/unitDescription"
-            style="@style/Text.Caption"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" />
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/unitIndex"
+                style="@style/Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:alpha="0.85"
+                android:letterSpacing="0.08"
+                android:textColor="@color/white" />
+            <TextView
+                android:id="@+id/unitTitle"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:accessibilityHeading="true"
+                android:textColor="@color/white" />
+            <TextView
+                android:id="@+id/unitDescription"
+                style="@style/Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:alpha="0.9"
+                android:textColor="@color/white" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/unitProgress"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:importantForAccessibility="no"
+                    app:indicatorColor="@color/white"
+                    app:trackColor="#40FFFFFF"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="8dp" />
+                <TextView
+                    android:id="@+id/unitProgressText"
+                    style="@style/Text.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="14dp"
+            android:background="@drawable/bg_icon_glass">
+            <ImageView
+                android:id="@+id/unitIcon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:tint="@color/white" />
+        </FrameLayout>
     </LinearLayout>
     <LinearLayout
         android:id="@+id/lessonList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" />
+        android:clipChildren="false"
+        android:orientation="vertical"
+        android:paddingTop="12dp" />
 </LinearLayout>

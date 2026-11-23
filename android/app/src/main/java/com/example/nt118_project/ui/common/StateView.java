@@ -46,6 +46,10 @@ public final class StateView {
         b.skeleton.setVisibility(View.GONE);
         b.empty.setVisibility(View.VISIBLE);
         b.imgEmpty.setImageResource(icon);
+        int mascot = mascotFor(icon);
+        b.imgMascot.setVisibility(mascot != 0 ? View.VISIBLE : View.GONE);
+        b.emptyIconCircle.setVisibility(mascot != 0 ? View.GONE : View.VISIBLE);
+        if (mascot != 0) b.imgMascot.setImageResource(mascot);
         b.txtEmptyTitle.setText(title);
         b.txtEmptyDesc.setText(description);
         b.txtEmptyDesc.setVisibility(description == null || description.isEmpty() ? View.GONE : View.VISIBLE);
@@ -60,6 +64,19 @@ public final class StateView {
         android.content.Context c = b.getRoot().getContext();
         empty(R.drawable.ic_wifi_off, c.getString(R.string.state_error_title), message,
                 c.getString(R.string.state_retry), retry);
+    }
+
+    /**
+     * Chọn tư thế linh vật theo icon của trạng thái: mất mạng thì bối rối, đã đọc hết thì cổ vũ,
+     * chưa có gì thì ngủ gật, chờ tra từ thì ôm sách. Icon khác giữ vòng tròn icon như cũ.
+     */
+    @DrawableRes
+    private static int mascotFor(@DrawableRes int icon) {
+        if (icon == R.drawable.ic_wifi_off) return R.drawable.mascot_confused;
+        if (icon == R.drawable.ic_check_check) return R.drawable.mascot_cheer;
+        if (icon == R.drawable.ic_bell || icon == R.drawable.ic_layers) return R.drawable.mascot_sleep;
+        if (icon == R.drawable.ic_search) return R.drawable.mascot_read;
+        return 0;
     }
 
     public void hide() {

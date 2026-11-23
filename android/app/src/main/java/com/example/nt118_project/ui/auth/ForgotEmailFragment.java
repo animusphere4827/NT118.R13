@@ -15,6 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.databinding.FragmentForgotEmailBinding;
 
 import java.util.Locale;
@@ -59,8 +60,8 @@ public class ForgotEmailFragment extends Fragment {
                 args.putInt(ARG_RESEND_AFTER, state.data != null ? state.data.resendAfter : 60);
                 nav.navigate(R.id.forgot_otp, args);
             } else {
-                Toast.makeText(requireContext(), state.code == 429
-                        ? getString(R.string.error_too_many_requests) : state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.code == 429
+                        ? getString(R.string.error_too_many_requests) : state.message, Toast.LENGTH_LONG);
             }
         });
     }

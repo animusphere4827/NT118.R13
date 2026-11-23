@@ -1,14 +1,19 @@
 package com.example.nt118_project.ui.auth;
 
 import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavOptions;
@@ -17,6 +22,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.nt118_project.App;
 import com.example.nt118_project.AppConfig;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.data.remote.dto.AuthResponse;
 
@@ -54,7 +60,7 @@ public abstract class BaseAuthFragment extends Fragment {
             }
             String message = errorMessage(state);
             viewModel.consume();
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            Notice.show(requireContext(), message, Toast.LENGTH_LONG);
         }
     }
 
@@ -68,7 +74,7 @@ public abstract class BaseAuthFragment extends Fragment {
 
     protected void onLoggedIn(@Nullable AuthResponse response) {
         if (response != null && response.isNewUser) {
-            Toast.makeText(requireContext(), R.string.auth_welcome_new, Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), R.string.auth_welcome_new, Toast.LENGTH_SHORT);
         }
         NavHostFragment.findNavController(this).navigate(R.id.home, null,
                 new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
@@ -84,7 +90,7 @@ public abstract class BaseAuthFragment extends Fragment {
             if (config.fakeGoogleAuth) {
                 viewModel.loginWithGoogle(null);
             } else {
-                Toast.makeText(requireContext(), R.string.error_google_not_configured, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), R.string.error_google_not_configured, Toast.LENGTH_LONG);
             }
             return;
         }
@@ -147,12 +153,19 @@ public abstract class BaseAuthFragment extends Fragment {
         super.onDestroyView();
     }
 
-    protected static void togglePassword(EditText edit) {
+    /** Đổi giữa ẩn và hiện mật khẩu; nút mắt đổi màu và mô tả để người dùng biết đang ở chế độ nào. */
+    protected static void togglePassword(EditText edit, ImageView toggle) {
         boolean hidden = (edit.getInputType() & InputType.TYPE_TEXT_VARIATION_PASSWORD) == InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        // Giữ font hiện tại vì đổi inputType sang mật khẩu sẽ đổi sang font monospace
+        Typeface typeface = edit.getTypeface();
         edit.setInputType(InputType.TYPE_CLASS_TEXT | (hidden
                 ? InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 : InputType.TYPE_TEXT_VARIATION_PASSWORD));
+        edit.setTypeface(typeface);
         edit.setSelection(edit.length());
+        int color = ContextCompat.getColor(toggle.getContext(), hidden ? R.color.app_primary : R.color.app_text_secondary);
+        ImageViewCompat.setImageTintList(toggle, ColorStateList.valueOf(color));
+        toggle.setContentDescription(toggle.getContext().getString(hidden ? R.string.password_hide : R.string.password_show));
     }
 
     protected static String text(EditText edit) {

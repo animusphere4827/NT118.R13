@@ -21,6 +21,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.databinding.FragmentForgotNewBinding;
 
 import java.util.Locale;
@@ -48,8 +49,8 @@ public class ForgotNewPasswordFragment extends Fragment {
         String resetToken = requireArguments().getString(ForgotOtpFragment.ARG_RESET_TOKEN, "");
 
         binding.btnBack.setOnClickListener(v -> nav.popBackStack());
-        binding.btnToggleNew.setOnClickListener(v -> BaseAuthFragment.togglePassword(binding.edtNew));
-        binding.btnToggleConfirm.setOnClickListener(v -> BaseAuthFragment.togglePassword(binding.edtConfirm));
+        binding.btnToggleNew.setOnClickListener(v -> BaseAuthFragment.togglePassword(binding.edtNew, binding.btnToggleNew));
+        binding.btnToggleConfirm.setOnClickListener(v -> BaseAuthFragment.togglePassword(binding.edtConfirm, binding.btnToggleConfirm));
         TextWatcher watcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -72,7 +73,7 @@ public class ForgotNewPasswordFragment extends Fragment {
             if (updateRules()) {
                 viewModel.reset(resetToken, value(binding.edtNew));
             } else {
-                Toast.makeText(requireContext(), R.string.error_password_rules, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), R.string.error_password_rules, Toast.LENGTH_SHORT);
             }
         });
         viewModel.resetState().observe(getViewLifecycleOwner(), state -> {
@@ -84,19 +85,19 @@ public class ForgotNewPasswordFragment extends Fragment {
             }
             viewModel.consumeReset();
             if (state.isSuccess()) {
-                Toast.makeText(requireContext(), R.string.forgot_done, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), R.string.forgot_done, Toast.LENGTH_LONG);
                 // Quay về màn đăng nhập đang nằm dưới 3 bước quên mật khẩu
                 if (!nav.popBackStack(R.id.login, false)) {
                     nav.navigate(R.id.login);
                 }
             } else if (state.code == 400) {
                 // reset_token chỉ sống 5 phút và dùng một lần: quay về bước nhập email để xin mã mới
-                Toast.makeText(requireContext(), R.string.error_reset_expired, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), R.string.error_reset_expired, Toast.LENGTH_LONG);
                 if (!nav.popBackStack(R.id.forgot_email, false)) {
                     nav.navigate(R.id.forgot_email);
                 }
             } else {
-                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.message, Toast.LENGTH_LONG);
             }
         });
     }
@@ -120,6 +121,9 @@ public class ForgotNewPasswordFragment extends Fragment {
             ImageViewCompat.setImageTintList(icons[i], ColorStateList.valueOf(color));
             icons[i].setAlpha(ok[i] ? 1f : 0.5f);
         }
+        // Viền ô xác nhận chỉ xanh khi hai lần nhập đã khớp, đỏ khi đã gõ mà chưa khớp
+        binding.fieldConfirm.setBackgroundResource(confirm.isEmpty() ? R.drawable.bg_field_state
+                : ok[3] ? R.drawable.bg_field_ok : R.drawable.bg_field_error);
         boolean all = ok[0] && ok[3];
         binding.btnReset.setAlpha(all ? 1f : 0.6f);
         return all;

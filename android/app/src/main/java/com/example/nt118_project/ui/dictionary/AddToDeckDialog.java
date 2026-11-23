@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.data.remote.dto.CardRequest;
 import com.example.nt118_project.data.remote.dto.DeckDto;
 import com.example.nt118_project.data.repository.DeckRepository;
@@ -40,7 +41,7 @@ public final class AddToDeckDialog {
                 return;
             }
             if (r.isError()) {
-                Toast.makeText(context, r.message, Toast.LENGTH_LONG).show();
+                Notice.show(context, r.message, Toast.LENGTH_LONG);
                 return;
             }
             List<DeckDto> decks = r.data;
@@ -96,8 +97,8 @@ public final class AddToDeckDialog {
                     deck.name = name;
                     add(context, repo, deck, card);
                 } else {
-                    Toast.makeText(context, r.code == 409
-                            ? context.getString(R.string.error_deck_exists) : r.message, Toast.LENGTH_LONG).show();
+                    Notice.show(context, r.code == 409
+                            ? context.getString(R.string.error_deck_exists) : r.message, Toast.LENGTH_LONG);
                 }
             });
         }));
@@ -114,7 +115,7 @@ public final class AddToDeckDialog {
             } else {
                 message = r.message;
             }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+            Notice.show(context, message, Toast.LENGTH_SHORT);
         });
     }
 }

@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -17,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
@@ -26,6 +28,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.common.Speaker;
 import com.example.nt118_project.data.remote.dto.CardDto;
@@ -112,7 +115,7 @@ public class FlashcardFragment extends Fragment {
         viewModel.message().observe(getViewLifecycleOwner(), e -> {
             String m = e.consume();
             if (m != null) {
-                Toast.makeText(requireContext(), m, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), m, Toast.LENGTH_SHORT);
             }
         });
     }
@@ -183,6 +186,7 @@ public class FlashcardFragment extends Fragment {
     private void setSessionVisible(boolean visible) {
         int v = visible ? View.VISIBLE : View.GONE;
         binding.cardContainer.setVisibility(v);
+        binding.txtSwipeHint.setVisibility(v);
         binding.progress.setVisibility(v);
         binding.txtCounter.setVisibility(v);
         binding.txtRemaining.setVisibility(v);
@@ -271,6 +275,7 @@ public class FlashcardFragment extends Fragment {
         binding.cardContainer.setTranslationX(0);
         binding.cardContainer.setRotation(0);
         binding.cardContainer.setAlpha(1f);
+        showStamps(0f);
         viewModel.grade(quality);
     }
 
@@ -305,9 +310,20 @@ public class FlashcardFragment extends Fragment {
     @SuppressLint("ClickableViewAccessibility")
     private void attachSwipe(View face) {
         int touchSlop = ViewConfiguration.get(requireContext()).getScaledTouchSlop();
+        // TalkBack không vuốt được thẻ: cho chấm bằng menu thao tác của trình đọc màn hình
+        ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_known), (v, args) -> {
+            grade(FlashcardViewModel.QUALITY_KNOWN);
+            return true;
+        });
+        ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_again), (v, args) -> {
+            grade(FlashcardViewModel.QUALITY_AGAIN);
+            return true;
+        });
         face.setOnTouchListener(new View.OnTouchListener() {
             private float downX;
             private boolean dragging;
+            /** Đã qua ngưỡng chấm ở lần kéo này chưa, để rung nhẹ đúng một lần khi vượt qua. */
+            private boolean pastThreshold;
 
             @Override
             public boolean onTouch(View v, MotionEvent e) {
@@ -319,6 +335,7 @@ public class FlashcardFragment extends Fragment {
                         }
                         downX = e.getRawX();
                         dragging = false;
+                        pastThreshold = false;
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - downX;
@@ -330,6 +347,13 @@ public class FlashcardFragment extends Fragment {
                         if (dragging) {
                             card.setTranslationX(dx);
                             card.setRotation(dx / card.getWidth() * 12f);
+                            float ratio = dx / (card.getWidth() / 3f);
+                            showStamps(ratio);
+                            boolean past = Math.abs(ratio) >= 1f;
+                            if (past != pastThreshold) {
+                                pastThreshold = past;
+                                if (past) card.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                            }
                         }
                         return true;
                     case MotionEvent.ACTION_UP:
@@ -354,17 +378,26 @@ public class FlashcardFragment extends Fragment {
                                     }).start();
                         } else {
                             card.animate().translationX(0).rotation(0).setDuration(150).start();
+                            showStamps(0f);
                             scheduleAuto();
                         }
                         return true;
                     case MotionEvent.ACTION_CANCEL:
                         card.animate().translationX(0).rotation(0).setDuration(150).start();
+                        showStamps(0f);
                         return true;
                     default:
                         return false;
                 }
             }
         });
+    }
+
+    /** ratio > 0: đang kéo sang phải (Đã thuộc), < 0: sang trái (Ôn lại); |ratio| = 1 là tới ngưỡng chấm. */
+    private void showStamps(float ratio) {
+        if (binding == null) return;
+        binding.stampKnown.setAlpha(Math.max(0f, Math.min(1f, ratio)));
+        binding.stampAgain.setAlpha(Math.max(0f, Math.min(1f, -ratio)));
     }
 
     private void close() {

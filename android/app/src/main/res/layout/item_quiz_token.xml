@@ -9,4 +9,5 @@
     android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true"
+    android:foreground="@drawable/fg_ripple_sm"
     style="@style/Text.Body" />

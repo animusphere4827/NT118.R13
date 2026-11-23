@@ -20,6 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.data.remote.dto.CardDto;
 import com.example.nt118_project.data.remote.dto.CardRequest;
 import com.example.nt118_project.databinding.FragmentCardEditBinding;
@@ -103,12 +104,12 @@ public class CardEditFragment extends Fragment {
             }
             viewModel.consume();
             if (state.isSuccess()) {
-                Toast.makeText(requireContext(), Boolean.TRUE.equals(state.data)
-                        ? R.string.card_saved : R.string.card_deleted, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), Boolean.TRUE.equals(state.data)
+                        ? R.string.card_saved : R.string.card_deleted, Toast.LENGTH_SHORT);
                 nav.popBackStack();
             } else {
-                Toast.makeText(requireContext(), state.code == 409
-                        ? getString(R.string.card_duplicate) : state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.code == 409
+                        ? getString(R.string.card_duplicate) : state.message, Toast.LENGTH_LONG);
             }
         });
     }

@@ -33,7 +33,8 @@
         <!-- Thanh tiêu đề -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
             <ImageButton
@@ -123,7 +124,7 @@
                         android:background="@drawable/bg_card_big"
                         android:clickable="true"
                         android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
+                        android:foreground="@drawable/fg_ripple_lg"
                         android:orientation="vertical"
                         android:padding="20dp">
                         <LinearLayout
@@ -226,9 +227,10 @@
                                     android:text="@string/intro2_07"
                                     android:textSize="28sp" />
                                 <ImageButton
+                android:scaleType="center"
                                     android:id="@+id/btnSpeakBack"
-                                    android:layout_width="40dp"
-                                    android:layout_height="40dp"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
                                     android:background="?attr/selectableItemBackgroundBorderless"
                                     android:contentDescription="@string/flash_speak"
                                     android:src="@drawable/ic_volume"
@@ -279,7 +281,57 @@
                                 android:text="@string/flashcard_back_04" />
                         </LinearLayout>
                     </ScrollView>
+
+                    <!-- Nhãn hiện dần khi kéo thẻ: phải = Đã thuộc, trái = Ôn lại (FlashcardFragment.attachSwipe) -->
+                    <TextView
+                        android:id="@+id/stampKnown"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="28dp"
+                        android:alpha="0"
+                        android:background="@drawable/bg_stamp_known"
+                        android:importantForAccessibility="no"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:rotation="-12"
+                        android:text="@string/swipe_known"
+                        android:textColor="@color/app_success" />
+                    <TextView
+                        android:id="@+id/stampAgain"
+                        style="@style/Text.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="28dp"
+                        android:layout_marginEnd="20dp"
+                        android:alpha="0"
+                        android:background="@drawable/bg_stamp_again"
+                        android:importantForAccessibility="no"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:rotation="12"
+                        android:text="@string/swipe_again"
+                        android:textColor="@color/app_error" />
                 </FrameLayout>
+
+                <TextView
+                    android:id="@+id/txtSwipeHint"
+                    style="@style/Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="@string/swipe_hint" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -295,9 +347,10 @@
                         android:layout_weight="1"
                         android:text="@string/flashcard_front_06" />
                     <ImageButton
+                android:scaleType="center"
                         android:id="@+id/btnFlipIcon"
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/flashcard_front_03"
                         android:src="@drawable/ic_rotate_ccw"

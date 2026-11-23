@@ -9,5 +9,7 @@
     <color name="app_text">#E8EEF7</color>
     <color name="app_text_secondary">#9AA9BD</color>
     <color name="app_border">#2A3547</color>
+    <color name="app_outline">#33405A</color>
+    <color name="app_primary_line">#33508C</color>
     <color name="app_teal">#38BDD8</color>
 </resources>

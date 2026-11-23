@@ -9,6 +9,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.learning.LessonRouter;
 import com.example.nt118_project.learning.PathUnlockPolicy;
 
@@ -20,7 +21,7 @@ final class LessonNavigator {
 
     static void open(@NonNull Fragment from, @NonNull PathUnlockPolicy.Entry entry) {
         if (!PathUnlockPolicy.canOpen(entry.state)) {
-            Toast.makeText(from.requireContext(), R.string.tv3_locked_toast, Toast.LENGTH_SHORT).show();
+            Notice.show(from.requireContext(), R.string.tv3_locked_toast, Toast.LENGTH_SHORT);
             return;
         }
         Bundle args = new Bundle();

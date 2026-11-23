@@ -22,6 +22,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.bumptech.glide.Glide;
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.ServerTime;
 import com.example.nt118_project.common.Speaker;
 import com.example.nt118_project.data.remote.dto.CardRequest;
@@ -74,6 +75,7 @@ public final class NewsArticleFragment extends Fragment {
         });
         binding.btnOpenSource.setVisibility(View.GONE);
         attachTapLookup(binding.txtSummary);
+        SelectionLookup.attach(binding.txtSummary, this::lookup);
         long id = getArguments() == null ? 0 : getArguments().getLong(ARG_ID, 0);
         load(id);
     }
@@ -119,12 +121,12 @@ public final class NewsArticleFragment extends Fragment {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             } catch (ActivityNotFoundException e) {
-                Toast.makeText(requireContext(), R.string.news_no_browser, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), R.string.news_no_browser, Toast.LENGTH_SHORT);
             }
         });
     }
 
-    /** Chạm một lần vào từ để tra; nhấn giữ vẫn bôi đen chữ như bình thường. */
+    /** Chạm một lần vào từ để tra; nhấn giữ rồi kéo để bôi đen cụm/câu và chọn "Tra nghĩa". */
     @SuppressLint("ClickableViewAccessibility")
     private void attachTapLookup(TextView content) {
         GestureDetector detector = new GestureDetector(requireContext(), new GestureDetector.SimpleOnGestureListener() {
@@ -153,6 +155,7 @@ public final class NewsArticleFragment extends Fragment {
     }
 
     private void lookup(String word) {
+        if (binding == null) return;
         int seq = ++lookupSeq;
         binding.lookupSheet.setVisibility(View.VISIBLE);
         binding.txtWord.setText(word);
@@ -160,6 +163,12 @@ public final class NewsArticleFragment extends Fragment {
         binding.txtMeaning.setText(R.string.reading_looking_up);
         binding.txtExample.setText("");
         binding.btnSaveCard.setVisibility(View.GONE);
+        LookupSheet.title(binding.txtWord, word);
+        // Cả câu thì thư viện không có và không đáng ghi vào lịch sử tra từ: dịch máy luôn
+        if (ReadingWords.wordCount(word) > ReadingWords.MAX_PHRASE_WORDS) {
+            lookupExternal(word, seq);
+            return;
+        }
         // Ghi lịch sử tra cứu nguồn READING; lỗi không ảnh hưởng người đọc
         App.container().apiCalls.enqueue(App.container().learnApi.addLookup(new LookupRequest(word, "READING")), r -> { });
         App.container().dictionaryRepository.search(word, result -> {
@@ -201,9 +210,9 @@ public final class NewsArticleFragment extends Fragment {
             binding.txtIpa.setText(entry.ipa == null ? "" : entry.ipa);
             String text = entry.partOfSpeech == null || entry.partOfSpeech.isEmpty() ? meaning
                     : getString(R.string.reading_meaning, entry.partOfSpeech, meaning);
-            binding.txtMeaning.setText(getString(R.string.reading_external_meaning, text));
+            binding.txtMeaning.setText(getString(LookupSheet.sourceLabel(word), text));
             binding.txtExample.setText(entry.exampleSentence == null ? "" : entry.exampleSentence);
-            binding.btnSaveCard.setVisibility(View.VISIBLE);
+            binding.btnSaveCard.setVisibility(LookupSheet.canSave(word) ? View.VISIBLE : View.GONE);
             binding.btnSaveCard.setOnClickListener(v -> AddToDeckDialog.show(this, CardRequest.fromExternal(entry)));
         });
     }

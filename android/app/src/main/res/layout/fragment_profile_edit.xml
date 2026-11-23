@@ -27,7 +27,8 @@
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent">
         <LinearLayout
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_width="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical">
@@ -119,7 +120,9 @@
                     <EditText
                         style="@style/Field.Input"
                         android:hint="@string/register_05"
-                        android:inputType="text"
+                        android:inputType="textPersonName|textCapWords"
+                        android:autofillHints="name"
+                        android:imeOptions="actionDone"
                         android:id="@+id/edtName" />
                 </LinearLayout>
                 <TextView

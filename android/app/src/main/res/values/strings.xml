@@ -286,4 +286,6 @@
     <string name="error_deck_name">Nhập tên bộ thẻ (tối đa 150 ký tự)</string>
     <string name="error_deck_exists">Bạn đã có bộ thẻ trùng tên.</string>
     <string name="error_google_not_configured">Chưa cấu hình Google Web Client ID (assets/local_config.properties).</string>
+    <string name="password_show">Hiện mật khẩu</string>
+    <string name="password_hide">Ẩn mật khẩu</string>
 </resources>

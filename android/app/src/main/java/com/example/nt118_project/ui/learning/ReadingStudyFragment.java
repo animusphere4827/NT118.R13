@@ -4,11 +4,9 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Layout;
-import android.view.ActionMode;
 import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +22,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.bumptech.glide.Glide;
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Speaker;
 import com.example.nt118_project.data.remote.dto.CardRequest;
 import com.example.nt118_project.data.remote.dto.VocabularyDto;
@@ -50,7 +49,6 @@ import static com.example.nt118_project.learning.StudyJson.value;
 /** Đọc một bài Reading: chạm hoặc chọn từ để tra nghĩa, lưu vào bộ thẻ, đánh dấu đã đọc xong. */
 public final class ReadingStudyFragment extends Fragment {
 
-    private static final int MENU_LOOKUP = 8241;
 
     private FragmentReadingArticleBinding binding;
     private StudyApi api;
@@ -143,7 +141,7 @@ public final class ReadingStudyFragment extends Fragment {
             card.imgPassage.setVisibility(image.isEmpty() ? View.GONE : View.VISIBLE);
             if (!image.isEmpty()) Glide.with(this).load(image).fitCenter().into(card.imgPassage);
             card.txtContent.setText(value(passage, "content"));
-            card.txtContent.setCustomSelectionActionModeCallback(lookupMenu(card.txtContent));
+            SelectionLookup.attach(card.txtContent, this::lookup);
             attachTapLookup(card.txtContent);
             card.txtTranslation.setText(value(passage, "translation_vi"));
             card.txtTranslation.setTag(!value(passage, "translation_vi").isEmpty());
@@ -176,37 +174,8 @@ public final class ReadingStudyFragment extends Fragment {
         binding.txtTranslateBottom.setText(translation ? R.string.reading_hide_translation : R.string.reading_show_translation);
     }
 
-    private ActionMode.Callback lookupMenu(TextView content) {
-        return new ActionMode.Callback() {
-            @Override
-            public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-                menu.add(0, MENU_LOOKUP, 0, R.string.reading_lookup);
-                return true;
-            }
-
-            @Override
-            public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-                return false;
-            }
-
-            @Override
-            public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
-                if (item.getItemId() != MENU_LOOKUP) return false;
-                int start = content.getSelectionStart();
-                int end = content.getSelectionEnd();
-                if (start >= 0 && end > start) lookup(content.getText().subSequence(start, end).toString().trim());
-                mode.finish();
-                return true;
-            }
-
-            @Override
-            public void onDestroyActionMode(ActionMode mode) {
-            }
-        };
-    }
-
     /**
-     * Chạm một lần vào từ bất kỳ trong đoạn văn để tra; nhấn giữ vẫn bôi đen và dùng menu "Tra từ" như cũ.
+     * Chạm một lần vào từ bất kỳ trong đoạn văn để tra; nhấn giữ rồi kéo để bôi đen một cụm hoặc cả câu và chọn "Tra nghĩa".
      * Trả false để TextView vẫn xử lý chọn chữ.
      */
     @SuppressLint("ClickableViewAccessibility")
@@ -251,6 +220,12 @@ public final class ReadingStudyFragment extends Fragment {
         binding.txtMeaning.setText(R.string.reading_looking_up);
         binding.txtExample.setText("");
         binding.btnSaveCard.setVisibility(View.GONE);
+        LookupSheet.title(binding.txtWord, word);
+        // Cả câu thì thư viện không có: dịch máy luôn cho nhanh
+        if (ReadingWords.wordCount(word) > ReadingWords.MAX_PHRASE_WORDS) {
+            lookupExternal(word, seq);
+            return;
+        }
         Call<JsonObject> call = api.lookup(id, body("keyword", word));
         calls.add(call);
         App.container().apiCalls.enqueue(call, result -> {
@@ -286,9 +261,9 @@ public final class ReadingStudyFragment extends Fragment {
             binding.txtIpa.setText(entry.ipa == null ? "" : entry.ipa);
             String text = entry.partOfSpeech == null || entry.partOfSpeech.isEmpty() ? meaning
                     : getString(R.string.reading_meaning, entry.partOfSpeech, meaning);
-            binding.txtMeaning.setText(getString(R.string.reading_external_meaning, text));
+            binding.txtMeaning.setText(getString(LookupSheet.sourceLabel(word), text));
             binding.txtExample.setText(entry.exampleSentence == null ? "" : entry.exampleSentence);
-            binding.btnSaveCard.setVisibility(View.VISIBLE);
+            binding.btnSaveCard.setVisibility(LookupSheet.canSave(word) ? View.VISIBLE : View.GONE);
             binding.btnSaveCard.setOnClickListener(v -> AddToDeckDialog.show(this, CardRequest.fromExternal(entry)));
         });
     }
@@ -334,7 +309,7 @@ public final class ReadingStudyFragment extends Fragment {
         body.addProperty("vocabulary_id", vocabulary);
         request(api.card(deck, body), data -> {
             binding.lookupSheet.setVisibility(View.GONE);
-            Toast.makeText(requireContext(), R.string.reading_saved, Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), R.string.reading_saved, Toast.LENGTH_SHORT);
         });
     }
 

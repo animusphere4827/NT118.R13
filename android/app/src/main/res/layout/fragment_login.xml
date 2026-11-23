@@ -163,11 +163,12 @@
                     android:inputType="textPassword" />
 
                 <ImageButton
+                android:scaleType="center"
                     android:id="@+id/btnTogglePassword"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/label_password"
+                    android:contentDescription="@string/password_show"
                     android:src="@drawable/ic_eye"
                     app:tint="@color/app_text_secondary" />
             </LinearLayout>

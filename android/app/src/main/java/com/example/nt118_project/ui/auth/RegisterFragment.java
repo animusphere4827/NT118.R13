@@ -15,6 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.data.remote.dto.AuthResponse;
 import com.example.nt118_project.databinding.FragmentRegisterBinding;
@@ -40,7 +41,7 @@ public class RegisterFragment extends BaseAuthFragment {
         NavController nav = NavHostFragment.findNavController(this);
 
         binding.btnBack.setOnClickListener(v -> nav.popBackStack());
-        binding.btnTogglePassword.setOnClickListener(v -> togglePassword(binding.edtPassword));
+        binding.btnTogglePassword.setOnClickListener(v -> togglePassword(binding.edtPassword, binding.btnTogglePassword));
         binding.btnRegister.setOnClickListener(v -> submit());
         binding.btnGoogle.setOnClickListener(v -> startGoogleSignIn());
         binding.btnToLogin.setOnClickListener(v -> {
@@ -77,7 +78,7 @@ public class RegisterFragment extends BaseAuthFragment {
             return;
         }
         if (!binding.chkTerms.isChecked()) {
-            Toast.makeText(requireContext(), R.string.error_terms_required, Toast.LENGTH_SHORT).show();
+            Notice.show(requireContext(), R.string.error_terms_required, Toast.LENGTH_SHORT);
             return;
         }
         viewModel.register(name, text(binding.edtEmail).toLowerCase(Locale.ROOT),

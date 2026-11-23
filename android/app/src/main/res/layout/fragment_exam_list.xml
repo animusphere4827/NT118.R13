@@ -27,7 +27,8 @@
         app:layout_constraintBottom_toTopOf="@id/bottomNavHost"
         android:orientation="vertical">
         <LinearLayout
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_width="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical">

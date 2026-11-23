@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viền quanh avatar lớn ở Hồ sơ: cùng màu nền màn để avatar như cắt vào ảnh bìa -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/app_bg" />
+</shape>

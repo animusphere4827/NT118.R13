@@ -24,6 +24,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
+import com.example.nt118_project.ui.common.Notice;
 import com.example.nt118_project.common.Resource;
 import com.example.nt118_project.data.remote.dto.UserDto;
 import com.example.nt118_project.databinding.FragmentProfileEditBinding;
@@ -91,10 +92,10 @@ public class ProfileEditFragment extends Fragment {
             }
             viewModel.consumeSave();
             if (state.isSuccess()) {
-                Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT);
                 nav.popBackStack();
             } else {
-                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.message, Toast.LENGTH_LONG);
             }
         });
 
@@ -110,9 +111,9 @@ public class ProfileEditFragment extends Fragment {
             viewModel.consumeUpload();
             if (state.isSuccess()) {
                 showAvatar();
-                Toast.makeText(requireContext(), R.string.avatar_uploaded, Toast.LENGTH_SHORT).show();
+                Notice.show(requireContext(), R.string.avatar_uploaded, Toast.LENGTH_SHORT);
             } else {
-                Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show();
+                Notice.show(requireContext(), state.message, Toast.LENGTH_LONG);
             }
         });
     }

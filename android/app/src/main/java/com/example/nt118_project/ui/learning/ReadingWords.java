@@ -41,6 +41,45 @@ public final class ReadingWords {
         return null;
     }
 
+    /** Tối đa số ký tự gửi đi dịch; MyMemory giới hạn khoảng 500 byte mỗi lần. */
+    public static final int MAX_SELECTION = 300;
+    /** Cụm dài hơn số từ này được coi là câu: chỉ dịch, không tra thư viện và không lưu thành thẻ. */
+    public static final int MAX_PHRASE_WORDS = 6;
+
+    /**
+     * Chuỗi người dùng bôi đen, nới hai đầu cho trọn từ (bôi "ompan" trong "company" vẫn ra "company"),
+     * gộp xuống dòng/khoảng trắng thành một dấu cách, bỏ dấu câu thừa ở hai đầu và cắt ở ranh giới từ
+     * nếu quá {@link #MAX_SELECTION} ký tự. Trả null khi vùng chọn không có chữ cái nào.
+     */
+    @Nullable
+    public static String selection(@Nullable CharSequence text, int from, int to) {
+        if (text == null) return null;
+        int start = Math.max(0, Math.min(from, to));
+        int end = Math.min(text.length(), Math.max(from, to));
+        if (end <= start) return null;
+        while (start > 0 && isWordChar(text.charAt(start)) && isWordChar(text.charAt(start - 1))) start--;
+        while (end < text.length() && isWordChar(text.charAt(end - 1)) && isWordChar(text.charAt(end))) end++;
+        String picked = text.subSequence(start, end).toString()
+                .replace('’', '\'')
+                .replaceAll("\\s+", " ")
+                .replaceAll("^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}.!?']+$", "")
+                .trim();
+        if (picked.length() > MAX_SELECTION) {
+            int cut = picked.lastIndexOf(' ', MAX_SELECTION);
+            picked = picked.substring(0, cut > 0 ? cut : MAX_SELECTION).trim();
+        }
+        for (int i = 0; i < picked.length(); i++) {
+            if (Character.isLetter(picked.charAt(i))) return picked;
+        }
+        return null;
+    }
+
+    /** Số từ trong chuỗi đã chuẩn hoá bằng {@link #selection}. */
+    public static int wordCount(@Nullable String text) {
+        if (text == null || text.trim().isEmpty()) return 0;
+        return text.trim().split(" +").length;
+    }
+
     private static boolean isWordChar(char c) {
         return Character.isLetterOrDigit(c);
     }

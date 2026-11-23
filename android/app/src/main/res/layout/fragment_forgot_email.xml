@@ -27,7 +27,8 @@
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent">
         <LinearLayout
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_width="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical">
@@ -129,6 +130,8 @@
                         style="@style/Field.Input"
                         android:hint="@string/register_06"
                         android:inputType="textEmailAddress"
+                        android:autofillHints="emailAddress"
+                        android:imeOptions="actionDone"
                         android:id="@+id/edtEmail" />
                 </LinearLayout>
                 <TextView
