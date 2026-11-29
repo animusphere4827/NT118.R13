@@ -67,29 +67,6 @@ public class BadgeAdapter extends ListAdapter<BadgeDto, BadgeAdapter.Holder> {
         }
     }
 
-    @DrawableRes
-    public static int iconOf(@Nullable String icon) {
-        if (icon == null) {
-            return R.drawable.ic_award;
-        }
-        switch (icon) {
-            case "flame":
-                return R.drawable.ic_flame;
-            case "book_open":
-                return R.drawable.ic_book_open;
-            case "mail":
-                return R.drawable.ic_mail;
-            case "target":
-                return R.drawable.ic_target;
-            case "calendar_check":
-                return R.drawable.ic_calendar_check;
-            case "trending_up":
-                return R.drawable.ic_trending_up;
-            default:
-                return R.drawable.ic_award;
-        }
-    }
-
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

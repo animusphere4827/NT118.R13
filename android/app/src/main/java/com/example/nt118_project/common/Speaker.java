@@ -49,10 +49,6 @@ public class Speaker {
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speak");
     }
 
-    public boolean isReady() {
-        return ready;
-    }
-
     /**
      * Gọi khi người dùng bấm loa: báo một lần nếu máy không có giọng tiếng Anh.
      * Engine còn đang khởi tạo thì không báo, câu sẽ được đọc ngay khi sẵn sàng.

@@ -26,7 +26,6 @@
         <item>T7</item>
         <item>CN</item>
     </string-array>
-    <string name="home_section_news">Tin tức tiếng Anh</string>
 
     <!-- Bài bị khoá -->
     <string name="locked_title">“%1$s” đang khoá</string>

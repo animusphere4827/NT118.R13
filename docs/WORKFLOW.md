@@ -167,8 +167,7 @@ android/
         │   ├── keepRules/rules.keep         Quy tắc giữ class khi tối ưu
         │   ├── java/com/example/nt118_project/   (chi tiết ở 5.3)
         │   └── res/                         (chi tiết ở 5.4)
-        ├── test/                 Unit test JVM (xem 5.5)
-        └── androidTest/          Test chạy trên máy (mẫu)
+        └── test/                 Unit test JVM (xem 5.5)
 ```
 
 ### 5.3 Mã nguồn Java (`com.example.nt118_project`)
@@ -387,3 +386,5 @@ App trước đây có "chế độ giả" để chạy khi server chưa có API
 - Xóa `MockLearningPathRepository`, `UnavailableLearningPathRepository`, cờ `TV3_MOCK_LEARNING_PATH` và nhãn "DỮ LIỆU MẪU" trên Trang chủ/Lộ trình.
 - Xóa cờ `fake.*` trong `AppConfig` và `local_config.properties.example`, token giả `fake-` trong `SessionManager`/`AuthInterceptor`.
 - Xóa chuỗi và mảng chỉ dùng cho dữ liệu giả, layout `fragment_flashcard_front.xml`, `fragment_learn_path.xml` và 6 drawable không còn dùng.
+- Đợt 2 (rà toàn bộ bằng Android Lint và quét lời gọi hàm): xóa 236 resource không dùng (chủ yếu chuỗi `*_NN` còn từ bản mockup cũ, 3 style `Plan*`, 1 màu, 1 dimen, 2 file color/drawable), 5 hàm không ai gọi (`Event.peek`, `Speaker.isReady`, `BadgeAdapter.iconOf`, `ApiCalls.asLiveData`, `DeckRepository.addVocabulary`) và 2 file test mẫu của Android Studio.
+- Sau khi dọn: mọi class Java đều được dùng, lint không còn báo resource thừa; phía server mọi module, component React và script đều được dùng.

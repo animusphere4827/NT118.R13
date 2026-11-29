@@ -80,11 +80,6 @@ public class DeckRepository {
         calls.enqueue(api.addCard(deckId, card), result);
     }
 
-    /** Thêm từ trong từ điển vào bộ thẻ; server tự chép nghĩa, IPA, ví dụ và ảnh. */
-    public void addVocabulary(long deckId, long vocabularyId, ApiCalls.Result<IdResponse> result) {
-        addCard(deckId, CardRequest.fromVocabulary(vocabularyId), result);
-    }
-
     public void updateCard(long cardId, CardRequest card, ApiCalls.Result<Void> result) {
         calls.enqueue(api.updateCard(cardId, card), result);
     }

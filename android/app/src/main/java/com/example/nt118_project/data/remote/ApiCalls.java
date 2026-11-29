@@ -3,8 +3,6 @@ package com.example.nt118_project.data.remote;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 
 import com.example.nt118_project.R;
 import com.example.nt118_project.common.Resource;
@@ -32,13 +30,6 @@ public final class ApiCalls {
     public ApiCalls(Context context, Gson gson) {
         this.context = context.getApplicationContext();
         this.gson = gson;
-    }
-
-    /** Chạy call bất đồng bộ, trả LiveData bắt đầu bằng LOADING. */
-    public <T> LiveData<Resource<T>> asLiveData(Call<T> call) {
-        MutableLiveData<Resource<T>> live = new MutableLiveData<>(Resource.loading());
-        enqueue(call, live::postValue);
-        return live;
     }
 
     public <T> void enqueue(Call<T> call, Result<T> result) {

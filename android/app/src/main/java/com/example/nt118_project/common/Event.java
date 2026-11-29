@@ -21,8 +21,4 @@ public class Event<T> {
         handled = true;
         return content;
     }
-
-    public T peek() {
-        return content;
-    }
 }
