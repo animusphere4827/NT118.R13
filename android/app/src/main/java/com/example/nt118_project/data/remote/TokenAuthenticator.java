@@ -44,7 +44,7 @@ public class TokenAuthenticator implements Authenticator {
     @Override
     public Request authenticate(@Nullable Route route, @NonNull Response response) {
         String sent = bearerOf(response.request());
-        // Request không gắn token (đăng nhập, refresh, phiên giả) hoặc đã thử lại một lần: trả 401 cho nơi gọi
+        // Request không gắn token (đăng nhập, refresh) hoặc đã thử lại một lần: trả 401 cho nơi gọi
         if (sent == null || response.priorResponse() != null || api == null) {
             return null;
         }
