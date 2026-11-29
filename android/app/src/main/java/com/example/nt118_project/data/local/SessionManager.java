@@ -15,9 +15,6 @@ import com.google.gson.Gson;
  */
 public class SessionManager {
 
-    /** Token do FakeRepository cấp khi server chưa có endpoint; không gửi lên server. */
-    public static final String FAKE_TOKEN_PREFIX = "fake-";
-
     public static final class Snapshot {
         public final long generation;
         public final String token;
@@ -52,11 +49,6 @@ public class SessionManager {
 
     public synchronized boolean isLoggedIn() {
         return store.hasToken();
-    }
-
-    public synchronized boolean isFakeSession() {
-        String token = store.getToken();
-        return token != null && token.startsWith(FAKE_TOKEN_PREFIX);
     }
 
     /** Lưu phiên sau khi đăng nhập thành công. */

@@ -15,8 +15,6 @@ public interface LearningPathRepository {
     @NonNull
     Cancellable load(@NonNull Callback callback);
 
-    boolean isMock();
-
     interface Cancellable {
         void cancel();
     }

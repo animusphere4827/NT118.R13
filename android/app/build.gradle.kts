@@ -44,14 +44,10 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("boolean", "TV3_MOCK_LEARNING_PATH", "false")
-        }
         release {
             optimization {
                 enable = false
             }
-            buildConfigField("boolean", "TV3_MOCK_LEARNING_PATH", "false")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
@@ -61,7 +57,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
-        buildConfig = true
+
     }
 }
 

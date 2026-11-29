@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.nt118_project.BuildConfig;
 import com.example.nt118_project.App;
 
 import java.util.List;
@@ -26,14 +25,11 @@ public class LearningPathViewModel extends ViewModel {
         public final List<PathUnit> units;
         @Nullable
         public final PathUnlockPolicy.Result progress;
-        public final boolean mock;
-
-        UiState(boolean loading, @Nullable String error, @Nullable List<PathUnit> units, boolean mock) {
+        UiState(boolean loading, @Nullable String error, @Nullable List<PathUnit> units) {
             this.loading = loading;
             this.error = error;
             this.units = units;
             this.progress = units == null ? null : PathUnlockPolicy.evaluate(units);
-            this.mock = mock;
         }
 
         public boolean isEmpty() {
@@ -47,9 +43,7 @@ public class LearningPathViewModel extends ViewModel {
     private LearningPathRepository.Cancellable pending;
 
     public LearningPathViewModel() {
-        this(BuildConfig.TV3_MOCK_LEARNING_PATH
-                ? new MockLearningPathRepository()
-                : new ApiLearningPathRepository(App.container().apiClient.create(CourseApi.class), App.container().apiCalls));
+        this(new ApiLearningPathRepository(App.container().apiClient.create(CourseApi.class), App.container().apiCalls));
     }
 
     LearningPathViewModel(@NonNull LearningPathRepository repository) {
@@ -70,18 +64,18 @@ public class LearningPathViewModel extends ViewModel {
         if (current != null && current.loading) {
             return;
         }
-        state.setValue(new UiState(true, null, current == null ? null : current.units, repository.isMock()));
+        state.setValue(new UiState(true, null, current == null ? null : current.units));
         pending = repository.load(new LearningPathRepository.Callback() {
             @Override
             public void onSuccess(@NonNull List<PathUnit> units) {
                 pending = null;
-                state.setValue(new UiState(false, null, units, repository.isMock()));
+                state.setValue(new UiState(false, null, units));
             }
 
             @Override
             public void onError(@NonNull String message) {
                 pending = null;
-                state.setValue(new UiState(false, message, null, repository.isMock()));
+                state.setValue(new UiState(false, message, null));
             }
         });
     }
@@ -90,9 +84,6 @@ public class LearningPathViewModel extends ViewModel {
     protected void onCleared() {
         if (pending != null) {
             pending.cancel();
-        }
-        if (repository instanceof MockLearningPathRepository) {
-            ((MockLearningPathRepository) repository).shutdown();
         }
     }
 }

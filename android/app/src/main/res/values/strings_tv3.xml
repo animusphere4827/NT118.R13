@@ -2,7 +2,6 @@
 <!-- Chuỗi cho Trang chủ và Lộ trình (TV3, L1.3) -->
 <resources>
     <string name="tv3_home_title">Trang chủ</string>
-    <string name="tv3_mock_badge">DỮ LIỆU MẪU · chưa nối API lộ trình</string>
     <string name="tv3_loading">Đang tải lộ trình học…</string>
     <string name="tv3_retry">Thử lại</string>
     <string name="tv3_empty">Chưa có bài học nào trong lộ trình.</string>

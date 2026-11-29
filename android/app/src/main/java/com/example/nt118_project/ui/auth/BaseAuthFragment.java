@@ -80,18 +80,14 @@ public abstract class BaseAuthFragment extends Fragment {
                 new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
     }
 
-    /** Lấy ID token qua Credential Manager rồi đổi lấy JWT. Khi bật cờ giả mà chưa có client ID thì bỏ qua bước chọn tài khoản. */
+    /** Lấy ID token qua Credential Manager rồi đổi lấy JWT. */
     protected void startGoogleSignIn() {
         if (viewModel.isBusy()) {
             return;
         }
         AppConfig config = App.container().config;
         if (config.googleWebClientId.isEmpty()) {
-            if (config.fakeGoogleAuth) {
-                viewModel.loginWithGoogle(null);
-            } else {
-                Notice.show(requireContext(), R.string.error_google_not_configured, Toast.LENGTH_LONG);
-            }
+            Notice.show(requireContext(), R.string.error_google_not_configured, Toast.LENGTH_LONG);
             return;
         }
         viewModel.googleStarted();

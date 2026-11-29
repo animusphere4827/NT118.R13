@@ -68,7 +68,7 @@ public class LearnPathFragment extends Fragment {
         if (!ui.loading) b.refresh.setRefreshing(false);
         stopAnimations();
         currentBadge = null;
-        if (!StateViews.render(ui, b.content, b.state, b.mockBadge, viewModel::load)) {
+        if (!StateViews.render(ui, b.content, b.state, viewModel::load)) {
             b.pathSummary.setText("");
             return;
         }

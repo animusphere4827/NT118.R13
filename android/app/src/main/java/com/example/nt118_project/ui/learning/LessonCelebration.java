@@ -43,7 +43,7 @@ final class LessonCelebration {
     }
 
     static void check(@NonNull Fragment from, @NonNull LearningPathViewModel.UiState ui) {
-        if (ui.progress == null || ui.mock || ui.loading) return;
+        if (ui.progress == null || ui.loading) return;
         UserDto user = App.container().session.currentUser().getValue();
         long userId = user == null ? -1 : user.id;
         List<PathUnlockPolicy.Entry> fresh = new ArrayList<>();

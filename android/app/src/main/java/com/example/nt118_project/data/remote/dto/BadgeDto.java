@@ -3,7 +3,7 @@ package com.example.nt118_project.data.remote.dto;
 import com.google.gson.annotations.SerializedName;
 
 /**
- * Huy hiệu (giả định GET /learn/badges, chờ server).
+ * Huy hiệu (GET /learn/badges).
  * icon: flame, book_open, mail, target, award, calendar_check, trending_up.
  */
 public class BadgeDto {

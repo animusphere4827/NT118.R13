@@ -58,7 +58,7 @@ public final class BadgeWatcher {
 
     public void check(NavController nav, boolean force) {
         AppContainer c = App.container();
-        if (!c.session.isLoggedIn() || c.session.isFakeSession()) return;
+        if (!c.session.isLoggedIn()) return;
         UserDto user = c.session.currentUser().getValue();
         if (user == null || checking) return;
         long now = SystemClock.elapsedRealtime();

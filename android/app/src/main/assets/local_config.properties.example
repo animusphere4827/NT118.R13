@@ -4,9 +4,3 @@
 api.baseUrl=https://toeic4us.duckdns.org/api/
 # OAuth 2.0 Client ID loại "Web application" của Firebase project (default_web_client_id trong google-services.json)
 google.webClientId=
-# Google cần bật provider trong Firebase và file google-services.json; huy hiệu dùng API thật.
-# forgotPassword, profileUpdate đã có API (B1.3); đặt true khi server chưa cấu hình SMTP mà vẫn muốn thử luồng OTP
-fake.googleAuth=false
-fake.forgotPassword=false
-fake.profileUpdate=false
-fake.badges=false

@@ -51,9 +51,4 @@ public final class ApiLearningPathRepository implements LearningPathRepository {
         });
         return call::cancel;
     }
-
-    @Override
-    public boolean isMock() {
-        return false;
-    }
 }

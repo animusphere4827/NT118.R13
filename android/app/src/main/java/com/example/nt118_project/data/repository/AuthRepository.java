@@ -56,10 +56,6 @@ public class AuthRepository {
      * thì phiên bị xóa và về đăng nhập. Lỗi mạng thì giữ phiên và dùng thông tin người dùng đã lưu.
      */
     public void refreshMe(ApiCalls.Result<UserDto> result) {
-        if (session.isFakeSession()) {
-            result.onResult(Resource.success(session.currentUser().getValue()));
-            return;
-        }
         SessionManager.Snapshot expected = session.snapshot();
         calls.enqueue(api.me(), r -> {
             if (r.isSuccess()) {
@@ -72,11 +68,6 @@ public class AuthRepository {
     /** Gọi POST /auth/logout kèm refresh token (bỏ qua lỗi), đăng xuất Firebase rồi xóa phiên local. */
     public void logout(Runnable done) {
         google.signOut();
-        if (session.isFakeSession()) {
-            session.clear();
-            done.run();
-            return;
-        }
         SessionManager.Snapshot expected = session.snapshot();
         session.clear();
         calls.enqueue(api.logout(expected.token == null ? null : "Bearer " + expected.token,

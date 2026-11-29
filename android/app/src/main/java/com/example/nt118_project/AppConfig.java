@@ -9,7 +9,7 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Cấu hình chạy app: địa chỉ API, Google Web Client ID và các cờ dùng dữ liệu giả.
+ * Cấu hình chạy app: địa chỉ API và Google Web Client ID.
  * Giá trị mặc định nằm ở đây; mỗi máy có thể ghi đè bằng file
  * app/src/main/assets/local_config.properties (đã đưa vào .gitignore, xem local_config.properties.example).
  */
@@ -21,21 +21,12 @@ public final class AppConfig {
     public final String baseUrl;
     /** OAuth client ID loại Web dùng cho Credential Manager. Để trống trong repo. */
     public final String googleWebClientId;
-    /** true = dùng FakeRepository vì server chưa có endpoint tương ứng. */
-    public final boolean fakeGoogleAuth;
-    public final boolean fakeForgotPassword;
-    public final boolean fakeProfileUpdate;
-    public final boolean fakeBadges;
     public final boolean debug;
 
     private AppConfig(Properties p, boolean debug) {
         String url = p.getProperty("api.baseUrl", "https://toeic4us.duckdns.org/api/").trim();
         baseUrl = url.endsWith("/") ? url : url + "/";
         googleWebClientId = p.getProperty("google.webClientId", "").trim();
-        fakeGoogleAuth = flag(p, "fake.googleAuth", false);
-        fakeForgotPassword = flag(p, "fake.forgotPassword", false);
-        fakeProfileUpdate = flag(p, "fake.profileUpdate", false);
-        fakeBadges = flag(p, "fake.badges", false);
         this.debug = debug;
     }
 
@@ -57,10 +48,5 @@ public final class AppConfig {
                     + (config.googleWebClientId.isEmpty() ? "trống" : "đã đặt"));
         }
         return config;
-    }
-
-    private static boolean flag(Properties p, String key, boolean def) {
-        String v = p.getProperty(key);
-        return v == null ? def : Boolean.parseBoolean(v.trim());
     }
 }

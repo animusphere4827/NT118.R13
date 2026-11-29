@@ -22,7 +22,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
 import com.example.nt118_project.ui.common.Notice;
-import com.example.nt118_project.data.repository.fake.FakePasswordRepository;
 import com.example.nt118_project.databinding.FragmentForgotOtpBinding;
 
 import java.util.Locale;
@@ -55,10 +54,6 @@ public class ForgotOtpFragment extends Fragment {
         email = args.getString(ForgotEmailFragment.ARG_EMAIL, "");
         if (viewModel.markOtpScreenStarted()) {
             viewModel.startResendTimer(args.getInt(ForgotEmailFragment.ARG_RESEND_AFTER, 60));
-            if (App.container().config.fakeForgotPassword) {
-                Notice.show(requireContext(), getString(R.string.forgot_fake_hint, FakePasswordRepository.OTP),
-                        Toast.LENGTH_LONG);
-            }
         }
 
         boxes = new TextView[]{binding.otp1, binding.otp2, binding.otp3, binding.otp4, binding.otp5, binding.otp6};

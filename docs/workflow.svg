@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t{font-size:15px;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .h{font-size:17px;font-weight:700;fill:#0f172a}
+      .lane{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:.06em}
+      .ln{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .dash{stroke:#94a3b8;stroke-width:1.6;fill:none;stroke-dasharray:6 5;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1600" height="1180" fill="#ffffff"/>
+
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">TOEIC4US: luồng hoạt động của app</text>
+  <text x="40" y="74" class="s">App Android (Java, MVVM, 1 Activity) gọi API của server Node.js qua HTTPS kèm JWT. Server đọc ghi PostgreSQL; web admin React soạn nội dung.</text>
+
+  <!-- ============ ANDROID ============ -->
+  <rect x="30" y="96" width="1040" height="1060" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="50" y="124" class="h">App Android (android/)</text>
+
+  <!-- Lane 1: launch + auth -->
+  <text x="50" y="158" class="lane">1. MỞ APP VÀ ĐĂNG NHẬP</text>
+  <rect x="50" y="170" width="150" height="64" rx="10" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="125" y="197" text-anchor="middle" class="t">Mở app</text>
+  <text x="125" y="216" text-anchor="middle" class="s">MainActivity</text>
+
+  <rect x="250" y="170" width="160" height="64" rx="10" fill="#fff" stroke="#94a3b8"/>
+  <text x="330" y="197" text-anchor="middle" class="t">Giới thiệu</text>
+  <text x="330" y="216" text-anchor="middle" class="s">intro 1 → 2 → 3 (lần đầu)</text>
+
+  <rect x="460" y="164" width="250" height="76" rx="10" fill="#fff" stroke="#94a3b8"/>
+  <text x="585" y="188" text-anchor="middle" class="t">Đăng nhập / Đăng ký</text>
+  <text x="585" y="207" text-anchor="middle" class="s">Email + mật khẩu hoặc Google</text>
+  <text x="585" y="225" text-anchor="middle" class="s">Quên mật khẩu: email → OTP → mới</text>
+
+  <rect x="760" y="170" width="290" height="64" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="905" y="197" text-anchor="middle" class="t">Lưu phiên (SessionManager)</text>
+  <text x="905" y="216" text-anchor="middle" class="s">access 15 phút + refresh 30 ngày, mã hóa</text>
+
+  <path class="ln" d="M200,202 H246"/>
+  <path class="ln" d="M410,202 H456"/>
+  <path class="ln" d="M710,202 H756"/>
+  <path class="dash" d="M125,234 V262 H905 V240"/>
+  <text x="300" y="256" class="s">Đã có token: vào thẳng Trang chủ, kiểm tra lại bằng GET /auth/me</text>
+
+  <!-- Lane 2: tabs -->
+  <text x="50" y="304" class="lane">2. NĂM TAB CHÍNH (BottomNavHelper)</text>
+  <path class="ln" d="M905,234 V280 H545 V310"/>
+
+  <g>
+    <rect x="50" y="316" width="190" height="168" rx="10" fill="#fff" stroke="#f59e0b"/>
+    <rect x="50" y="316" width="190" height="34" rx="10" fill="#fef3c7"/>
+    <text x="145" y="339" text-anchor="middle" class="t" font-weight="700">Trang chủ</text>
+    <text x="64" y="372" class="s">• Học tiếp bài đang học</text>
+    <text x="64" y="394" class="s">• Chuỗi ngày học</text>
+    <text x="64" y="416" class="s">• Tin RSS mới</text>
+    <text x="64" y="438" class="s">• Từ điển, Reading, Quiz</text>
+    <text x="64" y="460" class="s">• Chuông thông báo</text>
+
+    <rect x="252" y="316" width="190" height="168" rx="10" fill="#fff" stroke="#3b82f6"/>
+    <rect x="252" y="316" width="190" height="34" rx="10" fill="#dbeafe"/>
+    <text x="347" y="339" text-anchor="middle" class="t" font-weight="700">Lộ trình</text>
+    <text x="266" y="372" class="s">• GET /learn/path</text>
+    <text x="266" y="394" class="s">• Phần → bài (zigzag)</text>
+    <text x="266" y="416" class="s">• PathUnlockPolicy:</text>
+    <text x="276" y="438" class="s">Xong / Đang học / Khóa</text>
+    <text x="266" y="460" class="s">• Bài khóa: chỉ bài trước</text>
+
+    <rect x="454" y="316" width="190" height="168" rx="10" fill="#fff" stroke="#8b5cf6"/>
+    <rect x="454" y="316" width="190" height="34" rx="10" fill="#ede9fe"/>
+    <text x="549" y="339" text-anchor="middle" class="t" font-weight="700">Ôn tập</text>
+    <text x="468" y="372" class="s">• Bộ thẻ → chi tiết bộ</text>
+    <text x="468" y="394" class="s">• Lật thẻ flashcard</text>
+    <text x="468" y="416" class="s">• Vuốt phải: Đã thuộc</text>
+    <text x="468" y="438" class="s">• Vuốt trái: Ôn lại</text>
+    <text x="468" y="460" class="s">• Server xếp lịch SM-2</text>
+
+    <rect x="656" y="316" width="190" height="168" rx="10" fill="#fff" stroke="#ef4444"/>
+    <rect x="656" y="316" width="190" height="34" rx="10" fill="#fee2e2"/>
+    <text x="751" y="339" text-anchor="middle" class="t" font-weight="700">Thi thử</text>
+    <text x="670" y="372" class="s">• Chọn đề → tạo lượt</text>
+    <text x="670" y="394" class="s">• Làm bài có đồng hồ</text>
+    <text x="670" y="416" class="s">• Nộp / hết giờ</text>
+    <text x="670" y="438" class="s">• Kết quả theo Part</text>
+    <text x="670" y="460" class="s">• Xem lại từng câu</text>
+
+    <rect x="858" y="316" width="192" height="168" rx="10" fill="#fff" stroke="#14b8a6"/>
+    <rect x="858" y="316" width="192" height="34" rx="10" fill="#ccfbf1"/>
+    <text x="954" y="339" text-anchor="middle" class="t" font-weight="700">Cá nhân</text>
+    <text x="872" y="372" class="s">• Sửa hồ sơ, ảnh đại diện</text>
+    <text x="872" y="394" class="s">• Huy hiệu</text>
+    <text x="872" y="416" class="s">• Thống kê tiến bộ</text>
+    <text x="872" y="438" class="s">• Lịch sử, câu sai</text>
+    <text x="872" y="460" class="s">• Đăng xuất</text>
+  </g>
+
+  <!-- Lane 3: lesson routing -->
+  <text x="290" y="528" class="lane">3. CHẠM MỘT BÀI TRONG LỘ TRÌNH (LessonNavigator → LessonRouter)</text>
+  <path class="ln" d="M347,484 V510 H160 V546"/>
+  <rect x="50" y="548" width="220" height="60" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="160" y="574" text-anchor="middle" class="t">LessonRouter</text>
+  <text x="160" y="594" text-anchor="middle" class="s">loại bài → màn hình</text>
+
+  <g>
+    <rect x="320" y="540" width="350" height="26" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="332" y="558" class="s"><tspan font-weight="700">VOCABULARY</tspan> → VocabularyLessonFragment</text>
+    <rect x="320" y="572" width="350" height="26" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="332" y="590" class="s"><tspan font-weight="700">GRAMMAR</tspan> → GrammarStudyFragment</text>
+    <rect x="320" y="604" width="350" height="26" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="332" y="622" class="s"><tspan font-weight="700">READING</tspan> → ReadingStudyFragment (chạm từ để tra)</text>
+    <rect x="320" y="636" width="350" height="26" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <text x="332" y="654" class="s"><tspan font-weight="700">PRACTICE_PART5 / MOCK_TEST</tspan> → AssessmentFragment</text>
+  </g>
+  <path class="ln" d="M270,578 H316"/>
+
+  <rect x="720" y="548" width="330" height="114" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="885" y="574" text-anchor="middle" class="t">Học xong, quay lại</text>
+  <text x="736" y="600" class="s">• Lộ trình tải lại, bài kế tiếp được mở khóa</text>
+  <text x="736" y="622" class="s">• LessonCelebration: màn chúc mừng</text>
+  <text x="736" y="644" class="s">• BadgeWatcher: có huy hiệu mới thì mở chúc mừng</text>
+  <path class="ln" d="M670,600 H716"/>
+  <path class="dash" d="M885,548 V530 H1000 V488"/>
+
+  <!-- Lane 4: architecture -->
+  <text x="50" y="708" class="lane">4. MỖI MÀN HÌNH LẤY DỮ LIỆU THẾ NÀO (MVVM)</text>
+  <g>
+    <rect x="50" y="722" width="180" height="78" rx="10" fill="#fff" stroke="#64748b"/>
+    <text x="140" y="752" text-anchor="middle" class="t" font-weight="700">Fragment</text>
+    <text x="140" y="774" text-anchor="middle" class="s">ui/* : vẽ màn hình,</text>
+    <text x="140" y="791" text-anchor="middle" class="s">quan sát LiveData</text>
+
+    <rect x="262" y="722" width="180" height="78" rx="10" fill="#fff" stroke="#64748b"/>
+    <text x="352" y="752" text-anchor="middle" class="t" font-weight="700">ViewModel</text>
+    <text x="352" y="774" text-anchor="middle" class="s">giữ trạng thái,</text>
+    <text x="352" y="791" text-anchor="middle" class="s">Resource / UiState</text>
+
+    <rect x="474" y="722" width="180" height="78" rx="10" fill="#fff" stroke="#64748b"/>
+    <text x="564" y="752" text-anchor="middle" class="t" font-weight="700">Repository</text>
+    <text x="564" y="774" text-anchor="middle" class="s">data/repository,</text>
+    <text x="564" y="791" text-anchor="middle" class="s">learning/*Repository</text>
+
+    <rect x="686" y="722" width="160" height="78" rx="10" fill="#fff" stroke="#64748b"/>
+    <text x="766" y="752" text-anchor="middle" class="t" font-weight="700">Retrofit API</text>
+    <text x="766" y="774" text-anchor="middle" class="s">*Api + ApiCalls</text>
+    <text x="766" y="791" text-anchor="middle" class="s">lỗi tiếng Việt</text>
+
+    <rect x="878" y="722" width="172" height="78" rx="10" fill="#e0e7ff" stroke="#6366f1"/>
+    <text x="964" y="752" text-anchor="middle" class="t" font-weight="700">OkHttp</text>
+    <text x="964" y="774" text-anchor="middle" class="s">AuthInterceptor: Bearer</text>
+    <text x="964" y="791" text-anchor="middle" class="s">401 → TokenAuthenticator</text>
+  </g>
+  <path class="ln" d="M230,761 H258"/>
+  <path class="ln" d="M442,761 H470"/>
+  <path class="ln" d="M654,761 H682"/>
+  <path class="ln" d="M846,761 H874"/>
+
+  <rect x="50" y="826" width="1000" height="96" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="852" class="t" font-weight="700">AppContainer (tạo một lần trong App)</text>
+  <text x="66" y="876" class="s">SessionManager + TokenStore (EncryptedSharedPreferences) · ApiClient · AuthRepository · PasswordRepository · ProfileRepository</text>
+  <text x="66" y="898" class="s">DictionaryRepository · ExternalDictionaryRepository · DeckRepository · NotificationRepository · BadgeRepository</text>
+  <text x="66" y="914" class="s" fill="#64748b">ViewModel lấy phụ thuộc qua App.container(); không còn Fake/Mock repository.</text>
+
+  <!-- Lane 5: side features -->
+  <text x="50" y="964" class="lane">5. TÍNH NĂNG PHỤ</text>
+  <rect x="50" y="978" width="320" height="156" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="1004" class="t" font-weight="700">Từ điển</text>
+  <text x="66" y="1028" class="s">Gõ từ (trễ 300ms) → từ trong DB nhóm trước</text>
+  <text x="66" y="1050" class="s">Không có: Datamuse + Free Dictionary</text>
+  <text x="66" y="1072" class="s">+ MyMemory dịch tiếng Việt</text>
+  <text x="66" y="1094" class="s">Phát âm TextToSpeech, thêm vào bộ thẻ</text>
+  <text x="66" y="1116" class="s">Lưu lịch sử tra (POST /learn/lookups)</text>
+
+  <rect x="390" y="978" width="320" height="156" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="406" y="1004" class="t" font-weight="700">Reading và Tin tức</text>
+  <text x="406" y="1028" class="s">Tab Bài báo (RSS) và Luyện TOEIC Part 6/7</text>
+  <text x="406" y="1050" class="s">Chạm một từ hoặc bôi đen cụm/câu</text>
+  <text x="406" y="1072" class="s">→ bảng nghĩa (LookupSheet)</text>
+  <text x="406" y="1094" class="s">→ lưu từ vào flashcard</text>
+  <text x="406" y="1116" class="s">Đánh dấu đã đọc xong</text>
+
+  <rect x="730" y="978" width="320" height="156" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="746" y="1004" class="t" font-weight="700">Thông báo và Huy hiệu</text>
+  <text x="746" y="1028" class="s">Danh sách 20/trang, lọc chưa đọc</text>
+  <text x="746" y="1050" class="s">Vuốt để xóa, đọc tất cả</text>
+  <text x="746" y="1072" class="s">Số chưa đọc trên chuông (BellBadge)</text>
+  <text x="746" y="1094" class="s">Huy hiệu: bộ sưu tập, chúc mừng Lottie,</text>
+  <text x="746" y="1116" class="s">gắn lên hồ sơ, chia sẻ</text>
+
+  <!-- ============ SERVER ============ -->
+  <rect x="1110" y="96" width="460" height="760" rx="14" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="1130" y="124" class="h">Server (server/backend/)</text>
+  <text x="1130" y="146" class="s">Node.js + Express 5, chạy trên VPS toeic4us.duckdns.org</text>
+
+  <rect x="1130" y="162" width="420" height="56" rx="10" fill="#fff" stroke="#16a34a"/>
+  <text x="1340" y="186" text-anchor="middle" class="t" font-weight="700">server.js → app.js</text>
+  <text x="1340" y="206" text-anchor="middle" class="s">helmet, rate limit, JSON, gắn router, dọn dữ liệu định kỳ</text>
+
+  <g>
+    <rect x="1130" y="234" width="420" height="92" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="1146" y="258" class="t" font-weight="700">/api/auth/*</text>
+    <text x="1146" y="280" class="s">auth.js: register, login, firebase, refresh, logout</text>
+    <text x="1146" y="300" class="s">account.js: OTP quên mật khẩu, PUT /auth/me</text>
+    <text x="1146" y="318" class="s">media.js: ảnh đại diện · sessions.js: JWT</text>
+
+    <rect x="1130" y="340" width="420" height="204" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="1146" y="364" class="t" font-weight="700">/api/learn/*</text>
+    <text x="1146" y="386" class="s">course.js, vocabulary-course.js: lộ trình, bài từ vựng</text>
+    <text x="1146" y="408" class="s">grammar-study.js, learning.js: ngữ pháp, catalog</text>
+    <text x="1146" y="430" class="s">reading.js, news.js: bài đọc, tin RSS</text>
+    <text x="1146" y="452" class="s">quizzes.js, assessments.js: quiz, luyện tập, thi thử</text>
+    <text x="1146" y="474" class="s">personal.js: từ điển, bộ thẻ, chấm SM-2, lịch sử tra</text>
+    <text x="1146" y="496" class="s">learner.js: thống kê, huy hiệu, câu sai</text>
+    <text x="1146" y="518" class="s">thông báo: danh sách, đọc, xóa</text>
+    <text x="1146" y="536" class="s" fill="#64748b">mọi route yêu cầu Bearer JWT</text>
+
+    <rect x="1130" y="558" width="420" height="76" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="1146" y="582" class="t" font-weight="700">/api/admin/* (chỉ ADMIN)</text>
+    <text x="1146" y="604" class="s">app.js CRUD chung, resources.js, admin-*.js</text>
+    <text x="1146" y="624" class="s">dashboard.js, gửi thông báo hàng loạt</text>
+  </g>
+
+  <rect x="1130" y="652" width="200" height="84" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="1230" y="684" text-anchor="middle" class="t" font-weight="700">PostgreSQL</text>
+  <text x="1230" y="706" text-anchor="middle" class="s">schema.sql</text>
+  <text x="1230" y="724" text-anchor="middle" class="s">migrations 002 → 013</text>
+
+  <rect x="1350" y="652" width="200" height="84" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="1450" y="684" text-anchor="middle" class="t" font-weight="700">Web admin</text>
+  <text x="1450" y="706" text-anchor="middle" class="s">React (server/frontend)</text>
+  <text x="1450" y="724" text-anchor="middle" class="s">soạn nội dung, huy hiệu</text>
+  <path class="ln" d="M1450,652 V638"/>
+
+  <path class="ln" d="M1230,634 V648"/>
+
+  <rect x="1130" y="752" width="420" height="88" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="1146" y="776" class="t" font-weight="700">Dịch vụ ngoài của server</text>
+  <text x="1146" y="798" class="s">Firebase (xác minh token Google) · SMTP (gửi OTP)</text>
+  <text x="1146" y="818" class="s">RSS báo tiếng Anh · S3 hoặc ổ đĩa (lưu ảnh)</text>
+
+  <!-- connection app <-> server -->
+  <path class="ln" d="M1050,746 C1085,746 1085,430 1126,430"/>
+  <path class="ln" d="M1126,300 C1090,300 1090,202 1054,202"/>
+  <rect x="1066" y="560" width="64" height="44" rx="6" fill="#fff" stroke="#6366f1"/>
+  <text x="1098" y="578" text-anchor="middle" class="s" font-weight="700">HTTPS</text>
+  <text x="1098" y="595" text-anchor="middle" class="s">JSON</text>
+
+  <!-- external dictionary -->
+  <rect x="1110" y="880" width="460" height="120" rx="14" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="1130" y="908" class="h">Dịch vụ ngoài app gọi thẳng</text>
+  <text x="1130" y="934" class="s">Google Credential Manager + Firebase Auth: lấy ID token</text>
+  <text x="1130" y="956" class="s">Datamuse (gợi ý), Free Dictionary (định nghĩa), MyMemory (dịch)</text>
+  <text x="1130" y="978" class="s">Không gửi JWT tới các dịch vụ này</text>
+  <path class="dash" d="M210,1134 V1146 H1088 V960 H1106"/>
+
+  <!-- legend -->
+  <rect x="1110" y="1024" width="460" height="132" rx="14" fill="#fff" stroke="#e2e8f0"/>
+  <text x="1130" y="1052" class="t" font-weight="700">Chú thích</text>
+  <path class="ln" d="M1132,1078 H1192"/>
+  <text x="1204" y="1083" class="s">luồng chính / gọi API</text>
+  <path class="dash" d="M1132,1106 H1192"/>
+  <text x="1204" y="1111" class="s">luồng phụ (đã đăng nhập, quay lại, dịch vụ ngoài)</text>
+  <rect x="1132" y="1124" width="22" height="16" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="1164" y="1137" class="s">trạng thái lưu lại / kết quả</text>
+</svg>

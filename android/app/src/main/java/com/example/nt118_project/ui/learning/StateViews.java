@@ -23,9 +23,7 @@ final class StateViews {
      * thì giữ nội dung cũ thay vì nháy màn hình tải.
      */
     static boolean render(@NonNull LearningPathViewModel.UiState ui, @NonNull View content,
-                          @NonNull LayoutTv3StateBinding state, @NonNull View mockBadge,
-                          @NonNull Runnable retry) {
-        mockBadge.setVisibility(ui.mock ? View.VISIBLE : View.GONE);
+                          @NonNull LayoutTv3StateBinding state, @NonNull Runnable retry) {
         boolean hasData = ui.progress != null && !ui.isEmpty();
         boolean showLoading = ui.loading && ui.progress == null;
         state.stateLoading.setVisibility(showLoading ? View.VISIBLE : View.GONE);

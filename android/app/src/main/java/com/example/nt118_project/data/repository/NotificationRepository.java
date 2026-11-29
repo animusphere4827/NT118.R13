@@ -38,7 +38,7 @@ public class NotificationRepository {
 
     /** Chỉ cập nhật số chưa đọc (gọi khi mở trang chủ). */
     public void refreshUnread() {
-        if (!session.isLoggedIn() || session.isFakeSession()) {
+        if (!session.isLoggedIn()) {
             unread.postValue(0);
             return;
         }

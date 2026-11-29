@@ -126,7 +126,7 @@ public class HomeFragment extends Fragment {
     private void render(LearningPathViewModel.UiState ui) {
         FragmentTv3HomeBinding b = binding;
         if (b != null && !ui.loading) b.refresh.setRefreshing(false);
-        if (b == null || !StateViews.render(ui, b.content, b.state, b.mockBadge, viewModel::load)) {
+        if (b == null || !StateViews.render(ui, b.content, b.state, viewModel::load)) {
             return;
         }
         LessonCelebration.check(this, ui);

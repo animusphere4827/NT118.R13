@@ -19,10 +19,7 @@ import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
 
-/**
- * Quên mật khẩu và cập nhật hồ sơ (B1.3 của Thành viên 1). FakePasswordRepository /
- * FakeProfileRepository chỉ dùng khi bật cờ fake.* trong local_config.properties.
- */
+/** Quên mật khẩu (OTP qua email) và cập nhật hồ sơ, ảnh đại diện. */
 public interface AccountApi {
 
     /** 202 {expires_in, resend_after}; 422 email sai định dạng; 429 gửi quá nhiều; 503 server chưa cấu hình email. */

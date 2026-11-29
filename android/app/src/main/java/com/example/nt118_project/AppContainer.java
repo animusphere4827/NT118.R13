@@ -22,10 +22,6 @@ import com.example.nt118_project.data.repository.GoogleAuthSource;
 import com.example.nt118_project.data.repository.NotificationRepository;
 import com.example.nt118_project.data.repository.PasswordRepository;
 import com.example.nt118_project.data.repository.ProfileRepository;
-import com.example.nt118_project.data.repository.fake.FakeBadgeRepository;
-import com.example.nt118_project.data.repository.fake.FakeGoogleAuthSource;
-import com.example.nt118_project.data.repository.fake.FakePasswordRepository;
-import com.example.nt118_project.data.repository.fake.FakeProfileRepository;
 import com.google.gson.Gson;
 
 /**
@@ -61,18 +57,12 @@ public class AppContainer {
         apiCalls = new ApiCalls(context, gson);
         authApi = apiClient.create(AuthApi.class);
         appPrefs = new AppPrefs(context);
-        GoogleAuthSource google = config.fakeGoogleAuth
-                ? new FakeGoogleAuthSource()
-                : new GoogleAuthSource.Remote(authApi, apiCalls);
+        GoogleAuthSource google = new GoogleAuthSource.Remote(authApi, apiCalls);
         authRepository = new AuthRepository(authApi, apiCalls, session, google);
 
         accountApi = apiClient.create(AccountApi.class);
-        passwordRepository = config.fakeForgotPassword
-                ? new FakePasswordRepository(apiCalls)
-                : new PasswordRepository.Remote(accountApi, apiCalls);
-        profileRepository = config.fakeProfileUpdate
-                ? new FakeProfileRepository(session, apiCalls)
-                : new ProfileRepository.Remote(accountApi, apiCalls, session);
+        passwordRepository = new PasswordRepository.Remote(accountApi, apiCalls);
+        profileRepository = new ProfileRepository.Remote(accountApi, apiCalls, session);
 
         learnApi = apiClient.create(LearnApi.class);
         dictionaryRepository = new DictionaryRepository(learnApi, apiCalls);
@@ -80,8 +70,6 @@ public class AppContainer {
                 ApiClient.external(ExternalDictionaryApi.class, config, gson), apiCalls);
         deckRepository = new DeckRepository(learnApi, apiCalls);
         notificationRepository = new NotificationRepository(apiClient.create(NotificationApi.class), apiCalls, session);
-        badgeRepository = config.fakeBadges
-                ? new FakeBadgeRepository(context)
-                : new BadgeRepository.Remote(apiClient.create(BadgeApi.class), apiCalls);
+        badgeRepository = new BadgeRepository.Remote(apiClient.create(BadgeApi.class), apiCalls);
     }
 }

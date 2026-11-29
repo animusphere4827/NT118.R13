@@ -8,10 +8,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.PUT;
 
-/**
- * Huy hiệu. Server CHƯA có các endpoint này (Thành viên 1 đang làm);
- * khi AppConfig.fakeBadges = true app dùng FakeBadgeRepository.
- */
+/** Huy hiệu: danh sách, đánh dấu đã xem và gắn huy hiệu lên hồ sơ. */
 public interface BadgeApi {
 
     /** 200 {rows, total, unlocked_count, featured_code}, đã mở khóa đứng trước. */

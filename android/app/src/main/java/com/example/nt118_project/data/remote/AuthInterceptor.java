@@ -33,7 +33,7 @@ public class AuthInterceptor implements Interceptor {
         boolean skip = original.header(NO_AUTH_HEADER) != null;
         Request.Builder builder = original.newBuilder().removeHeader(NO_AUTH_HEADER);
         SessionManager.Snapshot snapshot = session.snapshot();
-        String token = skip || (snapshot.token != null && snapshot.token.startsWith(SessionManager.FAKE_TOKEN_PREFIX)) ? null : snapshot.token;
+        String token = skip ? null : snapshot.token;
         if (token != null && !token.isEmpty()) {
             builder.header("Authorization", "Bearer " + token).tag(SessionManager.Snapshot.class, snapshot);
         }

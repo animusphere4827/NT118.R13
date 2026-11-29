@@ -45,14 +45,6 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
-        <TextView
-            android:id="@+id/mockBadge"
-            style="@style/Badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:text="@string/tv3_mock_badge"
-            android:visibility="gone" />
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"

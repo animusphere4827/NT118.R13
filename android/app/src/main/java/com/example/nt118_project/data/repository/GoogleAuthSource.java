@@ -14,7 +14,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 
-/** Đổi Google ID token lấy JWT của hệ thống. Có bản gọi server và bản giả lập. */
+/** Đổi Google ID token lấy JWT của hệ thống qua POST /auth/firebase. */
 public interface GoogleAuthSource {
 
     void exchange(@Nullable String idToken, ApiCalls.Result<AuthResponse> result);

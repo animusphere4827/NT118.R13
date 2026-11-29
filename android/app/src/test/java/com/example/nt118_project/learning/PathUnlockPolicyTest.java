@@ -83,20 +83,6 @@ public class PathUnlockPolicyTest {
     }
 
     @Test
-    public void mockPathHasUniqueIdsAndExactlyOneCurrentLesson() {
-        List<PathUnit> path = MockLearningPathRepository.sampleUnits();
-        Set<String> ids = new HashSet<>();
-        int current = 0;
-        for (PathUnlockPolicy.Entry e : PathUnlockPolicy.evaluate(path).entries) {
-            assertTrue("trùng id " + e.lesson.id, ids.add(e.lesson.id));
-            if (e.state == PathUnlockPolicy.State.IN_PROGRESS) {
-                current++;
-            }
-        }
-        assertEquals(1, current);
-    }
-
-    @Test
     public void serverStatesAllowParallelTracksAndKeepRecommendation() {
         PathLesson vocabulary = new PathLesson("1", "Vocabulary", "", PathLesson.Type.VOCABULARY,
                 10, false, 12, PathUnlockPolicy.State.IN_PROGRESS, false);
