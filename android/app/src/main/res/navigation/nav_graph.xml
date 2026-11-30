@@ -16,7 +16,7 @@
 
     <fragment
         android:id="@+id/intro1"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="intro1">
         <argument
             android:name="layout"
@@ -26,13 +26,13 @@
 
     <fragment
         android:id="@+id/login"
-        android:name="com.example.nt118_project.ui.auth.LoginFragment"
+        android:name="com.example.nt118_project.feature.auth.ui.LoginFragment"
         android:label="login"
         tools:layout="@layout/fragment_login" />
 
     <fragment
         android:id="@+id/intro2"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="intro2">
         <argument
             android:name="layout"
@@ -42,7 +42,7 @@
 
     <fragment
         android:id="@+id/intro3"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="intro3">
         <argument
             android:name="layout"
@@ -52,31 +52,31 @@
 
     <fragment
         android:id="@+id/register"
-        android:name="com.example.nt118_project.ui.auth.RegisterFragment"
+        android:name="com.example.nt118_project.feature.auth.ui.RegisterFragment"
         android:label="register"
         tools:layout="@layout/fragment_register" />
 
     <fragment
         android:id="@+id/forgot_email"
-        android:name="com.example.nt118_project.ui.auth.ForgotEmailFragment"
+        android:name="com.example.nt118_project.feature.auth.ui.ForgotEmailFragment"
         android:label="forgot_email"
         tools:layout="@layout/fragment_forgot_email" />
 
     <fragment
         android:id="@+id/forgot_otp"
-        android:name="com.example.nt118_project.ui.auth.ForgotOtpFragment"
+        android:name="com.example.nt118_project.feature.auth.ui.ForgotOtpFragment"
         android:label="forgot_otp"
         tools:layout="@layout/fragment_forgot_otp" />
 
     <fragment
         android:id="@+id/forgot_new"
-        android:name="com.example.nt118_project.ui.auth.ForgotNewPasswordFragment"
+        android:name="com.example.nt118_project.feature.auth.ui.ForgotNewPasswordFragment"
         android:label="forgot_new"
         tools:layout="@layout/fragment_forgot_new" />
 
     <fragment
         android:id="@+id/home"
-        android:name="com.example.nt118_project.ui.learning.HomeFragment"
+        android:name="com.example.nt118_project.feature.home.HomeFragment"
         android:label="home">
         <argument
             android:name="layout"
@@ -86,7 +86,7 @@
 
     <fragment
         android:id="@+id/learn_path"
-        android:name="com.example.nt118_project.ui.learning.LearnPathFragment"
+        android:name="com.example.nt118_project.feature.learningpath.ui.LearnPathFragment"
         android:label="learn_path">
         <argument
             android:name="layout"
@@ -96,13 +96,13 @@
 
     <fragment
         android:id="@+id/flashcard_front"
-        android:name="com.example.nt118_project.ui.review.FlashcardFragment"
+        android:name="com.example.nt118_project.feature.flashcard.ui.FlashcardFragment"
         android:label="flashcard_front"
         tools:layout="@layout/fragment_flashcard" />
 
     <fragment
         android:id="@+id/flashcard_back"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="flashcard_back">
         <argument
             android:name="layout"
@@ -112,7 +112,7 @@
 
     <fragment
         android:id="@+id/review_decks"
-        android:name="com.example.nt118_project.ui.review.ReviewDecksFragment"
+        android:name="com.example.nt118_project.feature.flashcard.ui.ReviewDecksFragment"
         android:label="review_decks">
         <argument
             android:name="layout"
@@ -122,19 +122,19 @@
 
     <fragment
         android:id="@+id/deck_detail"
-        android:name="com.example.nt118_project.ui.review.DeckDetailFragment"
+        android:name="com.example.nt118_project.feature.flashcard.ui.DeckDetailFragment"
         android:label="deck_detail"
         tools:layout="@layout/fragment_deck_detail" />
 
     <fragment
         android:id="@+id/card_edit"
-        android:name="com.example.nt118_project.ui.review.CardEditFragment"
+        android:name="com.example.nt118_project.feature.flashcard.ui.CardEditFragment"
         android:label="card_edit"
         tools:layout="@layout/fragment_card_edit" />
 
     <fragment
         android:id="@+id/review_empty"
-        android:name="com.example.nt118_project.ui.review.ReviewEmptyFragment"
+        android:name="com.example.nt118_project.feature.flashcard.ui.ReviewEmptyFragment"
         android:label="review_empty">
         <argument
             android:name="layout"
@@ -142,18 +142,18 @@
             app:argType="reference" />
     </fragment>
 
-    <fragment android:id="@+id/reading_list" android:name="com.example.nt118_project.ui.learning.ReadingListFragment" android:label="reading_list" />
+    <fragment android:id="@+id/reading_list" android:name="com.example.nt118_project.feature.reading.ReadingListFragment" android:label="reading_list" />
 
-    <fragment android:id="@+id/reading_article" android:name="com.example.nt118_project.ui.learning.ReadingStudyFragment" android:label="reading_article" />
-    <fragment android:id="@+id/news_article" android:name="com.example.nt118_project.ui.learning.NewsArticleFragment" android:label="news_article" />
+    <fragment android:id="@+id/reading_article" android:name="com.example.nt118_project.feature.reading.ReadingStudyFragment" android:label="reading_article" />
+    <fragment android:id="@+id/news_article" android:name="com.example.nt118_project.feature.reading.NewsArticleFragment" android:label="news_article" />
 
-    <fragment android:id="@+id/quiz_part5" android:name="com.example.nt118_project.ui.learning.StudyCatalogFragment" android:label="quiz_part5">
+    <fragment android:id="@+id/quiz_part5" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_part5">
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
     </fragment>
 
     <fragment
         android:id="@+id/quiz_correct"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="quiz_correct">
         <argument
             android:name="layout"
@@ -163,7 +163,7 @@
 
     <fragment
         android:id="@+id/quiz_wrong"
-        android:name="com.example.nt118_project.ui.ScreenFragment"
+        android:name="com.example.nt118_project.core.ui.ScreenFragment"
         android:label="quiz_wrong">
         <argument
             android:name="layout"
@@ -171,47 +171,47 @@
             app:argType="reference" />
     </fragment>
 
-    <fragment android:id="@+id/quiz_match" android:name="com.example.nt118_project.ui.learning.StudyCatalogFragment" android:label="quiz_match">
+    <fragment android:id="@+id/quiz_match" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_match">
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
     </fragment>
 
-    <fragment android:id="@+id/quiz_order" android:name="com.example.nt118_project.ui.learning.StudyCatalogFragment" android:label="quiz_order">
+    <fragment android:id="@+id/quiz_order" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_order">
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
     </fragment>
 
     <fragment
         android:id="@+id/dictionary_search"
-        android:name="com.example.nt118_project.ui.dictionary.DictionarySearchFragment"
+        android:name="com.example.nt118_project.feature.dictionary.ui.DictionarySearchFragment"
         android:label="dictionary_search"
         tools:layout="@layout/fragment_dictionary_search" />
 
     <fragment
         android:id="@+id/dictionary_detail"
-        android:name="com.example.nt118_project.ui.dictionary.DictionaryDetailFragment"
+        android:name="com.example.nt118_project.feature.dictionary.ui.DictionaryDetailFragment"
         android:label="dictionary_detail"
         tools:layout="@layout/fragment_dictionary_detail" />
 
-    <fragment android:id="@+id/exam_list" android:name="com.example.nt118_project.ui.learning.ExamListFragment" android:label="exam_list" />
+    <fragment android:id="@+id/exam_list" android:name="com.example.nt118_project.feature.exam.ExamListFragment" android:label="exam_list" />
 
-    <fragment android:id="@+id/exam_take" android:name="com.example.nt118_project.ui.learning.AssessmentFragment" android:label="exam_take" />
+    <fragment android:id="@+id/exam_take" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_take" />
 
-    <fragment android:id="@+id/exam_result" android:name="com.example.nt118_project.ui.learning.AssessmentFragment" android:label="exam_result" />
+    <fragment android:id="@+id/exam_result" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_result" />
 
-    <fragment android:id="@+id/exam_timeup" android:name="com.example.nt118_project.ui.learning.AssessmentFragment" android:label="exam_timeup" />
+    <fragment android:id="@+id/exam_timeup" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_timeup" />
 
-    <fragment android:id="@+id/exam_review" android:name="com.example.nt118_project.ui.learning.AssessmentFragment" android:label="exam_review" />
+    <fragment android:id="@+id/exam_review" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_review" />
 
-    <fragment android:id="@+id/stats" android:name="com.example.nt118_project.ui.learning.StatsFragment" android:label="stats" />
+    <fragment android:id="@+id/stats" android:name="com.example.nt118_project.feature.stats.StatsFragment" android:label="stats" />
 
     <fragment
         android:id="@+id/notifications"
-        android:name="com.example.nt118_project.ui.notification.NotificationsFragment"
+        android:name="com.example.nt118_project.feature.notification.ui.NotificationsFragment"
         android:label="notifications"
         tools:layout="@layout/fragment_notifications" />
 
     <fragment
         android:id="@+id/notifications_empty"
-        android:name="com.example.nt118_project.ui.notification.NotificationsEmptyFragment"
+        android:name="com.example.nt118_project.feature.notification.ui.NotificationsEmptyFragment"
         android:label="notifications_empty">
         <argument
             android:name="layout"
@@ -221,19 +221,19 @@
 
     <fragment
         android:id="@+id/badges"
-        android:name="com.example.nt118_project.ui.badge.BadgesFragment"
+        android:name="com.example.nt118_project.feature.badge.ui.BadgesFragment"
         android:label="badges"
         tools:layout="@layout/fragment_badges" />
 
     <fragment
         android:id="@+id/badge_congrats"
-        android:name="com.example.nt118_project.ui.badge.BadgeCongratsFragment"
+        android:name="com.example.nt118_project.feature.badge.ui.BadgeCongratsFragment"
         android:label="badge_congrats"
         tools:layout="@layout/fragment_badge_congrats" />
 
     <fragment
         android:id="@+id/profile"
-        android:name="com.example.nt118_project.ui.profile.ProfileFragment"
+        android:name="com.example.nt118_project.feature.profile.ui.ProfileFragment"
         android:label="profile">
         <argument
             android:name="layout"
@@ -243,18 +243,18 @@
 
     <fragment
         android:id="@+id/profile_edit"
-        android:name="com.example.nt118_project.ui.profile.ProfileEditFragment"
+        android:name="com.example.nt118_project.feature.profile.ui.ProfileEditFragment"
         android:label="profile_edit"
         tools:layout="@layout/fragment_profile_edit" />
 
     <fragment
         android:id="@+id/vocabulary_lesson"
-        android:name="com.example.nt118_project.ui.learning.VocabularyLessonFragment"
+        android:name="com.example.nt118_project.feature.lesson.vocabulary.VocabularyLessonFragment"
         android:label="Học từ vựng"
         tools:layout="@layout/fragment_vocabulary_lesson">
         <argument android:name="lessonId" app:argType="string" />
     </fragment>
-    <fragment android:id="@+id/grammar_lesson" android:name="com.example.nt118_project.ui.learning.GrammarStudyFragment" android:label="Ngữ pháp" />
-    <fragment android:id="@+id/study_history" android:name="com.example.nt118_project.ui.learning.StudyHistoryFragment" android:label="Lịch sử" />
-    <fragment android:id="@+id/study_mistakes" android:name="com.example.nt118_project.ui.learning.StudyMistakesFragment" android:label="Ôn câu sai" />
+    <fragment android:id="@+id/grammar_lesson" android:name="com.example.nt118_project.feature.lesson.grammar.GrammarStudyFragment" android:label="Ngữ pháp" />
+    <fragment android:id="@+id/study_history" android:name="com.example.nt118_project.feature.exam.StudyHistoryFragment" android:label="Lịch sử" />
+    <fragment android:id="@+id/study_mistakes" android:name="com.example.nt118_project.feature.exam.StudyMistakesFragment" android:label="Ôn câu sai" />
 </navigation>

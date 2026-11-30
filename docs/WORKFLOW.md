@@ -33,16 +33,16 @@ Hình tổng quan: [workflow.png](workflow.png) (bản vector: [workflow.svg](wo
 App theo mô hình **MVVM 1 Activity**:
 
 ```text
-Fragment (màn hình, ui/*)
+Fragment (màn hình, feature/<tính năng>/ui)
    │  quan sát LiveData<Resource<T>> / UiState
    ▼
 ViewModel (giữ trạng thái, sống qua xoay màn hình)
    │  gọi
    ▼
-Repository (data/repository, learning/*Repository)
+Repository (feature/<tính năng>/data)
    │  dùng
    ▼
-Retrofit Api (data/remote/api, learning/*Api) ── ApiCalls đổi Call → Resource (kèm lỗi tiếng Việt)
+Retrofit Api (feature/<tính năng>/data, core/study/StudyApi) ── ApiCalls đổi Call → Resource (kèm lỗi tiếng Việt)
    │
    ▼
 OkHttp: AuthInterceptor (gắn Bearer token) + TokenAuthenticator (401 → tự refresh token)
@@ -181,96 +181,85 @@ android/
 | `AppContainer.java` | Tạo và giữ mọi đối tượng dùng chung: Session, ApiClient, các Repository |
 | `MainActivity.java` | Activity duy nhất: NavHost, chọn màn đầu tiên, xử lý hết phiên, theo dõi huy hiệu |
 
-**`common/`: tiện ích dùng chung**
+Mã chia theo kiểu **core + feature**: `core/` chứa phần dùng chung cho mọi màn, `feature/<tên>/` chứa trọn một tính năng. Trong tính năng lớn có `data/` (API, Repository, `dto/`) và `ui/` (Fragment, ViewModel, Adapter). Muốn tìm code của một màn thì mở đúng thư mục tính năng đó.
+
+```text
+com.example.nt118_project/
+├── App, AppConfig, AppContainer, MainActivity
+├── core/
+│   ├── common/      Event, Resource, ServerTime, Speaker
+│   ├── model/       UserDto, AuthResponse, RefreshRequest (dữ liệu phiên dùng chung)
+│   ├── network/     ApiClient, ApiCalls, AuthInterceptor, TokenAuthenticator
+│   │   └── dto/     ErrorResponse, IdResponse, ListResponse, UpdatedResponse, HealthDto
+│   ├── storage/     AppPrefs, SessionManager, TokenStore
+│   ├── study/       StudyApi, StudyJson, StudyFragment (API học tập dùng chung nhiều màn)
+│   └── ui/          ScreenFragment, BottomNavHelper, Notice, ScreenTransitions, StateView
+└── feature/
+    ├── auth/          data/ (AuthApi, AccountApi, AuthRepository, PasswordRepository, GoogleAuthSource, dto/)
+    │                  ui/   (Login, Register, Forgot*, BaseAuthFragment, GoogleSignInHelper, ViewModel)
+    ├── profile/       data/ (ProfileRepository, dto/)   ui/ (ProfileFragment, ProfileEditFragment, Avatar*)
+    ├── dictionary/    data/ (DictionaryApi, ExternalDictionaryApi, 2 Repository, dto/)
+    │                  ui/   (DictionarySearch, DictionaryDetail, AddToDeckDialog, ViewModel, Adapter)
+    ├── flashcard/     data/ (DeckApi, DeckRepository, dto/)
+    │                  ui/   (ReviewDecks, DeckDetail, CardEdit, Flashcard, ReviewEmpty, DeckDialogs, ReviewArgs)
+    ├── notification/  data/ (NotificationApi, NotificationRepository, dto/)   ui/ (Notifications*, BellBadge)
+    ├── badge/         data/ (BadgeApi, BadgeRepository, dto/)   ui/ (BadgesFragment, BadgeCongratsFragment, BadgeWatcher)
+    ├── home/          HomeFragment, Greeting
+    ├── learningpath/  data/ (CourseApi, CoursePathDto, PathUnit, PathLesson, PathUnlockPolicy, Repository)
+    │                  ui/   (LearnPathFragment, LearningPathViewModel, LessonNavigator, LessonRouter,
+    │                         LockedLessonSheet, LessonCelebration, PathStyle, StateViews)
+    ├── lesson/        vocabulary/ (VocabularyLessonFragment, ViewModel, VocabularySession)
+    │                  grammar/    (GrammarStudyFragment)
+    ├── reading/       ReadingList, ReadingStudy, NewsArticle, ReadingWords, SelectionLookup, LookupSheet,
+    │                  PassageTypes, NewsCategories
+    ├── exam/          ExamList, Assessment (Fragment + ViewModel), StudyCatalog, StudyHistory, StudyMistakes,
+    │                  AttemptDraft, QuizInput, QuestionTypeNames
+    └── stats/         StatsFragment
+```
+
+**Gốc**
 
 | File | Nội dung |
 |---|---|
-| `Event.java` | Gói giá trị LiveData chỉ xử lý một lần (điều hướng, thông báo) |
-| `Resource.java` | Kết quả bất đồng bộ: LOADING / SUCCESS + data / ERROR + message + mã HTTP |
-| `ServerTime.java` | Chuyển thời gian server (ISO) sang giờ máy |
-| `Speaker.java` | Phát âm tiếng Anh bằng TextToSpeech |
+| `App.java` | Application: tạo `AppContainer` một lần, `App.container()` để lấy lại |
+| `AppConfig.java` | Đọc địa chỉ API (mặc định `https://toeic4us.duckdns.org/api/`) và Google Web Client ID, cho phép ghi đè bằng `assets/local_config.properties` |
+| `AppContainer.java` | Tạo và giữ mọi đối tượng dùng chung: Session, ApiClient, các Api và Repository |
+| `MainActivity.java` | Activity duy nhất: NavHost, chọn màn đầu tiên, xử lý hết phiên, theo dõi huy hiệu |
 
-**`data/local/`: lưu trên máy**
-
-| File | Nội dung |
-|---|---|
-| `AppPrefs.java` | Cài đặt thường (đã xem giới thiệu chưa...) |
-| `TokenStore.java` | Lưu access/refresh token và user trong EncryptedSharedPreferences |
-| `SessionManager.java` | Trạng thái phiên đăng nhập, người dùng hiện tại (LiveData), sự kiện hết phiên |
-
-**`data/remote/`: gọi mạng**
+**`core/`: dùng chung**
 
 | File | Nội dung |
 |---|---|
-| `ApiClient.java` | Tạo Retrofit + OkHttp với base URL từ `AppConfig` |
-| `ApiCalls.java` | Chạy `Call` và đổi kết quả thành `Resource`, dịch lỗi sang tiếng Việt |
-| `AuthInterceptor.java` | Gắn `Authorization: Bearer <token>` vào request |
-| `TokenAuthenticator.java` | Gặp 401 thì gọi `/auth/refresh` (tuần tự) rồi gửi lại request |
-| `api/AuthApi.java` | `/auth/register, login, firebase, refresh, logout, me`, `/health` |
-| `api/AccountApi.java` | Quên mật khẩu (OTP), cập nhật hồ sơ, tải ảnh đại diện |
-| `api/LearnApi.java` | Từ điển, lịch sử tra từ, bộ thẻ, thẻ, chấm SM-2 |
-| `api/NotificationApi.java` | Danh sách, đọc, đọc tất cả, xóa thông báo |
-| `api/BadgeApi.java` | Danh sách huy hiệu, gắn huy hiệu lên hồ sơ |
-| `api/ExternalDictionaryApi.java` | Datamuse, Free Dictionary, MyMemory (không cần token) |
-| `dto/*.java` | Lớp dữ liệu JSON gửi/nhận: `*Request` là body gửi đi, `*Dto`/`*Response` là dữ liệu nhận về (User, Deck, Card, Vocabulary, Notification, Badge, Auth, OTP...) |
+| `common/Event.java` | Gói giá trị LiveData chỉ xử lý một lần (điều hướng, thông báo) |
+| `common/Resource.java` | Kết quả bất đồng bộ: LOADING / SUCCESS + data / ERROR + message + mã HTTP |
+| `common/ServerTime.java` | Chuyển thời gian server (ISO) sang giờ máy |
+| `common/Speaker.java` | Phát âm tiếng Anh bằng TextToSpeech |
+| `storage/AppPrefs.java` | Cài đặt thường (đã xem giới thiệu chưa...) |
+| `storage/TokenStore.java` | Lưu access/refresh token và user trong EncryptedSharedPreferences |
+| `storage/SessionManager.java` | Trạng thái phiên đăng nhập, người dùng hiện tại (LiveData), sự kiện hết phiên |
+| `network/ApiClient.java` | Tạo Retrofit + OkHttp với base URL từ `AppConfig` |
+| `network/ApiCalls.java` | Chạy `Call` và đổi kết quả thành `Resource`, dịch lỗi sang tiếng Việt |
+| `network/AuthInterceptor.java` | Gắn `Authorization: Bearer <token>` vào request |
+| `network/TokenAuthenticator.java` | Gặp 401 thì gọi `/auth/refresh` (tuần tự) rồi gửi lại request |
+| `study/StudyApi.java` | Catalog, tin tức, Reading, quiz, lượt thi, ngữ pháp, thống kê, câu sai |
+| `study/StudyJson.java` | Đọc an toàn các trường JSON động |
+| `study/StudyFragment.java` | Lớp cha các màn danh sách học (catalog, lịch sử, câu sai, ngữ pháp) |
+| `ui/ScreenFragment.java` | Fragment chung: inflate layout theo argument, điều hướng theo `android:tag` |
+| `ui/BottomNavHelper.java`, `Notice.java`, `ScreenTransitions.java`, `StateView.java` | Thanh 5 tab, Snackbar, hiệu ứng chuyển màn, trạng thái tải/lỗi/rỗng |
 
-**`data/repository/`: nghiệp vụ, gom API cho ViewModel**
-
-| File | Nội dung |
-|---|---|
-| `AuthRepository.java` | Đăng ký, đăng nhập email/Google, kiểm tra phiên, đăng xuất |
-| `GoogleAuthSource.java` | Đổi Google ID token lấy JWT qua `POST /auth/firebase` |
-| `PasswordRepository.java` | Quên mật khẩu 3 bước |
-| `ProfileRepository.java` | Sửa hồ sơ, tải ảnh, cập nhật user trong phiên |
-| `DictionaryRepository.java` | Tra từ trong DB, chi tiết từ, lịch sử tra |
-| `ExternalDictionaryRepository.java` | Tra từ ngoài DB qua dịch vụ ngoài |
-| `DeckRepository.java` | CRUD bộ thẻ, thẻ và gửi kết quả ôn |
-| `NotificationRepository.java` | Thông báo và số chưa đọc |
-| `BadgeRepository.java` | Bộ sưu tập huy hiệu, huy hiệu nổi bật |
-
-**`learning/`: lõi học tập (lộ trình, bài học, thi)**
+**`feature/`: API theo từng tính năng**
 
 | File | Nội dung |
 |---|---|
-| `CourseApi.java` | `GET /learn/path` và API bài từ vựng trong lộ trình |
-| `StudyApi.java` | Catalog, tin tức, Reading, quiz, lượt thi, ngữ pháp, thống kê, câu sai |
-| `CoursePathDto.java` | JSON lộ trình từ server |
-| `PathUnit.java` / `PathLesson.java` | Mô hình phần và bài (loại: VOCABULARY, GRAMMAR, PRACTICE_PART5, READING, MOCK_TEST) |
-| `LearningPathRepository.java` | Interface tải lộ trình (có hủy được) |
-| `ApiLearningPathRepository.java` | Cài đặt gọi API thật, kiểm tra dữ liệu hợp lệ |
-| `LearningPathViewModel.java` | Trạng thái lộ trình dùng chung cho Trang chủ và Lộ trình |
-| `PathUnlockPolicy.java` | Tính bài nào Xong / Đang học / Khóa, bài nên học tiếp |
-| `LessonRouter.java` | Loại bài → màn hình đích trong nav_graph |
-| `VocabularyLessonViewModel.java` / `VocabularySession.java` | Phiên học từ vựng: học thẻ, ôn, kiểm tra |
-| `AssessmentViewModel.java` | Trạng thái làm bài thi/luyện tập/quiz: giờ, đáp án, nộp |
-| `AttemptDraft.java` | Đáp án nháp của lượt làm bài (khôi phục khi xoay/thoát) |
-| `QuizInput.java` | Chuẩn hóa câu trả lời quiz (điền từ, ghép cặp, sắp xếp) |
-| `StudyJson.java` | Đọc an toàn các trường JSON động |
-
-**`ui/`: màn hình**
-
-| Thư mục / file | Nội dung |
-|---|---|
-| `ScreenFragment.java` | Fragment chung: inflate layout theo argument, điều hướng theo `android:tag` |
-| `auth/` | `LoginFragment`, `RegisterFragment`, `BaseAuthFragment` (phần chung + Google), `GoogleSignInHelper`, `AuthViewModel`; quên mật khẩu: `ForgotEmailFragment`, `ForgotOtpFragment`, `ForgotNewPasswordFragment`, `ForgotPasswordViewModel` |
-| `learning/HomeFragment.java` | Trang chủ |
-| `learning/LearnPathFragment.java` | Lộ trình dạng zigzag |
-| `learning/StateViews.java`, `PathStyle.java` | Trạng thái tải/lỗi/rỗng và kiểu dáng lộ trình |
-| `learning/LessonNavigator.java`, `LockedLessonSheet.java`, `LessonCelebration.java` | Mở bài, giải thích bài khóa, chúc mừng khi xong bài |
-| `learning/VocabularyLessonFragment.java` | Bài từ vựng trong lộ trình |
-| `learning/GrammarStudyFragment.java` | Bài ngữ pháp và bài tập |
-| `learning/ReadingListFragment.java`, `ReadingStudyFragment.java`, `NewsArticleFragment.java` | Thư viện Reading/tin, đọc bài, tra từ |
-| `learning/ReadingWords.java`, `SelectionLookup.java`, `LookupSheet.java` | Tách từ tại chỗ chạm, menu "Tra nghĩa" khi bôi đen, bảng nghĩa |
-| `learning/ExamListFragment.java`, `AssessmentFragment.java` | Danh sách đề và màn làm bài/kết quả/xem lại |
-| `learning/StudyFragment.java` + `StudyCatalogFragment`, `StudyHistoryFragment`, `StudyMistakesFragment` | Lớp cha danh sách học; catalog quiz, lịch sử làm bài, ôn câu sai |
-| `learning/StatsFragment.java` | Thống kê 7 ngày, tỷ lệ đúng theo Part |
-| `learning/Greeting.java`, `NewsCategories.java`, `PassageTypes.java`, `QuestionTypeNames.java` | Lời chào, tên chuyên mục, loại văn bản, loại câu hỏi |
-| `review/` | Flashcard: `ReviewDecksFragment`, `DeckDetailFragment`, `CardEditFragment`, `FlashcardFragment`, `ReviewEmptyFragment`, các ViewModel, Adapter, `DeckDialogs`, `ReviewArgs` |
-| `dictionary/` | `DictionarySearchFragment`, `DictionaryDetailFragment`, `AddToDeckDialog`, ViewModel, Adapter |
-| `notification/` | `NotificationsFragment`, `NotificationsEmptyFragment`, `NotificationsViewModel`, `NotificationAdapter`, `BellBadge` |
-| `badge/` | `BadgesFragment`, `BadgeCongratsFragment` (pháo giấy Lottie), `BadgeAdapter`, `BadgeWatcher` |
-| `profile/` | `ProfileFragment`, `ProfileEditFragment`, `ProfileViewModel`, `AvatarBinder`, `AvatarImage` |
-| `common/` | `BottomNavHelper` (5 tab), `Notice` (Snackbar), `ScreenTransitions` (hiệu ứng chuyển màn), `StateView` |
+| `auth/data/AuthApi.java` | `/auth/register, login, firebase, refresh, logout, me`, `/health` |
+| `auth/data/AccountApi.java` | Quên mật khẩu (OTP), cập nhật hồ sơ, tải ảnh đại diện |
+| `dictionary/data/DictionaryApi.java` | Tra từ, chi tiết từ, lịch sử tra |
+| `dictionary/data/ExternalDictionaryApi.java` | Datamuse, Free Dictionary, MyMemory (không cần token) |
+| `flashcard/data/DeckApi.java` | Bộ thẻ, thẻ, chấm SM-2 |
+| `notification/data/NotificationApi.java` | Danh sách, đọc, đọc tất cả, xóa thông báo |
+| `badge/data/BadgeApi.java` | Danh sách huy hiệu, gắn huy hiệu lên hồ sơ |
+| `learningpath/data/CourseApi.java` | `GET /learn/path` và API bài từ vựng trong lộ trình |
+| `*/data/dto/*.java` | Lớp JSON: `*Request` là body gửi đi, `*Dto`/`*Response` là dữ liệu nhận về |
 
 ### 5.4 Tài nguyên `res/`
 

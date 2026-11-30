@@ -13,9 +13,9 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.databinding.ActivityMainBinding;
-import com.example.nt118_project.ui.common.Notice;
-import com.example.nt118_project.ui.badge.BadgeWatcher;
-import com.example.nt118_project.ui.common.ScreenTransitions;
+import com.example.nt118_project.core.ui.Notice;
+import com.example.nt118_project.feature.badge.ui.BadgeWatcher;
+import com.example.nt118_project.core.ui.ScreenTransitions;
 
 /** Activity duy nhất: chứa NavHost, mọi màn hình là Fragment nối với nhau trong nav_graph. */
 public class MainActivity extends AppCompatActivity {

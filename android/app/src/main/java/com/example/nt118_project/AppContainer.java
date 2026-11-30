@@ -2,26 +2,27 @@ package com.example.nt118_project;
 
 import android.content.Context;
 
-import com.example.nt118_project.data.local.AppPrefs;
-import com.example.nt118_project.data.local.SessionManager;
-import com.example.nt118_project.data.local.TokenStore;
-import com.example.nt118_project.data.remote.ApiCalls;
-import com.example.nt118_project.data.remote.ApiClient;
-import com.example.nt118_project.data.remote.api.AccountApi;
-import com.example.nt118_project.data.remote.api.AuthApi;
-import com.example.nt118_project.data.remote.api.BadgeApi;
-import com.example.nt118_project.data.remote.api.ExternalDictionaryApi;
-import com.example.nt118_project.data.remote.api.LearnApi;
-import com.example.nt118_project.data.remote.api.NotificationApi;
-import com.example.nt118_project.data.repository.AuthRepository;
-import com.example.nt118_project.data.repository.BadgeRepository;
-import com.example.nt118_project.data.repository.DeckRepository;
-import com.example.nt118_project.data.repository.DictionaryRepository;
-import com.example.nt118_project.data.repository.ExternalDictionaryRepository;
-import com.example.nt118_project.data.repository.GoogleAuthSource;
-import com.example.nt118_project.data.repository.NotificationRepository;
-import com.example.nt118_project.data.repository.PasswordRepository;
-import com.example.nt118_project.data.repository.ProfileRepository;
+import com.example.nt118_project.core.storage.AppPrefs;
+import com.example.nt118_project.core.storage.SessionManager;
+import com.example.nt118_project.core.storage.TokenStore;
+import com.example.nt118_project.core.network.ApiCalls;
+import com.example.nt118_project.core.network.ApiClient;
+import com.example.nt118_project.feature.auth.data.AccountApi;
+import com.example.nt118_project.feature.auth.data.AuthApi;
+import com.example.nt118_project.feature.badge.data.BadgeApi;
+import com.example.nt118_project.feature.dictionary.data.ExternalDictionaryApi;
+import com.example.nt118_project.feature.flashcard.data.DeckApi;
+import com.example.nt118_project.feature.dictionary.data.DictionaryApi;
+import com.example.nt118_project.feature.notification.data.NotificationApi;
+import com.example.nt118_project.feature.auth.data.AuthRepository;
+import com.example.nt118_project.feature.badge.data.BadgeRepository;
+import com.example.nt118_project.feature.flashcard.data.DeckRepository;
+import com.example.nt118_project.feature.dictionary.data.DictionaryRepository;
+import com.example.nt118_project.feature.dictionary.data.ExternalDictionaryRepository;
+import com.example.nt118_project.feature.auth.data.GoogleAuthSource;
+import com.example.nt118_project.feature.notification.data.NotificationRepository;
+import com.example.nt118_project.feature.auth.data.PasswordRepository;
+import com.example.nt118_project.feature.profile.data.ProfileRepository;
 import com.google.gson.Gson;
 
 /**
@@ -42,7 +43,7 @@ public class AppContainer {
     public final AccountApi accountApi;
     public final PasswordRepository passwordRepository;
     public final ProfileRepository profileRepository;
-    public final LearnApi learnApi;
+    public final DictionaryApi dictionaryApi;
     public final DictionaryRepository dictionaryRepository;
     public final ExternalDictionaryRepository externalDictionaryRepository;
     public final DeckRepository deckRepository;
@@ -64,11 +65,11 @@ public class AppContainer {
         passwordRepository = new PasswordRepository.Remote(accountApi, apiCalls);
         profileRepository = new ProfileRepository.Remote(accountApi, apiCalls, session);
 
-        learnApi = apiClient.create(LearnApi.class);
-        dictionaryRepository = new DictionaryRepository(learnApi, apiCalls);
+        dictionaryApi = apiClient.create(DictionaryApi.class);
+        dictionaryRepository = new DictionaryRepository(dictionaryApi, apiCalls);
         externalDictionaryRepository = new ExternalDictionaryRepository(
                 ApiClient.external(ExternalDictionaryApi.class, config, gson), apiCalls);
-        deckRepository = new DeckRepository(learnApi, apiCalls);
+        deckRepository = new DeckRepository(apiClient.create(DeckApi.class), apiCalls);
         notificationRepository = new NotificationRepository(apiClient.create(NotificationApi.class), apiCalls, session);
         badgeRepository = new BadgeRepository.Remote(apiClient.create(BadgeApi.class), apiCalls);
     }
