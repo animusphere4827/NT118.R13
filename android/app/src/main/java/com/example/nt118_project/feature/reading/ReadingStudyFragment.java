@@ -11,11 +11,13 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -34,10 +36,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import retrofit2.Call;
 
@@ -60,6 +65,13 @@ public final class ReadingStudyFragment extends Fragment {
     private boolean busy;
     /** Tăng mỗi lần tra; kết quả của lần tra cũ (chạm từ khác khi đang tải) bị bỏ qua. */
     private int lookupSeq;
+    /** Câu hỏi đọc hiểu của bài (không kèm đáp án). */
+    private JsonArray questions = new JsonArray();
+    /** Đáp án đang chọn theo id câu hỏi. */
+    private final Map<Long, String> chosen = new HashMap<>();
+    /** Kết quả chấm của lần nộp gần nhất, null khi chưa nộp. */
+    @Nullable
+    private JsonObject graded;
 
     @Nullable
     @Override
@@ -75,6 +87,13 @@ public final class ReadingStudyFragment extends Fragment {
         speaker = new Speaker(requireContext());
         id = getArguments() == null ? 0 : getArguments().getLong("contentId", 0);
         translation = false;
+        if (saved != null) {
+            long[] ids = saved.getLongArray("chosenIds");
+            String[] labels = saved.getStringArray("chosenLabels");
+            if (ids != null && labels != null) for (int i = 0; i < ids.length && i < labels.length; i++) chosen.put(ids[i], labels[i]);
+            String result = saved.getString("graded");
+            if (result != null) graded = JsonParser.parseString(result).getAsJsonObject();
+        }
         binding.btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.btnTranslate.setOnClickListener(v -> toggleTranslation());
         binding.btnTranslateBottom.setOnClickListener(v -> toggleTranslation());
@@ -148,6 +167,12 @@ public final class ReadingStudyFragment extends Fragment {
         }
         applyTranslation();
 
+        questions = rows(data, "questions");
+        if (questions.size() > 0) {
+            renderQuestions();
+            return;
+        }
+        binding.questionSection.setVisibility(View.GONE);
         boolean done = !value(data, "completed_at").isEmpty();
         binding.btnDone.setText(done ? R.string.reading_completed : R.string.reading_mark_done);
         binding.btnDone.setEnabled(!done);
@@ -158,6 +183,161 @@ public final class ReadingStudyFragment extends Fragment {
             body.addProperty("completed", true);
             request(api.completeReading(id, body), ignored -> load());
         });
+    }
+
+    /** Danh sách câu hỏi A/B/C/D; sau khi nộp thì tô đúng/sai và hiện giải thích. */
+    private void renderQuestions() {
+        if (binding == null) return;
+        binding.questionSection.setVisibility(View.VISIBLE);
+        binding.txtQuestionHeading.setText(getString(R.string.reading_questions_heading, questions.size()));
+        binding.questionList.removeAllViews();
+        Map<Long, JsonObject> results = new HashMap<>();
+        if (graded != null) for (JsonElement item : rows(graded, "results")) {
+            JsonObject row = item.getAsJsonObject();
+            results.put(number(row, "question_id"), row);
+        }
+        for (int i = 0; i < questions.size(); i++) {
+            JsonObject question = questions.get(i).getAsJsonObject();
+            binding.questionList.addView(questionCard(i, question, results.get(number(question, "id"))));
+        }
+        if (graded != null) {
+            int correct = (int) number(graded, "correct_count");
+            int total = (int) number(graded, "total");
+            binding.txtScore.setVisibility(View.VISIBLE);
+            binding.txtScore.setText(getString(R.string.reading_score, correct, total));
+            boolean good = total > 0 && correct * 10 >= total * 8;
+            binding.txtScore.setBackgroundResource(good ? R.drawable.bg_panel_ok : R.drawable.bg_panel_orange);
+            binding.btnDone.setText(R.string.reading_retry);
+            binding.btnDone.setOnClickListener(v -> {
+                if (busy) return;
+                graded = null;
+                chosen.clear();
+                renderQuestions();
+                binding.questionSection.requestFocus();
+            });
+        } else {
+            binding.txtScore.setVisibility(View.GONE);
+            int picked = answeredCount();
+            binding.btnDone.setText(picked == questions.size() ? getString(R.string.reading_submit)
+                    : getString(R.string.reading_submit_partial, picked, questions.size()));
+            binding.btnDone.setOnClickListener(v -> confirmSubmit());
+        }
+        binding.btnDone.setEnabled(true);
+        binding.btnDone.setAlpha(1f);
+    }
+
+    private View questionCard(int index, JsonObject question, @Nullable JsonObject result) {
+        LinearLayout card = new LinearLayout(requireContext());
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card);
+        card.setPadding(dp(16), dp(14), dp(16), dp(16));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = dp(12);
+        card.setLayoutParams(params);
+
+        TextView number = new TextView(requireContext(), null, 0, R.style.Text_Label);
+        number.setText(getString(R.string.reading_question_number, index + 1));
+        card.addView(number);
+        TextView text = new TextView(requireContext(), null, 0, R.style.Text_Body);
+        text.setText(value(question, "question_text"));
+        text.setTextSize(16);
+        text.setTypeface(text.getTypeface(), android.graphics.Typeface.BOLD);
+        text.setPadding(0, dp(6), 0, dp(4));
+        card.addView(text);
+
+        long questionId = number(question, "id");
+        String selected = chosen.get(questionId);
+        String correct = result == null ? null : value(result, "correct_label");
+        for (JsonElement item : rows(question, "options")) {
+            JsonObject option = item.getAsJsonObject();
+            String label = value(option, "label");
+            TextView row = new TextView(requireContext(), null, 0, R.style.Text_Body);
+            row.setText(label + ".  " + value(option, "option_text"));
+            row.setMinHeight(dp(48));
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(14), dp(10), dp(14), dp(10));
+            row.setContentDescription(getString(R.string.reading_option_desc, label, value(option, "option_text")));
+            int background = R.drawable.bg_option;
+            if (result != null) {
+                if (label.equals(correct)) background = R.drawable.bg_option_correct;
+                else if (label.equals(selected)) background = R.drawable.bg_option_wrong;
+            } else if (label.equals(selected)) background = R.drawable.bg_option_selected;
+            row.setBackgroundResource(background);
+            row.setSelected(label.equals(selected));
+            if (result == null) {
+                row.setClickable(true);
+                row.setFocusable(true);
+                row.setOnClickListener(v -> {
+                    if (busy) return;
+                    chosen.put(questionId, label);
+                    renderQuestions();
+                });
+            }
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowParams.topMargin = dp(8);
+            card.addView(row, rowParams);
+        }
+
+        if (result != null) {
+            TextView explain = new TextView(requireContext(), null, 0, R.style.Text_Body);
+            StringBuilder note = new StringBuilder();
+            if (!result.get("is_correct").getAsBoolean() && correct != null && !correct.isEmpty()) {
+                note.append(getString(R.string.reading_answer_key, correct)).append("\n");
+            }
+            String explanation = value(result, "explanation");
+            if (!explanation.isEmpty()) note.append(getString(R.string.reading_explanation, explanation));
+            explain.setText(note.toString().trim());
+            explain.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
+            explain.setPadding(0, dp(10), 0, 0);
+            explain.setVisibility(note.length() == 0 ? View.GONE : View.VISIBLE);
+            card.addView(explain);
+        }
+        return card;
+    }
+
+    private int answeredCount() {
+        int count = 0;
+        for (JsonElement item : questions) if (chosen.containsKey(number(item.getAsJsonObject(), "id"))) count++;
+        return count;
+    }
+
+    private void confirmSubmit() {
+        if (busy) return;
+        int blank = questions.size() - answeredCount();
+        if (blank == 0) { submitAnswers(); return; }
+        dismissDialog();
+        dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.reading_confirm_title)
+                .setMessage(getString(R.string.reading_confirm_body, blank))
+                .setPositiveButton(R.string.reading_confirm_submit, (d, w) -> submitAnswers())
+                .setNegativeButton(R.string.reading_confirm_cancel, null)
+                .show();
+    }
+
+    private void submitAnswers() {
+        JsonArray answers = new JsonArray();
+        for (JsonElement item : questions) {
+            long questionId = number(item.getAsJsonObject(), "id");
+            JsonObject answer = new JsonObject();
+            answer.addProperty("question_id", questionId);
+            String label = chosen.get(questionId);
+            if (label == null) answer.add("label", JsonNull.INSTANCE);
+            else answer.addProperty("label", label);
+            answers.add(answer);
+        }
+        JsonObject body = new JsonObject();
+        body.add("answers", answers);
+        request(api.answerReading(id, body), data -> {
+            graded = data;
+            renderQuestions();
+            binding.txtScore.requestFocus();
+        });
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void toggleTranslation() {
@@ -320,6 +500,13 @@ public final class ReadingStudyFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle out) {
         out.putBoolean("translation", translation);
+        long[] ids = new long[chosen.size()];
+        String[] labels = new String[chosen.size()];
+        int i = 0;
+        for (Map.Entry<Long, String> entry : chosen.entrySet()) { ids[i] = entry.getKey(); labels[i] = entry.getValue(); i++; }
+        out.putLongArray("chosenIds", ids);
+        out.putStringArray("chosenLabels", labels);
+        if (graded != null) out.putString("graded", graded.toString());
         super.onSaveInstanceState(out);
     }
 

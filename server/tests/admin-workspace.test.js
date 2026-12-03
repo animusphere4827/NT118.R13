@@ -117,7 +117,18 @@ test('B2.3 admin authoring, publishing, stale updates and student visibility',as
     assert.equal(group.passages.length,2);assert.equal(group.questions.length,2);
     assert.equal(group.questions[0].options.filter(option=>option.is_correct).length,1);
     assert.ok(group.edit_version);
-    assert.equal((await api.get('/api/learn/readings/'+group.id).set(student)).status,200);
+    const learnerView=await api.get('/api/learn/readings/'+group.id).set(student);
+    assert.equal(learnerView.status,200);
+    assert.equal(learnerView.body.questions.length,2);
+    assert.ok(learnerView.body.questions.every(q=>!('explanation'in q)&&q.options.every(o=>!('is_correct'in o))));
+    const correctLabel=group.questions[0].options.find(option=>option.is_correct).label;
+    const graded=await api.post('/api/learn/readings/'+group.id+'/answers').set(student)
+      .send({answers:[{question_id:group.questions[0].id,label:correctLabel}]});
+    assert.equal(graded.status,200,JSON.stringify(graded.body));
+    assert.equal(graded.body.total,2);assert.equal(graded.body.correct_count,1);
+    assert.ok(graded.body.completed_at);
+    assert.equal((await api.post('/api/learn/readings/'+group.id+'/answers').set(student)
+      .send({answers:[{question_id:2147483647,label:'A'}]})).status,422);
     const hidden=await put('/admin/content/readings/'+group.id,{...readingForm(group),is_practical_reading:false},group.edit_version);
     assert.equal(hidden.status,200);
     assert.equal((await api.get('/api/learn/readings/'+group.id).set(student)).status,404);

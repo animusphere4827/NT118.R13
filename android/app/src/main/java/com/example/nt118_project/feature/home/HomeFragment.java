@@ -4,8 +4,6 @@ import com.example.nt118_project.feature.learningpath.ui.LessonCelebration;
 import com.example.nt118_project.feature.learningpath.ui.LessonNavigator;
 import com.example.nt118_project.feature.learningpath.ui.PathStyle;
 import com.example.nt118_project.feature.learningpath.ui.StateViews;
-import com.example.nt118_project.feature.reading.NewsArticleFragment;
-import com.example.nt118_project.feature.reading.NewsCategories;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -34,9 +32,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.App;
 import com.example.nt118_project.R;
-import com.example.nt118_project.core.common.ServerTime;
 import com.example.nt118_project.databinding.FragmentTv3HomeBinding;
-import com.example.nt118_project.databinding.ItemHomeNewsBinding;
 import com.example.nt118_project.databinding.ItemTv3EntryBinding;
 import com.example.nt118_project.feature.learningpath.ui.LearningPathViewModel;
 import com.example.nt118_project.feature.learningpath.data.PathUnlockPolicy;
@@ -46,19 +42,14 @@ import com.example.nt118_project.feature.notification.ui.BellBadge;
 import com.example.nt118_project.feature.profile.ui.AvatarBinder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TimeZone;
-import java.util.Date;
 import java.util.Calendar;
 import java.util.Locale;
 
-import static com.example.nt118_project.core.study.StudyJson.number;
-import static com.example.nt118_project.core.study.StudyJson.rows;
 import static com.example.nt118_project.core.study.StudyJson.value;
 
 /** Trang chủ (L1.3): thẻ Học tiếp theo màu phần đang học, chuỗi ngày học theo tuần, bài báo mới và lưới luyện tập. */
@@ -69,7 +60,6 @@ public class HomeFragment extends Fragment {
     private LearningPathViewModel viewModel;
     @Nullable
     private StudyApi studyApi;
-    private static final int NEWS_COUNT = 8;
     @Nullable
     private String userName;
 
@@ -99,7 +89,6 @@ public class HomeFragment extends Fragment {
         entry(b.entryPath, R.drawable.ic_book_open, R.color.path_blue, R.string.tv3_entry_path, R.string.tv3_entry_path_hint, R.id.learn_path);
         entry(b.entryQuiz, R.drawable.ic_clipboard_check, R.color.path_purple, R.string.tv3_entry_quiz, R.string.tv3_entry_quiz_hint, R.id.quiz_part5);
         entry(b.entryReading, R.drawable.ic_file_text, R.color.path_teal, R.string.tv3_entry_reading, R.string.tv3_entry_reading_hint, R.id.reading_list);
-        b.newsSeeAll.setOnClickListener(v -> LessonNavigator.navigate(this, R.id.reading_list, null));
         entry(b.entryExam, R.drawable.ic_clock, R.color.path_orange, R.string.tv3_entry_exam, R.string.tv3_entry_exam_hint, R.id.exam_list);
         bindWeek(b, null, -1);
 
@@ -110,7 +99,6 @@ public class HomeFragment extends Fragment {
         b.refresh.setOnRefreshListener(() -> {
             viewModel.load();
             loadStreak();
-            loadNews();
         });
     }
 
@@ -263,34 +251,6 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    /** Vài bài báo RSS mới nhất, vuốt ngang; lỗi hoặc chưa có bài thì ẩn cả mục. */
-    private void loadNews() {
-        App.container().apiCalls.enqueue(study().news(1, NEWS_COUNT, null), r -> {
-            FragmentTv3HomeBinding b = binding;
-            if (b == null) return;
-            JsonArray list = r.isSuccess() ? rows(r.data, "rows") : new JsonArray();
-            b.newsRow.removeAllViews();
-            for (JsonElement item : list) bindNews(b, item.getAsJsonObject());
-            b.newsSection.setVisibility(list.size() == 0 ? View.GONE : View.VISIBLE);
-        });
-    }
-
-    private void bindNews(FragmentTv3HomeBinding b, JsonObject row) {
-        ItemHomeNewsBinding card = ItemHomeNewsBinding.inflate(getLayoutInflater(), b.newsRow, true);
-        card.newsCategory.setText(NewsCategories.label(requireContext(), value(row, "category")).toUpperCase(Locale.ROOT));
-        card.newsTitle.setText(value(row, "title"));
-        Date published = ServerTime.parse(value(row, "published_at"));
-        String date = published == null ? value(row, "source")
-                : DateFormat.getDateInstance(DateFormat.MEDIUM, new Locale("vi", "VN")).format(published);
-        card.newsMeta.setText(getString(R.string.home_news_meta, date, (int) number(row, "word_count")));
-        long id = number(row, "id");
-        card.getRoot().setOnClickListener(v -> {
-            Bundle args = new Bundle();
-            args.putLong(NewsArticleFragment.ARG_ID, id);
-            LessonNavigator.navigate(this, R.id.news_article, args);
-        });
-    }
-
     private StudyApi study() {
         if (studyApi == null) studyApi = App.container().apiClient.create(StudyApi.class);
         return studyApi;
@@ -301,7 +261,6 @@ public class HomeFragment extends Fragment {
         super.onResume();
         if (viewModel != null) viewModel.load();
         loadStreak();
-        loadNews();
         bindGreeting();
     }
 

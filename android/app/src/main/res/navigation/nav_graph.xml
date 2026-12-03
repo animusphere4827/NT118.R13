@@ -145,7 +145,6 @@
     <fragment android:id="@+id/reading_list" android:name="com.example.nt118_project.feature.reading.ReadingListFragment" android:label="reading_list" />
 
     <fragment android:id="@+id/reading_article" android:name="com.example.nt118_project.feature.reading.ReadingStudyFragment" android:label="reading_article" />
-    <fragment android:id="@+id/news_article" android:name="com.example.nt118_project.feature.reading.NewsArticleFragment" android:label="news_article" />
 
     <fragment android:id="@+id/quiz_part5" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_part5">
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />

@@ -300,55 +300,6 @@
                                 android:orientation="horizontal" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:id="@+id/newsSection"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="24dp"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-                                <TextView
-                                    style="@style/Text.Section"
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:text="@string/home_news_heading" />
-                                <TextView
-                                    android:id="@+id/newsSeeAll"
-                                    style="@style/Text.Link"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:background="@drawable/fg_ripple_sm"
-                                    android:gravity="center_vertical"
-                                    android:minHeight="40dp"
-                                    android:paddingStart="8dp"
-                                    android:paddingEnd="4dp"
-                                    android:text="@string/home_news_see_all"
-                                    android:textSize="13sp" />
-                            </LinearLayout>
-                            <!-- Tràn ra hai mép màn để thẻ trượt sát cạnh; padding giữ thẻ đầu thẳng hàng với nội dung -->
-                            <HorizontalScrollView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="-20dp"
-                                android:layout_marginEnd="-20dp"
-                                android:clipToPadding="false"
-                                android:paddingStart="20dp"
-                                android:paddingEnd="20dp"
-                                android:scrollbars="none">
-                                <LinearLayout
-                                    android:id="@+id/newsRow"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal" />
-                            </HorizontalScrollView>
-                        </LinearLayout>
-
                         <TextView
                             style="@style/Text.Section"
                             android:layout_width="match_parent"

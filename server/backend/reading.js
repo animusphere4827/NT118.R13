@@ -12,6 +12,11 @@ const listQuery = z.object({
 }).strict();
 const detailQuery = z.object({translation:z.enum(['true','false']).default('false')}).strict();
 const lookupBody = z.object({keyword:z.string().trim().min(1).max(150)}).strict();
+const answerBody = z.object({answers:z.array(z.object({
+  question_id:z.number().int().positive().max(2147483647),
+  label:z.enum(['A','B','C','D']).nullable()
+}).strict()).min(1).max(50)}).strict()
+  .refine(b => new Set(b.answers.map(a => a.question_id)).size===b.answers.length,'Không được lặp câu hỏi');
 const normalize = value => value.normalize('NFKC').toLowerCase().replaceAll('’',"'");
 const tokens = value => normalize(value).match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) || [];
 const fail = (status,message) => { throw Object.assign(new Error(message),{status}); };
@@ -21,6 +26,17 @@ async function loadReading(id,userId,db) {
     LEFT JOIN user_reading_progress p ON p.group_id=r.id AND p.user_id=? WHERE r.id=?`,[userId,id],db);
   if (!reading) fail(404,'Không tìm thấy bài đọc đã xuất bản');
   return reading;
+}
+
+// Câu hỏi TOEIC đã xuất bản của bài đọc, cùng Part với nhóm câu hỏi.
+async function readingQuestions(reading,db,withAnswers=false) {
+  return query(`SELECT q.id,q.question_text,
+      ${withAnswers ? 'q.explanation,' : ''}
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('label',o.label,'option_text',o.option_text
+        ${withAnswers ? ",'is_correct',o.is_correct" : ''}) ORDER BY o.label)
+        FROM question_options o WHERE o.question_id=q.id),'[]'::jsonb) AS options
+    FROM questions q WHERE q.group_id=? AND q.part_id=? AND q.status='PUBLISHED'
+    ORDER BY q.id`,[reading.id,reading.part_id],db);
 }
 
 export function registerReadingRoutes(app) {
@@ -57,7 +73,8 @@ export function registerReadingRoutes(app) {
       const passages = await query(`SELECT id,position,passage_type,title,content,image_url
         ${translation==='true' ? ',translation_vi' : ''}
         FROM reading_passages WHERE group_id=? ORDER BY position`,[id],db);
-      return {...reading,passages};
+      const questions = await readingQuestions(reading,db);
+      return {...reading,passages,questions};
     });
     res.set('Cache-Control','no-store').json(result);
   });
@@ -72,6 +89,32 @@ export function registerReadingRoutes(app) {
         ON CONFLICT (user_id,group_id) DO UPDATE SET completed_at=user_reading_progress.completed_at
         RETURNING group_id,completed_at`,[req.user.id,id],db);
       return row;
+    });
+    res.set('Cache-Control','no-store').json(result);
+  });
+
+  // Chấm câu hỏi của bài đọc; nộp xong thì tính là đã đọc xong bài.
+  router.post('/readings/:id/answers',async (req,res) => {
+    const id = parseId(req.params.id);
+    const {answers} = answerBody.parse(req.body);
+    const result = await transaction(async db => {
+      await query('SELECT id FROM question_groups WHERE id=? FOR KEY SHARE',[id],db);
+      const reading = await loadReading(id,req.user.id,db);
+      const questions = await readingQuestions(reading,db,true);
+      if (!questions.length) fail(409,'Bài đọc chưa có câu hỏi');
+      const chosen = new Map(answers.map(a => [a.question_id,a.label]));
+      if (answers.some(a => !questions.some(q => q.id===a.question_id))) fail(422,'Câu hỏi không thuộc bài đọc này');
+      const results = questions.map(q => {
+        const correct = q.options.find(o => o.is_correct)?.label ?? null;
+        const selected = chosen.get(q.id) ?? null;
+        return {question_id:q.id,selected,correct_label:correct,
+          is_correct:selected!==null && selected===correct,explanation:q.explanation};
+      });
+      const [progress] = await query(`INSERT INTO user_reading_progress(user_id,group_id) VALUES(?,?)
+        ON CONFLICT (user_id,group_id) DO UPDATE SET completed_at=user_reading_progress.completed_at
+        RETURNING completed_at`,[req.user.id,id],db);
+      return {correct_count:results.filter(r => r.is_correct).length,total:results.length,
+        completed_at:progress.completed_at,results};
     });
     res.set('Cache-Control','no-store').json(result);
   });
