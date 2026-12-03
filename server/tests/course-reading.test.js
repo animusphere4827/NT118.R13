@@ -149,7 +149,10 @@ test('B2.1 Course and Practical Reading use published DB content and private pro
     assert.equal(response.status,200);
     assert.deepEqual(response.body.passages.map(p=>p.position),[1,2]);
     const text = JSON.stringify(response.body);
-    for (const privateField of ['translation_vi','question_text','explanation','is_correct','Private answer']) {
+    // Câu hỏi được trả để học viên làm bài, nhưng đáp án đúng và giải thích chỉ có sau khi nộp
+    assert.ok(response.body.questions.length>0);
+    assert.ok(response.body.questions.every(q=>q.question_text && Array.isArray(q.options)));
+    for (const privateField of ['translation_vi','explanation','is_correct','Private answer']) {
       assert.ok(!text.includes(privateField),privateField);
     }
     const translated = await api.get('/api/learn/readings/'+reading+'?translation=true').set(student);
