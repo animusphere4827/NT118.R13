@@ -367,9 +367,10 @@
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1" />
+                            <!-- Cao match_parent như hai ô: nếu chỉ một con wrap/cố định, LinearLayout lấy chiều cao hàng theo margin và ép ô về 0 -->
                             <Space
                                 android:layout_width="12dp"
-                                android:layout_height="1dp" />
+                                android:layout_height="match_parent" />
                             <include
                                 android:id="@+id/entryQuiz"
                                 layout="@layout/item_tv3_entry"
@@ -388,9 +389,10 @@
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1" />
+                            <!-- Cao match_parent như hai ô: nếu chỉ một con wrap/cố định, LinearLayout lấy chiều cao hàng theo margin và ép ô về 0 -->
                             <Space
                                 android:layout_width="12dp"
-                                android:layout_height="1dp" />
+                                android:layout_height="match_parent" />
                             <include
                                 android:id="@+id/entryExam"
                                 layout="@layout/item_tv3_entry"
