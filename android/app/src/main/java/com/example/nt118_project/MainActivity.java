@@ -1,14 +1,22 @@
 package com.example.nt118_project;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -16,12 +24,16 @@ import com.example.nt118_project.databinding.ActivityMainBinding;
 import com.example.nt118_project.core.ui.Notice;
 import com.example.nt118_project.feature.badge.ui.BadgeWatcher;
 import com.example.nt118_project.core.ui.ScreenTransitions;
+import com.example.nt118_project.feature.notification.system.LocalNotifier;
 
 /** Activity duy nhất: chứa NavHost, mọi màn hình là Fragment nối với nhau trong nav_graph. */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private BadgeWatcher badgeWatcher;
+    /** Xin quyền thông báo (Android 13+); từ chối thì thông báo vẫn có trong màn Thông báo của app. */
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
 
     @Override
     protected void onResume() {
@@ -51,12 +63,15 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             routeOnLaunch();
+            openFromNotification(getIntent());
         }
 
         // Vừa đạt huy hiệu mới thì tự mở màn chúc mừng khi về màn an toàn (trang chủ, kết quả thi...)
         badgeWatcher = new BadgeWatcher(this);
-        navController().addOnDestinationChangedListener((nav, destination, args) ->
-                badgeWatcher.onDestination(nav, destination));
+        navController().addOnDestinationChangedListener((nav, destination, args) -> {
+            badgeWatcher.onDestination(nav, destination);
+            syncLocalNotifications(destination);
+        });
 
         // Server trả 401: phiên đã bị xóa trong AuthInterceptor, đưa người dùng về màn đăng nhập
         App.container().session.sessionExpired().observe(this, event -> {
@@ -66,6 +81,60 @@ public class MainActivity extends AppCompatActivity {
                         new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
             }
         });
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Rời app: hỏi server thêm một lần sau ít giây thay vì chờ chu kỳ 15 phút
+        if (App.container().session.isLoggedIn()) {
+            LocalNotifier.pollSoon(this);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openFromNotification(intent);
+    }
+
+    /** Chạm thông báo trên thanh thông báo của điện thoại: mở màn Thông báo trong app. */
+    private void openFromNotification(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(LocalNotifier.EXTRA_OPEN_NOTIFICATIONS, false)) {
+            return;
+        }
+        intent.removeExtra(LocalNotifier.EXTRA_OPEN_NOTIFICATIONS);
+        NavController nav = navController();
+        NavDestination current = nav.getCurrentDestination();
+        if (!App.container().session.isLoggedIn() || (current != null && current.getId() == R.id.notifications)) {
+            return;
+        }
+        nav.navigate(R.id.notifications);
+    }
+
+    /**
+     * Vào trang chủ (đã đăng nhập): bật hỏi thông báo định kỳ và xin quyền một lần.
+     * Về màn đăng nhập (đăng xuất hoặc hết phiên): ngừng hỏi và gỡ thông báo đang hiện.
+     */
+    private void syncLocalNotifications(NavDestination destination) {
+        int id = destination.getId();
+        if (id == R.id.home && App.container().session.isLoggedIn()) {
+            LocalNotifier.start(this);
+            askNotificationPermissionOnce();
+        } else if (id == R.id.login) {
+            LocalNotifier.stop(this);
+        }
+    }
+
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                || App.container().appPrefs.isNotificationPermissionAsked()) {
+            return;
+        }
+        App.container().appPrefs.setNotificationPermissionAsked();
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     /**

@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 public class AppPrefs {
 
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
+    private static final String KEY_NOTIFICATION_ASKED = "notification_permission_asked";
 
     private final SharedPreferences prefs;
 
@@ -21,5 +22,14 @@ public class AppPrefs {
 
     public void setOnboardingDone() {
         prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply();
+    }
+
+    /** Đã hỏi quyền thông báo (Android 13+) một lần: không hỏi lại mỗi lần vào trang chủ. */
+    public boolean isNotificationPermissionAsked() {
+        return prefs.getBoolean(KEY_NOTIFICATION_ASKED, false);
+    }
+
+    public void setNotificationPermissionAsked() {
+        prefs.edit().putBoolean(KEY_NOTIFICATION_ASKED, true).apply();
     }
 }

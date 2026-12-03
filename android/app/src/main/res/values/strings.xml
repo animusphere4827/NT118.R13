@@ -189,6 +189,9 @@
     <string name="notif_deleted">Đã xóa thông báo.</string>
     <string name="notif_undo">Hoàn tác</string>
     <string name="notif_bell_unread">Thông báo, %1$d chưa đọc</string>
+    <string name="notif_channel_name">Thông báo học tập</string>
+    <string name="notif_channel_desc">Kết quả thi thử, huy hiệu mới, nhắc học và nội dung mới</string>
+    <string name="notif_summary_more">Bạn có %1$d thông báo mới</string>
     <string name="notif_settings_soon">Cài đặt giờ nhắc học sẽ có ở bản sau.</string>
 
     <!-- Huy hiệu -->

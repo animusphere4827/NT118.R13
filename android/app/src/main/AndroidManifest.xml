@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: hiện thông báo học tập trên thanh thông báo (LocalNotifier) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Android 11+: cần khai báo để tìm được engine TextToSpeech -->
     <queries>

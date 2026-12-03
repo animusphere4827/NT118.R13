@@ -1,5 +1,6 @@
 package com.example.nt118_project.feature.notification.data;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -8,6 +9,10 @@ import com.example.nt118_project.core.network.ApiCalls;
 
 import com.example.nt118_project.feature.notification.data.dto.NotificationListResponse;
 import com.example.nt118_project.core.network.dto.UpdatedResponse;
+
+import java.io.IOException;
+
+import retrofit2.Response;
 
 /** Thông báo và số chưa đọc (dùng cho badge trên chuông). */
 public class NotificationRepository {
@@ -47,6 +52,20 @@ public class NotificationRepository {
                 unread.postValue(r.data.unreadCount);
             }
         });
+    }
+
+    /**
+     * Gọi đồng bộ trang đầu thông báo chưa đọc, dùng trong NotificationPollWorker (luồng nền).
+     * Trả null khi server trả lỗi (ví dụ hết phiên); lỗi mạng ném IOException để Worker thử lại.
+     */
+    @Nullable
+    public NotificationListResponse fetchUnreadNow() throws IOException {
+        Response<NotificationListResponse> r = api.list(1, true).execute();
+        if (!r.isSuccessful() || r.body() == null) {
+            return null;
+        }
+        unread.postValue(r.body().unreadCount);
+        return r.body();
     }
 
     public void markRead(long id, ApiCalls.Result<Void> result) {
