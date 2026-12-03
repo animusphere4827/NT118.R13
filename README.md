@@ -19,7 +19,7 @@ docs/      Tài liệu API: API.md, openapi.yaml
 - [Quy tắc lộ trình và hoàn thành bài từ vựng](docs/COURSE_LOGIC.txt)
 - [Hướng dẫn chạy và deploy](server/README.md) · [Tài liệu API](docs/API.md) · [OpenAPI](docs/openapi.yaml)
 
-Lệnh `pnpm` chạy trong thư mục `server`. Khi deploy từ repository này (Railway...), chọn root directory `/server`.
+Lệnh `pnpm` chạy trong thư mục `server`. Server deploy lên VPS bằng Docker Compose, xem `server/deploy/VPS_DEPLOYMENT.txt`.
 
 ## Android
 

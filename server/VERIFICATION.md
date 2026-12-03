@@ -7,7 +7,7 @@
 - Integration test now also covers: 4-option rule, Part 5 without group, Part 6/7 publish requiring a passage, passage locking while questions are published, translation hidden until submission, per-Part mock counts, automatic RESULT notification, admin broadcast, read/read-all/hide notifications, dictionary search, lookup history upsert (case-insensitive) and ownership, flashcard decks with optional images, adding cards from the dictionary, duplicate-word protection, SM-2 review scheduling.
 - React admin build passed (Vite 7.3.6). Browser check: login, dashboard with Part 5–7 coverage, reading passage editor, 4-option question editor.
 - Google sign-in via Firebase: second test signs tokens with a locally generated RS256 key and checks account creation, repeat login, linking to an existing password account, refusal for admin/another UID/locked account, and rejection of wrong audience, issuer, expired, foreign-key-signed, non-Google and unverified-email tokens. Schema upgrade (ALTERs) verified on a database created before this change. Not yet tested with a real Firebase project.
-- Not yet done: Railway redeploy with a PostgreSQL service; GitHub Actions run on the new workflow.
+- Not yet done: GitHub Actions run on the new workflow.
 
 ## Earlier MySQL verification · 5 October 2026
 
@@ -21,16 +21,6 @@
 - MySQL sessions and driver use UTC. UI displays admin dates in Asia/Ho_Chi_Minh.
 - Production dependency audit: no known vulnerabilities reported at check time.
 - App restarted with supplied start-local script and `/api/health` returned success.
-
-## Public deployment (MySQL) · 6 October 2026 (Asia/Saigon)
-
-- URL: https://toeic-api-production-8b44.up.railway.app
-- Railway project: `toeic-studio` (`e3b8c084-03a5-4f47-a0cf-3176dd599d3d`). App service: `toeic-api`; database service: `MySQL` with persistent volume.
-- Deployment `2b39b111-b076-4068-9b6b-94e52b1728cb` reached SUCCESS. Docker image built using the supplied Dockerfile, production React build completed, migration and seed succeeded on Railway's MySQL 9 template.
-- Public HTTPS/MySQL health, production admin login, admin metadata, dashboard, disposable topic CRUD, practice and mock creation/submission/review all passed. Both seeded Reading attempts graded 100%; in-progress answer keys were redacted.
-- Separate random production admin password/JWT secret configured through Railway variables. Local credentials were excluded from uploaded source. Database URL uses the private MySQL service reference.
-- Production login file is excluded from Docker, deployment upload, and source archive.
-- Docker Compose and GitHub Actions workflow remain untested in their respective environments. Hosted backup scheduling has not been configured.
 
 ## Sample data
 

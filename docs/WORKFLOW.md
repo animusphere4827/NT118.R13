@@ -304,7 +304,6 @@ server/
 ├── package.json               Lệnh pnpm: dev, start, build, migrate, seed, test, content:import...
 ├── .env.example               Biến môi trường mẫu (DATABASE_URL, JWT_SECRET, SMTP, Firebase, S3)
 ├── Dockerfile, compose*.yaml  Chạy bằng Docker (kèm HTTPS qua Caddy)
-├── railway.json               Cấu hình deploy Railway
 ├── deploy/                    Caddyfile, script dựng và deploy VPS, hướng dẫn VPS
 ├── start-*.ps1, stop-local.ps1  Chạy DB và server trên Windows
 ├── index.html, vite.config.js Điểm vào web admin (Vite build ra dist/)

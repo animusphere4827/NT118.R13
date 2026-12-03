@@ -6,7 +6,7 @@
 
 - Database đã chuyển từ MySQL sang **PostgreSQL** (driver `pg`). Schema, migration, seed và test API chạy trên PostgreSQL 16.
 - Phạm vi nội dung chỉ còn TOEIC Reading: Part 5 (30 câu), Part 6 (16 câu), Part 7 (54 câu); đề Reading chuẩn 100 câu / 75 phút.
-- Bản deploy Railway cũ (https://toeic-api-production-8b44.up.railway.app) vẫn dùng MySQL cho tới khi deploy lại với dịch vụ PostgreSQL (xem phần Triển khai Railway).
+- Server chạy trên VPS (https://toeic4us.duckdns.org), app Android gọi API tại `https://toeic4us.duckdns.org/api/` (xem phần Triển khai VPS / EC2).
 - Seed demo có 8 từ, 1 bài ngữ pháp, 5 câu Reading tự biên soạn (1 email Part 7 kèm bản dịch), 1 bộ Part 5 và 1 mini test.
 
 ## Database (PostgreSQL)
@@ -53,7 +53,6 @@ public/        favicon
 deploy/        cấu hình reverse proxy HTTPS mẫu
 Dockerfile     bản build Node.js production
 compose.yaml   app + PostgreSQL có volume lưu dữ liệu
-railway.json   cấu hình build và health check
 ```
 
 Tài liệu API nằm ở [`../docs`](../docs). Mọi lệnh bên dưới chạy trong thư mục `server`.
@@ -81,7 +80,7 @@ pnpm dev
 Đăng nhập Google (Firebase):
 
 1. Firebase Console: tạo project, thêm app Android (package name + SHA-1 của keystore), bật **Authentication > Sign-in method > Google**, tải `google-services.json` vào app Android.
-2. Đặt `FIREBASE_PROJECT_ID=<project-id>` trong `.env` (Railway/compose: biến môi trường). Server chỉ cần Project ID và truy cập được `www.googleapis.com` để lấy khóa công khai; không cần service account.
+2. Đặt `FIREBASE_PROJECT_ID=<project-id>` trong `.env` (Docker Compose trên VPS: biến môi trường). Server chỉ cần Project ID và truy cập được `www.googleapis.com` để lấy khóa công khai; không cần service account.
 3. Android: Google Sign-In → `signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))` → `getIdToken(true)` → gửi `POST /api/auth/firebase`.
 
 Muốn nội dung mẫu: thêm `SEED_DEMO=true` vào `.env` trước khi seed. Seed mặc định chỉ tạo admin và 3 Part Reading. Seed không đổi mật khẩu admin đã tồn tại.
@@ -93,18 +92,6 @@ React phát triển riêng: `pnpm exec vite --host 127.0.0.1`; backend vẫn ch�
 Kiểm tra: `pnpm test`. Test ưu tiên `.env.test` nếu có; cấu hình database test riêng trước khi chạy. CI dùng database PostgreSQL riêng từ biến môi trường. Không chạy test với database production.
 
 `start-local.ps1` kiểm tra PostgreSQL đang chạy theo `DATABASE_URL` rồi mở app; `stop-local.ps1` chỉ dừng app.
-
-## Triển khai Railway
-
-Bản deploy hiện tại dùng MySQL. Để chuyển sang PostgreSQL:
-
-1. Trong project Railway, thêm dịch vụ **PostgreSQL**. App service đặt root directory là `/server`.
-2. App service đặt `DATABASE_URL` bằng reference `${{Postgres.DATABASE_URL}}` (private network); không dùng public URL cho app.
-3. Giữ `JWT_SECRET`, `FIREBASE_PROJECT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `NODE_ENV=production`, `TRUST_PROXY=true`, `SEED_DEMO=false`, `APP_ORIGIN=https://<domain>`.
-4. Deploy. Container áp dụng schema, tạo admin nếu chưa có, rồi mở server. `/api/health` trả `database: "postgresql"` khi kết nối thành công.
-5. Kiểm tra HTTPS, đăng nhập, CRUD và luồng học viên trên URL public, rồi xóa dịch vụ MySQL cũ khi không còn cần dữ liệu.
-
-Tài liệu chính thức: [PostgreSQL trên Railway](https://docs.railway.com/databases/postgresql), [biến tham chiếu](https://docs.railway.com/variables).
 
 ## Triển khai VPS / EC2
 
