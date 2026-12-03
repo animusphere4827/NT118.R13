@@ -94,6 +94,8 @@ test('Vocabulary course separates study completion from personal mastery',async 
     firstCheck=results[0].body;
     assert.equal(firstCheck.total,10);
     assert.ok(firstCheck.questions.every(q=>!('word'in q)&&!('answer'in q)&&!('correct_answer'in q)));
+    assert.ok(firstCheck.questions.every(q=>Array.isArray(q.letters)
+      &&q.letters.length>q.hint.replace(/[^\p{L}_]/gu,'').length));
     const state=(await api.get(base).set(student)).body;
     assert.equal(state.state,'CHECKING');
     assert.deepEqual(state.words,[]);

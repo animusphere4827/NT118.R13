@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ một lượt làm bài trong Lịch sử: vòng điểm, tên bài, ngày làm, trạng thái -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:background="@drawable/bg_card"
+    android:foreground="@drawable/fg_ripple_md" android:clickable="true" android:focusable="true"
+    android:gravity="center_vertical" android:minHeight="88dp" android:padding="14dp">
+
+    <FrameLayout android:layout_width="60dp" android:layout_height="60dp">
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/historyRing" android:layout_width="60dp" android:layout_height="60dp"
+            android:layout_gravity="center" android:max="100"
+            app:indicatorSize="56dp" app:trackThickness="6dp" app:trackCornerRadius="3dp"
+            app:trackColor="@color/app_border" />
+        <TextView android:id="@+id/historyScore" style="@style/Text"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:textSize="14sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/historyPendingIcon" android:layout_width="60dp"
+            android:layout_height="60dp" android:layout_gravity="center"
+            android:background="@drawable/bg_circle_orange_soft" android:scaleType="center"
+            android:src="@drawable/ic_clock" android:tint="@color/path_orange"
+            android:importantForAccessibility="no" android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+        <TextView android:id="@+id/historyTitle" style="@style/Text.Title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="16sp" android:maxLines="2" android:ellipsize="end" />
+        <TextView android:id="@+id/historyDate" style="@style/Text.Caption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="13sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
+            <TextView android:id="@+id/historyStatus" style="@style/Badge"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/historyDetail" style="@style/Text.Caption"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+        android:layout_marginStart="8dp" android:src="@drawable/ic_chevron_right"
+        android:tint="@color/app_text_secondary" android:importantForAccessibility="no" />
+</LinearLayout>

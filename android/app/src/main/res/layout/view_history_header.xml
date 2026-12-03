@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab chọn loại bài trong Lịch sử: Thi thử / Luyện Part 5 / Quiz -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp" android:background="@drawable/bg_chip_normal"
+    android:padding="4dp">
+    <TextView android:id="@+id/historyTabMock" style="@style/HistoryTab"
+        android:text="@string/history_tab_mock" />
+    <TextView android:id="@+id/historyTabPractice" style="@style/HistoryTab"
+        android:text="@string/history_tab_practice" />
+    <TextView android:id="@+id/historyTabQuiz" style="@style/HistoryTab"
+        android:text="@string/history_tab_quiz" />
+</LinearLayout>

@@ -1,4 +1,4 @@
-import {randomUUID,randomInt} from 'node:crypto';
+import {randomUUID,randomInt,createHash} from 'node:crypto';
 import {Router} from 'express';
 import {z} from 'zod';
 import {query,transaction} from './db.js';
@@ -35,12 +35,35 @@ async function ownProgress(userId,lessonId,db) {
 
 const batchFor=progress=>progress.words.slice(progress.passed_count,progress.passed_count+BATCH_SIZE);
 
+const ALPHABET='abcdefghijklmnopqrstuvwxyz';
+
+// Ô chữ cho bài xếp chữ: các chữ cái của đáp án cộng vài chữ gây nhiễu, xáo theo
+// mã băm của lượt kiểm tra để mỗi lần tải lại vẫn ra cùng thứ tự.
+export function letterTiles(checkId,word) {
+  const letters=[...word.toLocaleLowerCase('en-US')].filter(c=>/\p{L}/u.test(c));
+  let seed=createHash('sha256').update(`${checkId}:${word}`).digest();
+  let cursor=0;
+  const next=limit=>{
+    if (cursor+2>seed.length) { seed=createHash('sha256').update(seed).digest(); cursor=0; }
+    const value=seed.readUInt16BE(cursor); cursor+=2;
+    return value%limit;
+  };
+  const extra=letters.length<4?2:3;
+  for (let i=0;i<extra;i++) letters.push(ALPHABET[next(ALPHABET.length)]);
+  for (let i=letters.length-1;i>0;i--) {
+    const j=next(i+1);
+    [letters[i],letters[j]]=[letters[j],letters[i]];
+  }
+  return letters;
+}
+
 function publicCheck(check) {
   return {
     id:check.id,required_percent:PASS_PERCENT,total:check.questions.length,
     questions:check.questions.map(word=>({vocabulary_id:word.id,prompt:word.meaning_vi,
       part_of_speech:word.part_of_speech,
-      hint:word.word.replace(/\p{L}+/gu,part=>[...part].map((letter,index)=>index?'_':letter).join(''))})),
+      hint:word.word.replace(/\p{L}+/gu,part=>[...part].map((letter,index)=>index?'_':letter).join('')),
+      letters:letterTiles(check.id,word.word)})),
     result:check.result??null
   };
 }

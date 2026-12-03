@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỗ trống của ô chữ đã được chọn lên dòng trả lời -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/app_disabled" />
+    <corners android:radius="12dp" />
+</shape>

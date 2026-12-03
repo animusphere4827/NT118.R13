@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Lịch sử bài làm</string>
+    <string name="history_tab_mock">Thi thử</string>
+    <string name="history_tab_practice">Part 5</string>
+    <string name="history_tab_quiz">Quiz</string>
+    <string name="history_done">Đã nộp</string>
+    <string name="history_in_progress">Đang làm</string>
+    <string name="history_correct">Đúng %1$d/%2$d câu</string>
+    <string name="history_continue">Chạm để làm tiếp</string>
+    <string name="history_empty">Chưa có bài làm ở mục này. Làm một bài để xem lại kết quả tại đây.</string>
+    <string name="history_page">Trang %1$d/%2$d · %3$d lượt</string>
+    <string name="history_prev">Trước</string>
+    <string name="history_next">Sau</string>
+    <string name="history_attempt_desc">%1$s, %2$s, %3$s</string>
+</resources>

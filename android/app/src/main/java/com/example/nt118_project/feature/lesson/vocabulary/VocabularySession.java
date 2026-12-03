@@ -36,6 +36,8 @@ public final class VocabularySession {
         public String prompt;
         public String part_of_speech;
         public String hint;
+        /** Ô chữ đã xáo (chữ cái của đáp án và vài chữ gây nhiễu) cho bài xếp chữ. */
+        public List<String> letters;
     }
 
     public static final class Check {
