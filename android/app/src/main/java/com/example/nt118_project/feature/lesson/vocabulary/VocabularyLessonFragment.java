@@ -3,9 +3,12 @@ package com.example.nt118_project.feature.lesson.vocabulary;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -19,6 +22,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.nt118_project.R;
 import com.example.nt118_project.core.common.Speaker;
+import com.example.nt118_project.core.ui.Motion;
 import com.example.nt118_project.feature.learningpath.ui.LessonRouter;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -42,6 +46,7 @@ public final class VocabularyLessonFragment extends Fragment {
         catch (RuntimeException ignored) { }
         view.findViewById(R.id.vocabBack).setOnClickListener(v -> close());
         view.findViewById(R.id.vocabReload).setOnClickListener(v -> model.refresh());
+        view.findViewById(R.id.vocabLearned).setOnClickListener(v -> model.review(1));
         view.findViewById(R.id.vocabSkip).setOnClickListener(v -> model.skip());
         view.findViewById(R.id.vocabClear).setOnClickListener(v -> model.clearPicks());
         view.findViewById(R.id.vocabSpeak).setOnClickListener(v -> {
@@ -75,6 +80,12 @@ public final class VocabularyLessonFragment extends Fragment {
         previous.setVisibility(View.GONE);
         view.findViewById(R.id.vocabPrevArrow).setVisibility(View.GONE);
         view.findViewById(R.id.vocabNextArrow).setVisibility(View.GONE);
+        LinearLayout list = view.findViewById(R.id.vocabList);
+        list.removeAllViews();
+        list.setVisibility(View.GONE);
+        View learned = view.findViewById(R.id.vocabLearned);
+        learned.setVisibility(model.session != null && model.review == null ? View.VISIBLE : View.GONE);
+        learned.setEnabled(!model.busy);
         card.setVisibility(View.GONE);
         checkPanel.setVisibility(View.GONE);
         title.setVisibility(View.VISIBLE);
@@ -88,26 +99,10 @@ public final class VocabularyLessonFragment extends Fragment {
             body.setText(R.string.vocab_loading_hint);
             action.setText(R.string.vocab_retry);
             action.setOnClickListener(v -> model.refresh());
-        } else if (model.result != null) {
-            renderResult(progress, title, body, action);
         } else if (model.review != null) {
-            VocabularySession.WordReview review = model.review;
-            progress.setText(getString(R.string.vocab_review_page, review.page));
-            title.setText(R.string.vocab_review_title);
-            StringBuilder text = new StringBuilder();
-            for (VocabularySession.Word word : review.rows) {
-                if (text.length() > 0) text.append("\n\n");
-                text.append(word.word).append(" ").append(text(word.ipa)).append("\n")
-                        .append(word.meaning_vi).append("\n").append(text(word.example_sentence));
-            }
-            body.setText(text);
-            if (review.page > 1) {
-                previous.setVisibility(View.VISIBLE);
-                previous.setOnClickListener(v -> model.review(review.page - 1));
-            }
-            boolean hasNext = review.page * review.limit < review.total;
-            action.setText(hasNext ? R.string.vocab_review_next : R.string.vocab_finish);
-            action.setOnClickListener(v -> { if (hasNext) model.review(review.page + 1); else close(); });
+            renderReview(view, list, progress, title, body, action);
+        } else if (model.result != null) {
+            renderResult(list, progress, title, body, action);
         } else if ("COMPLETED".equals(session.state)) {
             progress.setText(getString(R.string.vocab_words_count, session.passed_words, session.total_words));
             title.setText(R.string.vocab_lesson_done);
@@ -294,20 +289,111 @@ public final class VocabularyLessonFragment extends Fragment {
                 .show();
     }
 
-    private void renderResult(TextView progress, TextView title, TextView body, Button action) {
+    /** Kết quả lượt kiểm tra: khung điểm nảy lên, mỗi câu là một thẻ xanh (đúng) hoặc đỏ (sai). */
+    private void renderResult(LinearLayout list, TextView progress, TextView title, TextView body, Button action) {
         VocabularySession.Result result = model.result;
         progress.setText(getString(R.string.vocab_result_count, result.correct_count, result.total));
         title.setText(result.passed ? R.string.vocab_passed : R.string.vocab_not_passed);
-        StringBuilder feedback = new StringBuilder(getString(R.string.vocab_required_count, result.required_correct));
-        if (result.review != null) for (VocabularySession.Review item : result.review) {
-            feedback.append("\n\n").append(item.is_correct ? "✓ " : "• ")
-                    .append(item.prompt).append(" → ").append(item.correct_answer);
-            if (!item.is_correct) feedback.append("\n").append(getString(R.string.vocab_your_answer, item.answer));
+        body.setText(getString(R.string.vocab_required_count, result.required_correct));
+        list.setVisibility(View.VISIBLE);
+
+        TextView score = new TextView(requireContext());
+        score.setText(getString(R.string.vocab_score, result.correct_count, result.total));
+        score.setGravity(Gravity.CENTER);
+        score.setTextSize(34);
+        score.setTypeface(score.getTypeface(), android.graphics.Typeface.BOLD);
+        score.setTextColor(ContextCompat.getColor(requireContext(), result.passed ? R.color.app_success : R.color.app_error));
+        score.setBackgroundResource(result.passed ? R.drawable.bg_panel_ok : R.drawable.bg_panel_err);
+        score.setPadding(0, dp(18), 0, dp(18));
+        score.setContentDescription(getString(R.string.vocab_result_count, result.correct_count, result.total));
+        LinearLayout.LayoutParams scoreParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        scoreParams.bottomMargin = dp(20);
+        list.addView(score, scoreParams);
+        Motion.pop(score);
+
+        if (result.review != null && !result.review.isEmpty()) {
+            list.addView(sectionLabel(getString(R.string.vocab_result_section)));
+            LayoutInflater inflater = LayoutInflater.from(requireContext());
+            int order = 0;
+            for (VocabularySession.Review item : result.review) {
+                View row = inflater.inflate(R.layout.item_vocab_result, list, false);
+                row.setBackgroundResource(item.is_correct ? R.drawable.bg_option_correct : R.drawable.bg_option_wrong);
+                ImageView icon = row.findViewById(R.id.resultIcon);
+                icon.setImageResource(item.is_correct ? R.drawable.ic_check : R.drawable.ic_x);
+                icon.setBackgroundResource(item.is_correct ? R.drawable.bg_circle_success : R.drawable.bg_circle_error);
+                ((TextView) row.findViewById(R.id.resultPrompt)).setText(item.prompt);
+                ((TextView) row.findViewById(R.id.resultAnswer)).setText(item.correct_answer);
+                TextView yours = row.findViewById(R.id.resultYours);
+                String answer = text(item.answer).isEmpty() ? getString(R.string.vocab_no_answer) : item.answer;
+                if (!item.is_correct) {
+                    yours.setVisibility(View.VISIBLE);
+                    yours.setText(getString(R.string.vocab_your_answer, answer));
+                }
+                row.setContentDescription((item.is_correct ? getString(R.string.vocab_item_right) : getString(R.string.vocab_item_wrong))
+                        + ". " + item.prompt + ": " + item.correct_answer
+                        + (item.is_correct ? "" : ". " + getString(R.string.vocab_your_answer, answer)));
+                row.setOnClickListener(v -> speaker.speak(item.correct_answer));
+                Motion.press(row);
+                list.addView(row);
+                Motion.enter(row, order++);
+            }
         }
-        feedback.append("\n\n").append(getString(R.string.vocab_review_hint));
-        body.setText(feedback);
+        TextView hint = new TextView(requireContext());
+        hint.setText(R.string.vocab_review_hint);
+        hint.setTextSize(13);
+        hint.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
+        hint.setPadding(0, dp(8), 0, 0);
+        list.addView(hint);
         action.setText(result.lesson_completed ? R.string.vocab_finish : R.string.vocab_continue);
         action.setOnClickListener(v -> { if (result.lesson_completed) close(); else model.refresh(); });
+    }
+
+    /** Các từ đã học trong chủ đề: mỗi từ một thẻ, chạm để nghe; mũi tên đáy để sang trang. */
+    private void renderReview(View view, LinearLayout list, TextView progress, TextView title, TextView body, Button action) {
+        VocabularySession.WordReview review = model.review;
+        int pages = Math.max(1, (review.total + Math.max(review.limit, 1) - 1) / Math.max(review.limit, 1));
+        progress.setText(getString(R.string.vocab_learned_page, review.page, pages));
+        title.setText(R.string.vocab_learned_title);
+        body.setText(review.total == 0 ? getString(R.string.vocab_learned_empty)
+                : getString(R.string.vocab_learned_count, review.total));
+        list.setVisibility(View.VISIBLE);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        int order = 0;
+        if (review.rows != null) for (VocabularySession.Word word : review.rows) {
+            View row = inflater.inflate(R.layout.item_vocab_word, list, false);
+            ((TextView) row.findViewById(R.id.wordText)).setText(word.word);
+            TextView pos = row.findViewById(R.id.wordPos);
+            if (text(word.part_of_speech).isEmpty()) pos.setVisibility(View.GONE); else pos.setText(word.part_of_speech);
+            TextView ipa = row.findViewById(R.id.wordIpa);
+            if (text(word.ipa).isEmpty()) ipa.setVisibility(View.GONE); else ipa.setText(word.ipa);
+            ((TextView) row.findViewById(R.id.wordMeaning)).setText(word.meaning_vi);
+            TextView example = row.findViewById(R.id.wordExample);
+            if (text(word.example_sentence).isEmpty()) example.setVisibility(View.GONE); else example.setText(word.example_sentence);
+            row.setContentDescription(getString(R.string.vocab_learned_item, word.word, word.meaning_vi));
+            row.setOnClickListener(v -> speaker.speak(word.word));
+            Motion.press(row);
+            list.addView(row);
+            Motion.enter(row, order++);
+        }
+        if (pages > 1) {
+            arrow(view.findViewById(R.id.vocabPrevArrow), review.page > 1, () -> model.review(review.page - 1));
+            arrow(view.findViewById(R.id.vocabNextArrow), review.page < pages, () -> model.review(review.page + 1));
+        }
+        action.setText(R.string.vocab_learned_close);
+        action.setOnClickListener(v -> model.closeReview());
+    }
+
+    private TextView sectionLabel(String value) {
+        TextView label = new TextView(requireContext());
+        label.setText(value.toUpperCase(java.util.Locale.getDefault()));
+        label.setTextSize(12);
+        label.setLetterSpacing(0.06f);
+        label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
+        label.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
+        androidx.core.view.ViewCompat.setAccessibilityHeading(label, true);
+        label.setPadding(0, 0, 0, dp(10));
+        return label;
     }
 
     private void showOptional(TextView view, String value) {

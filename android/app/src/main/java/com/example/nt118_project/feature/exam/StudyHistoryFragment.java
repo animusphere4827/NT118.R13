@@ -1,13 +1,10 @@
 package com.example.nt118_project.feature.exam;
 
 import com.example.nt118_project.core.study.StudyFragment;
+import com.example.nt118_project.core.ui.Motion;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -41,17 +38,21 @@ public final class StudyHistoryFragment extends StudyFragment {
 
     private void load() {
         title(getString(R.string.history_title));
-        body.removeAllViews();
+        clear();
         addTabs();
         request(api.history(kind, page, LIMIT, Collections.emptyMap()), data -> {
             JsonArray list = rows(data, "rows");
             if (list.size() == 0) {
-                addEmpty();
+                empty(getString(R.string.history_empty));
                 return;
             }
             LayoutInflater inflater = LayoutInflater.from(requireContext());
             for (JsonElement item : list) addCard(inflater, item.getAsJsonObject());
-            addPager(number(data, "total"));
+            long total = number(data, "total");
+            int pages = (int) Math.max(1, (total + LIMIT - 1) / LIMIT);
+            // Phân trang nằm cố định ở đáy màn, không trôi theo danh sách
+            pager(page, pages, getString(R.string.history_page, page, pages, (int) total),
+                    () -> { page--; load(); }, () -> { page++; load(); });
         }, this::load);
     }
 
@@ -60,31 +61,12 @@ public final class StudyHistoryFragment extends StudyFragment {
         bindTab(tabs.findViewById(R.id.historyTabMock), "mock");
         bindTab(tabs.findViewById(R.id.historyTabPractice), "practice");
         bindTab(tabs.findViewById(R.id.historyTabQuiz), "quiz");
-        body.addView(tabs);
+        add(tabs);
     }
 
     private void bindTab(TextView tab, String value) {
         tab.setSelected(value.equals(kind));
         tab.setOnClickListener(v -> { if (!busy) select(value); });
-    }
-
-    private void addEmpty() {
-        LinearLayout box = new LinearLayout(requireContext());
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(16), dp(32), dp(16), dp(16));
-        ImageView mascot = new ImageView(requireContext());
-        mascot.setImageResource(R.drawable.mascot_sleep);
-        mascot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        box.addView(mascot, new LinearLayout.LayoutParams(dp(140), dp(140)));
-        TextView text = new TextView(requireContext());
-        text.setText(R.string.history_empty);
-        text.setGravity(Gravity.CENTER);
-        text.setTextSize(15);
-        text.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
-        text.setPadding(0, dp(16), 0, 0);
-        box.addView(text);
-        body.addView(box);
     }
 
     private void addCard(LayoutInflater inflater, JsonObject row) {
@@ -127,6 +109,7 @@ public final class StudyHistoryFragment extends StudyFragment {
         detail.setText(summary);
         card.setContentDescription(getString(R.string.history_attempt_desc, name, status.getText(), summary)
                 + ". " + date);
+        Motion.press(card);
         card.setOnClickListener(v -> {
             if (busy) return;
             Bundle args = new Bundle();
@@ -134,35 +117,7 @@ public final class StudyHistoryFragment extends StudyFragment {
             args.putLong("attemptId", number(row, "id"));
             open(R.id.exam_take, args);
         });
-        body.addView(card);
-    }
-
-    private void addPager(long total) {
-        int pages = (int) Math.max(1, (total + LIMIT - 1) / LIMIT);
-        LinearLayout bar = new LinearLayout(requireContext());
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(0, dp(4), 0, dp(8));
-        Button prev = pagerButton(getString(R.string.history_prev), page > 1, () -> { page--; load(); });
-        Button next = pagerButton(getString(R.string.history_next), page < pages, () -> { page++; load(); });
-        TextView label = new TextView(requireContext());
-        label.setText(getString(R.string.history_page, page, pages, (int) total));
-        label.setGravity(Gravity.CENTER);
-        label.setTextSize(13);
-        label.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
-        bar.addView(prev, new LinearLayout.LayoutParams(0, dp(44), 1));
-        bar.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
-        bar.addView(next, new LinearLayout.LayoutParams(0, dp(44), 1));
-        body.addView(bar);
-    }
-
-    private Button pagerButton(String text, boolean enabled, Runnable action) {
-        Button button = new Button(requireContext(), null, 0, R.style.Button_Outline);
-        button.setText(text);
-        button.setAllCaps(false);
-        button.setEnabled(enabled);
-        button.setAlpha(enabled ? 1f : 0.4f);
-        button.setOnClickListener(v -> { if (!busy) action.run(); });
-        return button;
+        add(card);
     }
 
     private static double parse(String value) {

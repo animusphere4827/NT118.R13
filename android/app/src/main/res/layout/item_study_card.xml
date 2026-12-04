@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ một mục trong danh sách học: ô biểu tượng, tên, mô tả ngắn, mũi tên đi tiếp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:background="@drawable/bg_card"
+    android:foreground="@drawable/fg_ripple_md" android:clickable="true" android:focusable="true"
+    android:gravity="center_vertical" android:minHeight="72dp" android:padding="14dp">
+
+    <ImageView android:id="@+id/studyCardIcon" android:layout_width="44dp"
+        android:layout_height="44dp" android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_icon_square" android:scaleType="center"
+        android:tint="@color/app_primary" android:importantForAccessibility="no" />
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/studyCardTitle" style="@style/Text.Title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="16sp" android:maxLines="3" android:ellipsize="end" />
+        <TextView android:id="@+id/studyCardSubtitle" style="@style/Text.Caption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="13sp" />
+    </LinearLayout>
+
+    <ImageView android:id="@+id/studyCardChevron" android:layout_width="20dp"
+        android:layout_height="20dp" android:layout_marginStart="8dp"
+        android:src="@drawable/ic_chevron_right" android:tint="@color/app_text_secondary"
+        android:importantForAccessibility="no" />
+</LinearLayout>

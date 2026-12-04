@@ -277,6 +277,14 @@ public final class VocabularyLessonViewModel extends ViewModel {
         });
     }
 
+    /** Đóng danh sách từ đã học, quay lại đúng chỗ đang học, kiểm tra hoặc xem kết quả. */
+    public void closeReview() {
+        if (busy || review == null) return;
+        review = null;
+        error = null;
+        changed();
+    }
+
     private void begin() {
         busy = true;
         error = null;
