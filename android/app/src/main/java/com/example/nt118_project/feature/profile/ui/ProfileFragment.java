@@ -20,6 +20,18 @@ import com.google.android.material.slider.Slider;
 import com.example.nt118_project.feature.badge.data.dto.BadgeDto;
 import com.example.nt118_project.databinding.FragmentProfileBinding;
 import com.example.nt118_project.core.study.StudyApi;
+import com.example.nt118_project.core.study.StudyJson;
+import com.example.nt118_project.core.common.ServerTime;
+import com.example.nt118_project.feature.exam.ReadingScore;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import com.google.gson.JsonElement;
 import com.example.nt118_project.core.ui.ScreenFragment;
 
@@ -28,6 +40,10 @@ import com.example.nt118_project.core.ui.ScreenFragment;
  * lớp này chỉ điền họ tên, email, mục tiêu và avatar của người dùng.
  */
 public class ProfileFragment extends ScreenFragment {
+    /** Các lần thi thử đã nộp (mới nhất trước), null khi chưa tải xong. */
+    @Nullable
+    private JsonArray mockRows;
+    private boolean mockFailed;
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -43,7 +59,9 @@ public class ProfileFragment extends ScreenFragment {
             binding.txtTarget.setText(getString(R.string.profile_target_format,
                     user.targetScore != null ? user.targetScore : 450));
             AvatarBinder.bind(binding.avatarFrame, binding.txtInitials, binding.imgAvatar, user.fullName, user.avatarUrl);
+            bindTrend(binding, user.targetScore);
         });
+        loadTrend(binding, viewModel);
         if (savedInstanceState == null) {
             viewModel.refresh();
         }
@@ -140,5 +158,62 @@ public class ProfileFragment extends ScreenFragment {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** Tải tối đa 10 lần thi thử đã nộp gần nhất để vẽ đường điểm Reading ước tính. */
+    private void loadTrend(FragmentProfileBinding binding, ProfileViewModel viewModel) {
+        Map<String, String> filters = new HashMap<>();
+        filters.put("status", "SUBMITTED");
+        App.container().apiCalls.enqueue(App.container().apiClient.create(StudyApi.class).history("mock", 1, 10, filters), r -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            mockFailed = !r.isSuccess() || r.data == null;
+            mockRows = mockFailed ? new JsonArray() : StudyJson.rows(r.data, "rows");
+            UserDto user = viewModel.user().getValue();
+            bindTrend(binding, user == null ? null : user.targetScore);
+        });
+    }
+
+    private void bindTrend(FragmentProfileBinding binding, @Nullable Integer target) {
+        if (mockRows == null) {
+            return;
+        }
+        List<Integer> scores = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        SimpleDateFormat day = new SimpleDateFormat("dd/MM", Locale.ROOT);
+        // server trả mới nhất trước; biểu đồ vẽ từ cũ đến mới
+        for (int i = mockRows.size() - 1; i >= 0; i--) {
+            JsonObject row = mockRows.get(i).getAsJsonObject();
+            int total = (int) StudyJson.number(row, "total_questions");
+            if (total <= 0) {
+                continue;
+            }
+            scores.add(ReadingScore.scaled((int) StudyJson.number(row, "correct_count"), total));
+            Date when = ServerTime.parse(StudyJson.value(row, "submitted_at"));
+            labels.add(when == null ? "" : day.format(when));
+        }
+        boolean empty = scores.isEmpty();
+        binding.scoreTrend.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.txtTrendLegend.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (empty) {
+            binding.txtTrendSummary.setText(mockFailed ? R.string.profile_trend_error : R.string.profile_trend_empty);
+            return;
+        }
+        int last = scores.get(scores.size() - 1);
+        int best = 0, worst = 495;
+        for (int s : scores) {
+            best = Math.max(best, s);
+            worst = Math.min(worst, s);
+        }
+        String summary = getString(R.string.profile_trend_summary, last, best, scores.size());
+        if (target != null) {
+            summary += System.lineSeparator() + (last >= target ? getString(R.string.profile_trend_reached, target)
+                    : getString(R.string.profile_trend_gap, target - last, target));
+        }
+        binding.txtTrendSummary.setText(summary);
+        binding.scoreTrend.setData(scores, labels, target);
+        binding.scoreTrend.setContentDescription(getString(R.string.profile_trend_a11y,
+                scores.size(), worst, best, target == null ? 0 : target));
     }
 }

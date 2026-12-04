@@ -10,4 +10,13 @@
     <string name="profile_level_mid">Trung cấp: làm quen đủ Part 5 đến 7, ôn câu sai đều đặn.</string>
     <string name="profile_level_good">Khá: tăng tốc độ đọc Part 7 và tránh bẫy từ vựng.</string>
     <string name="profile_level_high">Nâng cao: tối ưu thời gian 75 phút và các câu suy luận khó.</string>
+    <string name="profile_trend_title">Điểm thi thử</string>
+    <string name="profile_trend_loading">Đang tải điểm các lần thi thử…</string>
+    <string name="profile_trend_empty">Chưa có bài thi thử nào được nộp. Làm một đề thi thử để bắt đầu theo dõi điểm Reading.</string>
+    <string name="profile_trend_error">Chưa tải được điểm thi thử. Mở lại màn này để thử lại.</string>
+    <string name="profile_trend_summary">Gần nhất %1$d, cao nhất %2$d, qua %3$d lần thi.</string>
+    <string name="profile_trend_reached">Bạn đã đạt mục tiêu %1$d ở lần gần nhất.</string>
+    <string name="profile_trend_gap">Còn khoảng %1$d điểm để đạt mục tiêu %2$d.</string>
+    <string name="profile_trend_legend">Đường xanh: điểm Reading ước tính mỗi lần thi. Nét đứt cam: mục tiêu.</string>
+    <string name="profile_trend_a11y">Biểu đồ điểm Reading ước tính của %1$d lần thi gần nhất, từ %2$d đến %3$d, mục tiêu %4$d.</string>
 </resources>

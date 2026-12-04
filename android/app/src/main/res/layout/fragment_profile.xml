@@ -231,6 +231,38 @@
                         style="@style/Text.GroupLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:text="@string/profile_trend_title" />
+                    <LinearLayout
+                        android:background="@drawable/bg_card_big"
+                        android:padding="14dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/txtTrendSummary"
+                            style="@style/Text.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_trend_loading" />
+                        <com.example.nt118_project.core.ui.ScoreTrendView
+                            android:id="@+id/scoreTrend"
+                            android:layout_marginTop="12dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/txtTrendLegend"
+                            style="@style/Text.Caption"
+                            android:layout_marginTop="6dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/profile_trend_legend"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/Text.GroupLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:text="@string/profile_group_study" />
                     <LinearLayout
                         android:background="@drawable/bg_card_big"
