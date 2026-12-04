@@ -37,6 +37,14 @@
     <string name="grammar_mark_read">Đã đọc xong lý thuyết</string>
     <string name="grammar_marked">Đã ghi nhận bạn đọc xong bài học</string>
     <string name="grammar_exercises">Bài tập</string>
+    <string name="grammar_example">Ví dụ</string>
+    <string name="grammar_note">Lưu ý</string>
+    <string name="grammar_tip">Mẹo</string>
+    <string name="grammar_next_practice">Đọc kỹ các ý trên rồi sang phần bài tập: %1$d câu, cần làm đủ và đúng ít nhất 80%% để đạt.</string>
+    <string name="grammar_next_practice_resume">Bạn đã làm %2$d/%1$d câu bài tập. Xem lại lý thuyết rồi làm tiếp.</string>
+    <string name="grammar_start_practice">Đã nắm lý thuyết, làm %1$d câu bài tập</string>
+    <string name="grammar_continue_practice">Làm tiếp bài tập (%1$d câu)</string>
+    <string name="grammar_back_theory">Xem lại lý thuyết</string>
     <string name="grammar_progress">Đã trả lời %1$d/%2$d câu</string>
     <string name="grammar_rule">Cần làm đủ câu và đúng ít nhất 80% để đạt bài học.</string>
     <string name="grammar_passed">Bạn đã đạt yêu cầu bài học. Có thể làm lại để ôn.</string>

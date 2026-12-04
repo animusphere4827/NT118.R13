@@ -14,12 +14,18 @@ import androidx.core.content.ContextCompat;
 import com.example.nt118_project.R;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.*;
+import java.util.List;
 import static com.example.nt118_project.core.study.StudyJson.*;
 
-/** Bài ngữ pháp: phần lý thuyết, tiến độ, rồi từng bài tập với đáp án dạng thẻ và lời giải. */
+/**
+ * Bài ngữ pháp hai bước: màn lý thuyết trình bày từng ý rõ ràng, đọc xong mới sang màn bài tập
+ * (tiến độ, từng câu với đáp án dạng thẻ và lời giải); từ bài tập có thể quay lại xem lý thuyết.
+ */
 public final class GrammarStudyFragment extends StudyFragment {
     private long id;
     private int index;
+    /** Đang ở màn bài tập (false: màn lý thuyết). */
+    private boolean practicing;
     private JsonObject workspace;
     private JsonObject feedback = new JsonObject();
 
@@ -27,6 +33,7 @@ public final class GrammarStudyFragment extends StudyFragment {
         super.onViewCreated(view, saved);
         id = getArguments() == null ? 0 : getArguments().getLong("contentId");
         index = saved == null ? 0 : saved.getInt("index");
+        practicing = saved != null && saved.getBoolean("practicing");
         if (saved != null) feedback = JsonParser.parseString(saved.getString("feedback", "{}")).getAsJsonObject();
         load();
     }
@@ -43,15 +50,8 @@ public final class GrammarStudyFragment extends StudyFragment {
         JsonArray questions = rows(workspace, "questions");
         JsonObject progress = workspace.getAsJsonObject("progress");
 
-        section(getString(R.string.grammar_theory));
-        panel(value(lesson, "content"));
-        if (questions.size() == 0) {
-            panel(getString(R.string.grammar_theory_only), R.drawable.bg_panel, R.color.app_text_secondary);
-            primary(getString(R.string.grammar_mark_read), () -> {
-                JsonObject body = new JsonObject();
-                body.addProperty("progress_percent", 100);
-                request(api.grammarProgress(id, body), done -> status.setText(R.string.grammar_marked), null);
-            });
+        if (!practicing || questions.size() == 0) {
+            renderTheory(value(lesson, "content"), questions.size(), progress);
             return;
         }
 
@@ -78,8 +78,61 @@ public final class GrammarStudyFragment extends StudyFragment {
             verdict.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             Motion.pop(verdict);
         }
+        button(getString(R.string.grammar_back_theory), () -> switchTo(false));
         pager(index + 1, questions.size(), getString(R.string.grammar_question_of, index + 1, questions.size()),
                 () -> { index--; render(); }, () -> { index++; render(); });
+    }
+
+    /** Màn lý thuyết: đoạn dẫn, từng ý một thẻ có tên ý in đậm, khung Ví dụ/Lưu ý/Mẹo; cuối màn là nút sang bài tập. */
+    private void renderTheory(String content, int questionCount, JsonObject progress) {
+        section(getString(R.string.grammar_theory));
+        List<GrammarTheory.Block> blocks = GrammarTheory.parse(content);
+        if (blocks.isEmpty()) panel(content);
+        for (GrammarTheory.Block block : blocks) {
+            switch (block.kind) {
+                case GrammarTheory.POINT: {
+                    String head = (block.number.isEmpty() ? "" : block.number + ". ") + block.label;
+                    point(head, block.text, R.drawable.bg_card);
+                    break;
+                }
+                case GrammarTheory.EXAMPLE: point(getString(R.string.grammar_example), block.text, R.drawable.bg_panel); break;
+                case GrammarTheory.NOTE: point(getString(R.string.grammar_note), block.text, R.drawable.bg_panel_orange); break;
+                case GrammarTheory.TIP: point(getString(R.string.grammar_tip), block.text, R.drawable.bg_panel_ok); break;
+                default: text(block.text, false);
+            }
+        }
+        if (questionCount == 0) {
+            panel(getString(R.string.grammar_theory_only), R.drawable.bg_panel, R.color.app_text_secondary);
+            primary(getString(R.string.grammar_mark_read), () -> {
+                JsonObject body = new JsonObject();
+                body.addProperty("progress_percent", 100);
+                request(api.grammarProgress(id, body), done -> status.setText(R.string.grammar_marked), null);
+            });
+            return;
+        }
+        // Bài tập để sang màn riêng: đọc xong lý thuyết mới làm, không để chung một màn
+        long answered = progress == null ? 0 : number(progress, "answered");
+        panel(getString(answered > 0 ? R.string.grammar_next_practice_resume : R.string.grammar_next_practice,
+                questionCount, (int) answered), R.drawable.bg_panel, R.color.app_text_secondary);
+        primary(getString(answered > 0 ? R.string.grammar_continue_practice : R.string.grammar_start_practice, questionCount),
+                () -> switchTo(true));
+    }
+
+    /** Một ý lý thuyết: dòng tên ý in đậm (nếu có) rồi nội dung. */
+    private void point(String head, String body, int background) {
+        if (head.trim().isEmpty()) { panel(body, background, R.color.app_text); return; }
+        android.text.SpannableStringBuilder line = new android.text.SpannableStringBuilder(head);
+        line.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), 0, head.length(), 0);
+        if (!body.isEmpty()) line.append("\n").append(body);
+        TextView view = panel("", background, R.color.app_text);
+        view.setText(line);
+    }
+
+    private void switchTo(boolean practice) {
+        practicing = practice;
+        render();
+        View scroll = requireView().findViewById(R.id.studyScroll);
+        scroll.post(() -> scroll.scrollTo(0, 0));
     }
 
     /** Thanh tiến độ: số câu đã trả lời, điều kiện đạt, huy hiệu khi đã đạt. */
@@ -140,6 +193,7 @@ public final class GrammarStudyFragment extends StudyFragment {
 
     @Override public void onSaveInstanceState(@NonNull Bundle out) {
         out.putInt("index", index);
+        out.putBoolean("practicing", practicing);
         out.putString("feedback", feedback.toString());
         super.onSaveInstanceState(out);
     }
