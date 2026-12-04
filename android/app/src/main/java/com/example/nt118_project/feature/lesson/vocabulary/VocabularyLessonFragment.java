@@ -50,7 +50,8 @@ public final class VocabularyLessonFragment extends Fragment {
         catch (RuntimeException ignored) { }
         // Đang xem danh sách từ đã học thì mũi tên quay lại chỉ đóng danh sách, không thoát bài
         view.findViewById(R.id.vocabBack).setOnClickListener(v -> {
-            if (model.relearn != null) model.closeRelearn();
+            if (model.revisit != null) model.closeRevisit();
+            else if (model.relearn != null) model.closeRelearn();
             else if (model.review != null) model.closeReview();
             else close();
         });
@@ -111,6 +112,8 @@ public final class VocabularyLessonFragment extends Fragment {
             body.setText(R.string.vocab_loading_hint);
             action.setText(R.string.vocab_retry);
             action.setOnClickListener(v -> model.refresh());
+        } else if (model.revisit != null) {
+            renderRevisit(view, session, progress, bar, title, body, action);
         } else if (model.relearn != null) {
             renderRelearn(view, session, progress, bar, title, body, action);
         } else if (model.review != null) {
@@ -131,7 +134,7 @@ public final class VocabularyLessonFragment extends Fragment {
             progress.setText(getString(R.string.vocab_words_count, session.passed_words, session.total_words));
             bar.setVisibility(View.VISIBLE);
             bar.setProgressCompat(0, false);
-            title.setText(getString(R.string.vocab_batch_title, session.batch_number, session.total_batches, count));
+            title.setText(getString(R.string.vocab_batch_title, count));
             body.setText(getString(R.string.vocab_batch_body, session.required_percent));
             action.setText(R.string.vocab_batch_start);
             action.setOnClickListener(v -> model.beginBatch());
@@ -157,13 +160,13 @@ public final class VocabularyLessonFragment extends Fragment {
         back.setOnClickListener(v -> model.previousStep());
 
         if (step.type == LessonPlan.INTRO) {
-            progress.setText(getString(R.string.vocab_new_word, step.question + 1, total, session.batch_number, session.total_batches));
+            progress.setText(getString(R.string.vocab_new_word, step.question + 1, total));
             renderIntro(view, model.word(model.check.questions.get(step.question).vocabulary_id), action);
         } else if (step.type == LessonPlan.QUESTION) {
-            progress.setText(getString(R.string.vocab_step_count, step.question + 1, total, session.batch_number, session.total_batches));
+            progress.setText(getString(R.string.vocab_step_count, step.question + 1, total));
             renderQuestion(view, action);
         } else {
-            progress.setText(getString(R.string.vocab_step_count, model.wordNumber(), total, session.batch_number, session.total_batches));
+            progress.setText(getString(R.string.vocab_step_count, model.wordNumber(), total));
             renderMatch(view, step, action);
         }
     }
@@ -196,14 +199,35 @@ public final class VocabularyLessonFragment extends Fragment {
         badge.setTextColor(ContextCompat.getColor(requireContext(), wrong ? R.color.app_error : R.color.app_success));
     }
 
+    /** Xem lại bài đã làm: từng câu ở trạng thái đã chấm (đáp án của bạn và đáp án đúng), mũi tên lùi và nút đáy để đi. */
+    private void renderRevisit(View view, VocabularySession session, TextView progress, LinearProgressIndicator bar,
+                               TextView title, TextView body, Button action) {
+        int count = model.revisit.size();
+        progress.setText(getString(R.string.vocab_revisit_count, model.revisitIndex + 1, count));
+        bar.setVisibility(View.VISIBLE);
+        bar.setProgressCompat((model.revisitIndex + 1) * 100 / count, true);
+        title.setVisibility(View.GONE);
+        body.setVisibility(View.GONE);
+        view.findViewById(R.id.vocabLearned).setVisibility(View.GONE);
+        View back = view.findViewById(R.id.vocabPrevArrow);
+        back.setVisibility(model.revisitIndex > 0 ? View.VISIBLE : View.INVISIBLE);
+        back.setEnabled(true);
+        back.setAlpha(1f);
+        back.setOnClickListener(v -> model.revisitMove(-1));
+        renderQuestion(view, action);
+        boolean last = model.revisitIndex + 1 >= count;
+        action.setEnabled(true);
+        action.setText(last ? R.string.vocab_revisit_done : R.string.vocab_revisit_next);
+        action.setOnClickListener(v -> { if (last) model.closeRevisit(); else model.revisitMove(1); });
+    }
+
     /** Học lại sau khi nộp: lần lượt thẻ các từ vừa kiểm tra, mũi tên lùi để xem lại thẻ trước, xong thì về kết quả. */
     private void renderRelearn(View view, VocabularySession session, TextView progress, LinearProgressIndicator bar,
                                TextView title, TextView body, Button action) {
         int count = model.relearn.size();
         long id = model.relearn.get(model.relearnIndex);
         VocabularySession.Word word = model.word(id);
-        progress.setText(getString(R.string.vocab_relearn_count, model.relearnIndex + 1, count,
-                session.batch_number, session.total_batches));
+        progress.setText(getString(R.string.vocab_relearn_count, model.relearnIndex + 1, count));
         bar.setVisibility(View.VISIBLE);
         bar.setProgressCompat((model.relearnIndex + 1) * 100 / count, true);
         title.setVisibility(View.GONE);
@@ -256,7 +280,7 @@ public final class VocabularyLessonFragment extends Fragment {
         slots.setVisibility(choice ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.vocabDivider).setVisibility(choice || feedback != null ? View.GONE : View.VISIBLE);
         choices.setVisibility(choice ? View.VISIBLE : View.GONE);
-        clear.setVisibility(choice ? View.INVISIBLE : View.VISIBLE);
+        clear.setVisibility(choice ? View.GONE : View.VISIBLE);
         if (choice) {
             renderChoices(choices, feedback);
             tiles.removeAllViews();
@@ -267,6 +291,7 @@ public final class VocabularyLessonFragment extends Fragment {
             renderTiles(tiles, question, chosen);
             tiles.setVisibility(View.VISIBLE);
             clear.setEnabled(!model.busy && !chosen.isEmpty());
+            clear.setAlpha(clear.isEnabled() ? 1f : 0.45f);
         } else {
             renderLocked(slots, feedback);
             tiles.removeAllViews();
@@ -522,9 +547,14 @@ public final class VocabularyLessonFragment extends Fragment {
     /** Kết quả lượt kiểm tra: khung điểm nảy lên, mỗi câu là một thẻ xanh (đúng) hoặc đỏ (sai). */
     private void renderResult(LinearLayout list, TextView progress, TextView title, TextView body, Button action) {
         VocabularySession.Result result = model.result;
-        progress.setText(getString(R.string.vocab_result_count, result.correct_count, result.total));
+        // Không hiện số lượt: ghi số câu đúng và số từ đã học của cả bài; chưa đạt thì nói rõ phải làm lại các từ này
+        progress.setText(getString(R.string.vocab_result_batch, result.correct_count, result.total,
+                result.passed_words, result.total_words));
         title.setText(result.passed ? R.string.vocab_passed : R.string.vocab_not_passed);
-        body.setText(getString(R.string.vocab_required_count, result.required_correct));
+        body.setText(result.passed
+                ? (result.lesson_completed ? getString(R.string.vocab_passed_last)
+                    : getString(R.string.vocab_passed_next, result.passed_words, result.total_words))
+                : getString(R.string.vocab_failed_retry, result.required_correct, result.total, result.correct_count));
         list.setVisibility(View.VISIBLE);
 
         TextView score = new TextView(requireContext());
@@ -596,6 +626,16 @@ public final class VocabularyLessonFragment extends Fragment {
             boxParams.topMargin = dp(8);
             list.addView(box, boxParams);
         }
+        // Xem lại từng câu đã làm, chỉ xem
+        Button revisit = new Button(requireContext(), null, 0, R.style.Button_Outline);
+        revisit.setText(R.string.vocab_revisit_open);
+        revisit.setAllCaps(false);
+        LinearLayout.LayoutParams revisitParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+        revisitParams.topMargin = dp(12);
+        revisit.setOnClickListener(v -> model.startRevisit());
+        Motion.press(revisit);
+        list.addView(revisit, revisitParams);
         // Học lại ngay các từ của lượt vừa làm (thẻ từ, nghĩa, ví dụ), từ sai có đánh dấu
         Button relearn = new Button(requireContext(), null, 0, R.style.Button_Outline);
         relearn.setText(R.string.vocab_relearn_open);
@@ -612,7 +652,8 @@ public final class VocabularyLessonFragment extends Fragment {
         hint.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
         hint.setPadding(0, dp(8), 0, 0);
         list.addView(hint);
-        action.setText(result.lesson_completed ? R.string.vocab_finish : R.string.vocab_continue);
+        if (result.lesson_completed) action.setText(R.string.vocab_finish);
+        else action.setText(result.passed ? R.string.vocab_go_next_batch : R.string.vocab_retry_batch);
         action.setOnClickListener(v -> { if (result.lesson_completed) close(); else model.refresh(); });
     }
 

@@ -68,6 +68,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
                 result = null;
                 review = null;
                 relearn = null;
+                revisit = null;
                 adoptCheck(session.check);
             } else error = response.message;
             changed();
@@ -231,7 +232,8 @@ public final class VocabularyLessonViewModel extends ViewModel {
         VocabularySession.Question question = currentQuestion();
         if (question == null) return false;
         if (kind() == LessonPlan.CHOICE) return choices.containsKey(question.vocabulary_id);
-        return currentPicks().size() >= slotCount(question);
+        // Xếp chữ: có ít nhất một chữ là cho kiểm tra, không bắt điền đủ ô; thiếu chữ thì server chấm sai
+        return !currentPicks().isEmpty();
     }
 
     public void checkCurrent() {
@@ -447,6 +449,45 @@ public final class VocabularyLessonViewModel extends ViewModel {
     }
 
     /** Đóng danh sách từ đã học, quay lại đúng chỗ đang học, kiểm tra hoặc xem kết quả. */
+    // ---------- Xem lại bài đã làm sau khi nộp ----------
+
+    /** Vị trí các bước câu hỏi để xem lại lần lượt; null khi không ở chế độ xem lại. */
+    public List<Integer> revisit;
+    public int revisitIndex;
+
+    /** Xem lại từng câu đã làm (đáp án của bạn, đáp án đúng), chỉ xem, không sửa được. */
+    public void startRevisit() {
+        if (busy || check == null || steps.isEmpty()) return;
+        // Câu bỏ trống lúc nộp chưa có phản hồi: lấy từ kết quả chấm để hiện như câu đã chấm
+        if (result != null && result.review != null) for (VocabularySession.Review item : result.review) {
+            if (checked.containsKey(item.vocabulary_id)) continue;
+            VocabularySession.Checked row = new VocabularySession.Checked();
+            row.vocabulary_id = item.vocabulary_id;
+            row.answer = item.answer;
+            row.correct_answer = item.correct_answer;
+            row.is_correct = item.is_correct;
+            checked.put(item.vocabulary_id, row);
+        }
+        revisit = new ArrayList<>();
+        for (int i = 0; i < steps.size(); i++) if (steps.get(i).type == LessonPlan.QUESTION) revisit.add(i);
+        if (revisit.isEmpty()) { revisit = null; return; }
+        revisitIndex = 0;
+        stepIndex = revisit.get(0);
+        changed();
+    }
+
+    public void revisitMove(int delta) {
+        if (revisit == null) return;
+        revisitIndex = Math.max(0, Math.min(revisit.size() - 1, revisitIndex + delta));
+        stepIndex = revisit.get(revisitIndex);
+        changed();
+    }
+
+    public void closeRevisit() {
+        revisit = null;
+        changed();
+    }
+
     // ---------- Học lại sau khi nộp bài ----------
 
     /** Các từ đang học lại (theo thứ tự trong bài kiểm tra); null khi không ở chế độ học lại. */

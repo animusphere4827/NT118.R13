@@ -90,6 +90,8 @@ public final class VocabularySession {
         public int correct_count;
         public int total;
         public int required_correct;
+        public int passed_words;
+        public int total_words;
         public List<Review> review;
         public ReviewDeck review_deck;
     }

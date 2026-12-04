@@ -136,19 +136,27 @@
                 <!-- Xóa hết (trả mọi chữ về) bên trái, Chưa nhớ (để trống rồi sang câu sau) bên phải -->
                 <LinearLayout android:id="@+id/vocabTools" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="24dp" android:gravity="center_vertical">
-                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabClear" style="@style/Button.Outline"
-                        android:layout_width="wrap_content" android:layout_height="44dp"
+                    <!-- Hai nút viên thuốc cùng cỡ: xóa chữ đã xếp (trung tính) và chịu, xem đáp án (cam) -->
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabClear"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp"
                         android:minHeight="44dp" android:minWidth="0dp"
-                        android:paddingHorizontal="16dp" android:drawablePadding="6dp"
-                        android:drawableStart="@drawable/ic_x" android:drawableTint="@color/app_primary"
-                        android:textAllCaps="false" android:text="@string/vocab_clear" />
-                    <Space android:layout_width="0dp" android:layout_height="0dp"
-                        android:layout_weight="1" />
-                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabSkip" style="@style/Button.Text"
-                        android:layout_width="wrap_content" android:layout_height="44dp"
+                        android:background="@drawable/bg_pill_neutral" android:stateListAnimator="@null"
+                        android:paddingHorizontal="14dp" android:drawablePadding="8dp"
+                        android:drawableStart="@drawable/ic_backspace" android:drawableTint="@color/app_text_secondary"
+                        android:gravity="center" android:textAllCaps="false" android:textSize="14sp"
+                        android:textStyle="bold" android:textColor="@color/app_text_secondary"
+                        android:text="@string/vocab_clear" />
+                    <Space android:layout_width="10dp" android:layout_height="0dp" />
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabSkip"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp"
                         android:minHeight="44dp" android:minWidth="0dp"
-                        android:paddingHorizontal="12dp" android:textAllCaps="false"
-                        android:textColor="@color/app_text_secondary"
+                        android:background="@drawable/bg_pill_orange" android:stateListAnimator="@null"
+                        android:paddingHorizontal="14dp" android:drawablePadding="8dp"
+                        android:drawableStart="@drawable/ic_lightbulb" android:drawableTint="@color/path_orange"
+                        android:gravity="center" android:textAllCaps="false" android:textSize="14sp"
+                        android:textStyle="bold" android:textColor="@color/path_orange"
+                        android:maxLines="1" android:ellipsize="end"
+                        android:contentDescription="@string/vocab_skip_desc"
                         android:text="@string/vocab_skip" />
                 </LinearLayout>
             </LinearLayout>
