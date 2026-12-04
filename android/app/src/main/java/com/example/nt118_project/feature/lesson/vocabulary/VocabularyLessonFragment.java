@@ -73,6 +73,8 @@ public final class VocabularyLessonFragment extends Fragment {
         action.setEnabled(!model.busy);
         previous.setEnabled(!model.busy);
         previous.setVisibility(View.GONE);
+        view.findViewById(R.id.vocabPrevArrow).setVisibility(View.GONE);
+        view.findViewById(R.id.vocabNextArrow).setVisibility(View.GONE);
         card.setVisibility(View.GONE);
         checkPanel.setVisibility(View.GONE);
         title.setVisibility(View.VISIBLE);
@@ -182,17 +184,18 @@ public final class VocabularyLessonFragment extends Fragment {
             error.setVisibility(View.VISIBLE);
         }
 
-        if (model.questionIndex > 0) {
-            previous.setVisibility(View.VISIBLE);
-            previous.setOnClickListener(v -> model.previousQuestion());
-        }
-        if (model.isLastQuestion()) {
-            action.setText(R.string.vocab_submit);
-            action.setOnClickListener(v -> confirmSubmit());
-        } else {
-            action.setText(R.string.vocab_next);
-            action.setOnClickListener(v -> model.nextQuestion());
-        }
+        // Hai bên là nút vuông câu trước / câu sau (giữ chữ đã xếp), giữa là Nộp bài
+        arrow(view.findViewById(R.id.vocabPrevArrow), model.questionIndex > 0, model::previousQuestion);
+        arrow(view.findViewById(R.id.vocabNextArrow), !model.isLastQuestion(), model::nextQuestion);
+        action.setText(R.string.vocab_submit);
+        action.setOnClickListener(v -> confirmSubmit());
+    }
+
+    private void arrow(View button, boolean enabled, Runnable go) {
+        button.setVisibility(View.VISIBLE);
+        button.setEnabled(enabled && !model.busy);
+        button.setAlpha(enabled ? 1f : 0.35f);
+        button.setOnClickListener(v -> go.run());
     }
 
     /** Dòng trả lời: mỗi chữ cái là một ô, ô đã xếp chạm vào để trả chữ về. */

@@ -21,7 +21,9 @@
     <string name="vocab_finish">Về lộ trình</string>
     <string name="vocab_next">Sau</string>
     <string name="vocab_previous">Trước</string>
-    <string name="vocab_skip">Chưa nhớ, bỏ qua</string>
+    <string name="vocab_skip">Chưa nhớ từ này</string>
+    <string name="vocab_prev_question">Câu trước</string>
+    <string name="vocab_next_question">Câu sau</string>
     <string name="vocab_submit">Nộp bài</string>
     <string name="vocab_lesson_done">Bạn đã hoàn thành bài này</string>
     <string name="vocab_review_title">Ôn lại bài đã học</string>
@@ -33,7 +35,8 @@
     <string name="vocab_studied_badge">Đã học</string>
     <string name="vocab_meaning_label">NGHĨA</string>
     <string name="vocab_example_label">VÍ DỤ</string>
-    <string name="vocab_arrange_title">Xếp chữ thành từ tiếng Anh có nghĩa</string>
+    <string name="vocab_arrange_title">Xếp chữ thành từ tiếng Anh</string>
+    <string name="vocab_prompt_label">Từ có nghĩa là</string>
     <string name="vocab_slots_label">Dòng trả lời</string>
     <string name="vocab_clear">Xóa hết</string>
     <string name="vocab_word_count">Từ %1$d/%2$d · Lượt %3$d/%4$d</string>
