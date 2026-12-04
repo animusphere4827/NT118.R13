@@ -9,15 +9,15 @@ import java.util.Set;
 
 /**
  * Lập kế hoạch một lượt học: xem hết loạt từ mới (từ, nghĩa, ví dụ) trước, rồi mới kiểm tra từng từ;
- * cứ 5 câu có một bài ghép cặp để ôn lại. Dạng câu hỏi xoay vòng chọn từ, nghe rồi xếp chữ, xếp chữ theo nghĩa. Mọi lựa chọn đều suy ra
+ * cứ 5 câu có một bài ghép cặp để ôn lại. Dạng câu hỏi xoay vòng chọn từ và xếp chữ theo nghĩa. Mọi lựa chọn đều suy ra
  * từ mã lượt kiểm tra nên mở lại app vẫn ra đúng như cũ. Server chỉ chấm đáp án là chuỗi từ tiếng Anh.
  */
 public final class LessonPlan {
     public static final int INTRO = 0, QUESTION = 1, MATCH = 2;
-    public static final int CHOICE = 0, LISTEN = 1, SPELL = 2;
+    public static final int CHOICE = 0, SPELL = 2;
     /** Số từ trong một nhóm ghép cặp; nhóm cuối ít hơn 3 từ thì bỏ qua bài ghép. */
     static final int GROUP = 5;
-    private static final int[] ORDER = {CHOICE, LISTEN, SPELL};
+    private static final int[] ORDER = {CHOICE, SPELL};
 
     private LessonPlan() { }
 

@@ -33,7 +33,7 @@ public final class VocabularyLessonFragment extends Fragment {
     private VocabularyLessonViewModel model;
     /** Câu đã phát âm phản hồi, để không đọc lại mỗi lần vẽ lại màn. */
     private long spokenFeedback = -1;
-    /** Khóa của lần đọc to gần nhất (giới thiệu từ, câu nghe). */
+    /** Khóa của lần đọc to gần nhất (giới thiệu từ). */
     private String lastSpoken;
     private Speaker speaker;
 
@@ -59,8 +59,6 @@ public final class VocabularyLessonFragment extends Fragment {
         view.findViewById(R.id.vocabLearned).setOnClickListener(v -> model.review(1));
         view.findViewById(R.id.vocabSkip).setOnClickListener(v -> model.dontKnow());
         view.findViewById(R.id.vocabClear).setOnClickListener(v -> model.clearPicks());
-        view.findViewById(R.id.vocabCantListen).setOnClickListener(v -> model.cantListen());
-        view.findViewById(R.id.vocabListen).setOnClickListener(v -> speakCurrent());
         view.findViewById(R.id.vocabSpeak).setOnClickListener(v -> speakCurrent());
         model.changes.observe(getViewLifecycleOwner(), ignored -> render(view));
         model.start(id);
@@ -249,25 +247,18 @@ public final class VocabularyLessonFragment extends Fragment {
         action.setOnClickListener(v -> { if (last) model.closeRelearn(); else model.relearnMove(1); });
     }
 
-    /** Câu hỏi của một từ: chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa; Kiểm tra rồi Tiếp tục. */
+    /** Câu hỏi của một từ: chọn từ hoặc xếp chữ theo nghĩa; Kiểm tra rồi Tiếp tục. */
     private void renderQuestion(View view, Button action) {
         VocabularySession.Question question = model.currentQuestion();
         if (question == null) return;
         int kind = model.kind();
-        boolean listen = kind == LessonPlan.LISTEN;
         boolean choice = kind == LessonPlan.CHOICE;
-        VocabularySession.Word word = model.word(question.vocabulary_id);
         view.findViewById(R.id.vocabCheck).setVisibility(View.VISIBLE);
         ((TextView) view.findViewById(R.id.vocabCheckTitle)).setText(choice ? R.string.vocab_choice_title
-                : listen ? R.string.vocab_listen_title : R.string.vocab_arrange_title);
+                : R.string.vocab_arrange_title);
         VocabularySession.Checked feedback = model.currentFeedback();
 
-        // Bài nghe: chỉ có loa (tự đọc một lần); bấm "Không nghe được" hoặc đã chấm thì hiện thêm nghĩa
-        boolean showPrompt = !listen || model.listenOff() || feedback != null;
-        view.findViewById(R.id.vocabListenBox).setVisibility(listen ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.vocabCantListen).setVisibility(listen && showPrompt ? View.GONE : View.VISIBLE);
-        view.findViewById(R.id.vocabPromptCard).setVisibility(showPrompt ? View.VISIBLE : View.GONE);
-        if (listen && word != null && feedback == null) speakOnce("listen:" + question.vocabulary_id, word.word);
+        view.findViewById(R.id.vocabPromptCard).setVisibility(View.VISIBLE);
         ((TextView) view.findViewById(R.id.vocabPrompt)).setText(text(question.prompt));
         ((TextView) view.findViewById(R.id.vocabQuestionMeta)).setText(choice ? text(question.part_of_speech)
                 : getString(R.string.vocab_question_hint, text(question.part_of_speech), text(question.hint)));
@@ -398,7 +389,7 @@ public final class VocabularyLessonFragment extends Fragment {
         Motion.press(cell);
     }
 
-    /** Đọc to một lần cho mỗi khóa (giới thiệu từ, mở câu nghe), không đọc lại khi màn vẽ lại. */
+    /** Đọc to một lần cho mỗi khóa (giới thiệu từ), không đọc lại khi màn vẽ lại. */
     private void speakOnce(String key, String text) {
         if (key.equals(lastSpoken)) return;
         lastSpoken = key;

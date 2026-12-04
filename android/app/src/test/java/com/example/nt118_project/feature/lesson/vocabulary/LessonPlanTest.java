@@ -71,7 +71,7 @@ public class LessonPlanTest {
         VocabularySession.Question q = questions(1).get(0);
         Set<Integer> kinds = new HashSet<>();
         for (int i = 0; i < 3; i++) kinds.add(LessonPlan.kind("c1", i, q, 10));
-        assertEquals(3, kinds.size());
+        assertEquals(new HashSet<>(java.util.Arrays.asList(LessonPlan.CHOICE, LessonPlan.SPELL)), kinds);
         for (int i = 0; i < 3; i++) assertNotEquals(LessonPlan.CHOICE, LessonPlan.kind("c1", i, q, 2));
         q.letters = null;
         for (int i = 0; i < 3; i++) assertEquals(LessonPlan.CHOICE, LessonPlan.kind("c1", i, q, 10));

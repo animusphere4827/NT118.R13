@@ -70,9 +70,6 @@
     <string name="vocab_feedback_correct_yours">Đáp án đúng: %1$s · Bạn xếp: %2$s</string>
     <string name="vocab_deck_added">Đã thêm %1$d từ sai vào bộ thẻ \"%2$s\" để ôn lại.</string>
     <string name="vocab_deck_open">Ôn bộ thẻ này</string>
-    <string name="vocab_listen_again">Nghe lại từ</string>
-    <string name="vocab_cant_listen">Không nghe được lúc này</string>
-    <string name="vocab_listen_title">Nghe và xếp chữ thành từ</string>
     <string name="vocab_choice_title">Chọn từ tiếng Anh đúng</string>
     <string name="vocab_match_title">Ghép từ với nghĩa</string>
     <string name="vocab_match_hint">Chạm một từ bên trái rồi chạm nghĩa của nó bên phải.</string>
@@ -82,7 +79,7 @@
     <string name="vocab_new_word">Từ mới %1$d/%2$d</string>
     <string name="vocab_step_count">Câu %1$d/%2$d</string>
     <string name="vocab_batch_title">Học %1$d từ mới</string>
-    <string name="vocab_batch_body">Xem lần lượt hết các từ mới (từ, phát âm, nghĩa, ví dụ), sau đó kiểm tra từng từ bằng câu chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa. Cứ 5 câu có một bài ghép cặp để ôn. Cần đúng ít nhất %1$d%% để học tiếp các từ mới.</string>
+    <string name="vocab_batch_body">Xem lần lượt hết các từ mới (từ, phát âm, nghĩa, ví dụ), sau đó kiểm tra từng từ bằng câu chọn từ hoặc xếp chữ theo nghĩa. Cứ 5 câu có một bài ghép cặp để ôn. Cần đúng ít nhất %1$d%% để học tiếp các từ mới.</string>
     <string name="vocab_batch_start">Bắt đầu học</string>
     <string name="vocab_intro_next">Từ tiếp theo</string>
     <string name="vocab_revisit_open">Xem lại bài đã làm</string>

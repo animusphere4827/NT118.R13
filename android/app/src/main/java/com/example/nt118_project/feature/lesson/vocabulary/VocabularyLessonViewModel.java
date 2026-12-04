@@ -17,7 +17,7 @@ import java.util.Set;
 import retrofit2.Call;
 
 /**
- * Một lượt học từ kiểu Duolingo: giới thiệu từ mới rồi hỏi ngay từ đó (chọn từ, nghe rồi xếp chữ, xếp chữ
+ * Một lượt học từ kiểu Duolingo: giới thiệu từ mới rồi hỏi ngay từ đó (chọn từ hoặc xếp chữ
  * theo nghĩa), cứ 5 từ có bài ghép cặp để ôn. Mỗi câu chấm ngay ở server và bị khóa; hết lượt thì nộp để
  * biết có qua lượt (đúng từ 80%) hay chưa. Có thể lùi xem lại các bước đã đi qua.
  */
@@ -41,8 +41,6 @@ public final class VocabularyLessonViewModel extends ViewModel {
     private final Map<Long, String> choices = new HashMap<>();
     /** Câu đã bấm Kiểm tra (đáp án đã khóa ở server), theo từng từ. */
     private final Map<Long, VocabularySession.Checked> checked = new HashMap<>();
-    /** Câu nghe mà người dùng bấm "Không nghe được lúc này": hiện nghĩa thay cho âm thanh. */
-    private final Set<Long> listenOff = new HashSet<>();
     /** Bài ghép cặp: các từ đã ghép đúng theo từng bước, ô đang chọn mỗi bên và cặp vừa ghép sai. */
     private final Map<Integer, Set<Long>> matched = new HashMap<>();
     public long matchLeft = -1, matchRight = -1, wrongLeft = -1, wrongRight = -1;
@@ -115,7 +113,6 @@ public final class VocabularyLessonViewModel extends ViewModel {
         picks.clear();
         choices.clear();
         checked.clear();
-        listenOff.clear();
         matched.clear();
         clearMatchSelection();
         steps = Collections.emptyList();
@@ -280,18 +277,6 @@ public final class VocabularyLessonViewModel extends ViewModel {
         if (busy || question == null || currentFeedback() != null) return;
         choices.put(question.vocabulary_id, option);
         error = null;
-        changed();
-    }
-
-    public boolean listenOff() {
-        VocabularySession.Question question = currentQuestion();
-        return question != null && listenOff.contains(question.vocabulary_id);
-    }
-
-    public void cantListen() {
-        VocabularySession.Question question = currentQuestion();
-        if (question == null) return;
-        listenOff.add(question.vocabulary_id);
         changed();
     }
 
