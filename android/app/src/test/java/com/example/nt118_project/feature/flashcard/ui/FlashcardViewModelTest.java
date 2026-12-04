@@ -15,6 +15,7 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         Repository repo = new Repository();
         FlashcardViewModel model = new FlashcardViewModel(repo);
         model.start(1, "Deck");
+        model.flip();
         model.grade(5);
         assertTrue(model.isReviewing());
         model.grade(5);
@@ -35,6 +36,7 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         Repository repo = new Repository();
         FlashcardViewModel model = new FlashcardViewModel(repo);
         model.start(1, "Deck");
+        model.flip();
         model.grade(1);
         repo.pending.onResult(Resource.error("offline", 0));
         assertEquals(1, model.queueSize());
@@ -46,11 +48,47 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         assertEquals(1, model.card().id);
     }
 
+    @Test public void cannotGradeBeforeFlipping() {
+        Repository repo = new Repository();
+        FlashcardViewModel model = new FlashcardViewModel(repo);
+        model.start(1, "Deck");
+        model.grade(5);
+        assertEquals(0, repo.requests);
+        assertFalse(model.isReviewing());
+        assertEquals(0, model.knownCount());
+    }
+
+    @Test public void repeatedCardIsScheduledOnlyOnce() {
+        Repository repo = new Repository();
+        FlashcardViewModel model = new FlashcardViewModel(repo);
+        model.start(1, "Deck");
+        model.flip();
+        model.grade(1);
+        repo.pending.onResult(Resource.success(null));
+        assertEquals(1, model.remaining());
+        assertTrue(model.alreadyScheduled(model.card()));
+        model.flip();
+        model.grade(5);
+        assertEquals(1, repo.requests);
+        assertEquals(1, model.knownCount());
+        assertEquals(0, model.firstTryCount());
+        assertEquals(0, model.remaining());
+        assertTrue(model.isFinished());
+        assertTrue(model.retryMissed());
+        assertEquals(1, model.total());
+        assertFalse(model.isFinished());
+        model.flip();
+        model.grade(5);
+        assertEquals(1, repo.requests);
+        assertTrue(model.isFinished());
+    }
+
     @Test public void freePracticeDoesNotRescheduleCard() {
         Repository repo = new Repository();
         repo.free = true;
         FlashcardViewModel model = new FlashcardViewModel(repo);
         model.start(1, "Deck");
+        model.flip();
         model.grade(5);
         assertEquals(0, repo.requests);
         assertTrue(model.isFinished());

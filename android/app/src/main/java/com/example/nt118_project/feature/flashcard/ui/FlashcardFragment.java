@@ -38,8 +38,9 @@ import com.example.nt118_project.feature.profile.ui.AvatarBinder;
 import java.util.Locale;
 
 /**
- * Lật thẻ: chạm để lật (animation quanh trục Y), tự đọc từ khi lật sang mặt sau,
- * Play/Pause tự lật theo chu kỳ, vuốt phải = Đã thuộc, vuốt trái = Ôn lại (POST /learn/cards/{id}/review).
+ * Ôn thẻ theo hai bước như Anki/Quizlet: thử nhớ ở mặt trước, chạm để lật xem nghĩa, rồi mới tự chấm.
+ * Chỉ chấm được ở mặt sau (nút hoặc vuốt phải = Nhớ rồi, vuốt trái = Chưa nhớ), để không chấm nhầm khi
+ * chưa xem đáp án. Dòng gợi ý cho biết bao lâu nữa gặp lại thẻ. Play/Pause tự lật để lướt xem, không chấm.
  */
 public class FlashcardFragment extends Fragment {
 
@@ -87,6 +88,11 @@ public class FlashcardFragment extends Fragment {
         binding.btnBack.setOnClickListener(v -> close());
         binding.btnClose.setOnClickListener(v -> close());
         binding.btnFinish.setOnClickListener(v -> close());
+        binding.btnRetryMissed.setOnClickListener(v -> {
+            displayedCardId = -1;
+            displayedBack = false;
+            viewModel.retryMissed();
+        });
         binding.btnFlip.setOnClickListener(v -> viewModel.flip());
         binding.btnFlipIcon.setOnClickListener(v -> viewModel.flip());
         binding.btnAgain.setOnClickListener(v -> grade(FlashcardViewModel.QUALITY_AGAIN));
@@ -96,8 +102,8 @@ public class FlashcardFragment extends Fragment {
         binding.txtExample.setOnClickListener(v -> speaker.speak(binding.txtExample.getText().toString()));
         binding.btnAutoPlay.setOnClickListener(v ->
                 viewModel.setAutoPlay(!Boolean.TRUE.equals(viewModel.autoPlay().getValue())));
-        attachSwipe(binding.faceFront);
-        attachSwipe(binding.faceBackContent);
+        attachSwipe(binding.faceFront, false);
+        attachSwipe(binding.faceBackContent, true);
 
         viewModel.reviewing().observe(getViewLifecycleOwner(), busy -> {
             binding.btnAgain.setEnabled(!Boolean.TRUE.equals(busy));
@@ -140,13 +146,15 @@ public class FlashcardFragment extends Fragment {
         }
         CardDto card = state.data;
         if (card == null) {
-            int known = viewModel.knownCount();
-            showDone(getString(R.string.flash_done_desc, known, viewModel.againCount()), true);
+            showSummary();
             return;
         }
         setSessionVisible(true);
-        binding.txtCounter.setText(String.format(Locale.ROOT, "%d / %d", viewModel.position(), viewModel.queueSize()));
-        binding.progress.setProgress(100 * (viewModel.position() - 1) / Math.max(1, viewModel.queueSize()));
+        binding.txtSwipeHint.setVisibility(displayedBack ? View.GONE : View.VISIBLE);
+        // Tiến độ theo số thẻ khác nhau đã nhớ: thẻ "Chưa nhớ" quay lại cuối không làm tổng tăng lên
+        int total = Math.max(1, viewModel.total());
+        binding.txtCounter.setText(getString(R.string.flash_counter, viewModel.knownCount(), viewModel.total()));
+        binding.progress.setProgress(100 * viewModel.knownCount() / total);
         binding.txtRemaining.setText(getString(R.string.flash_remaining, viewModel.remaining()));
         binding.txtDeckLabel.setText(viewModel.deckName().toUpperCase(Locale.ROOT));
         ImageViewCompat.setImageTintList(binding.imgPinned, ColorStateList.valueOf(ContextCompat.getColor(
@@ -198,6 +206,24 @@ public class FlashcardFragment extends Fragment {
         }
         binding.groupDone.setVisibility(View.GONE);
         binding.btnFinish.setVisibility(View.GONE);
+        binding.btnRetryMissed.setVisibility(View.GONE);
+    }
+
+    /** Tổng kết lượt: nhớ ngay bao nhiêu thẻ, bao nhiêu thẻ phải gặp lại; mời luyện thêm thẻ chưa nhớ. */
+    private void showSummary() {
+        int graded = viewModel.knownCount() + viewModel.againCount();
+        if (graded == 0 && viewModel.viewedCount() > 0) {
+            showDone(getString(R.string.flash_done_viewed, viewModel.viewedCount()), true);
+            binding.txtDoneTitle.setText(R.string.flash_done_viewed_title);
+            return;
+        }
+        int missed = viewModel.againCount();
+        showDone(getString(viewModel.isFreePractice() ? R.string.flash_done_free : R.string.flash_done_desc,
+                viewModel.firstTryCount(), missed, viewModel.total()), true);
+        if (missed > 0) {
+            binding.btnRetryMissed.setVisibility(View.VISIBLE);
+            binding.btnRetryMissed.setText(getString(R.string.flash_retry_missed, missed));
+        }
     }
 
     private void showDone(String description, boolean success) {
@@ -205,6 +231,7 @@ public class FlashcardFragment extends Fragment {
         setSessionVisible(false);
         binding.groupDone.setVisibility(View.VISIBLE);
         binding.btnFinish.setVisibility(View.VISIBLE);
+        binding.btnFinish.setText(R.string.flash_finish);
         binding.txtDoneTitle.setText(success ? R.string.flash_done_title : R.string.flash_nothing_title);
         binding.txtDoneTitle.setTextColor(ContextCompat.getColor(requireContext(),
                 success ? R.color.app_success : R.color.app_text));
@@ -260,14 +287,28 @@ public class FlashcardFragment extends Fragment {
         binding.groupBackActions.setVisibility(back ? View.VISIBLE : View.GONE);
         binding.txtMode.setText(back ? R.string.flashcard_back_05
                 : viewModel.isFreePractice() ? R.string.flash_mode_free : R.string.flash_mode_due);
+        // Mặt trước chỉ nhắc chạm để lật; mặt sau có dòng hỏi mức nhớ và cách vuốt ở khu nút
+        binding.txtSwipeHint.setText(R.string.flash_tap_hint);
+        binding.txtSwipeHint.setVisibility(back || binding.cardContainer.getVisibility() != View.VISIBLE
+                ? View.GONE : View.VISIBLE);
         if (back) {
             binding.faceBack.scrollTo(0, 0);
+            binding.txtGradeHint.setText(gradeHint());
         }
         scheduleAuto();
     }
 
+    /** Cho biết chọn mỗi nút thì khi nào gặp lại thẻ, để tự chấm có căn cứ. */
+    private String gradeHint() {
+        CardDto card = viewModel.card();
+        if (card == null) return getString(R.string.flash_grade_question);
+        if (viewModel.isFreePractice()) return getString(R.string.flash_grade_free);
+        if (viewModel.alreadyScheduled(card)) return getString(R.string.flash_grade_repeat);
+        return getString(R.string.flash_grade_due, FlashcardViewModel.nextIntervalDays(card));
+    }
+
     private void grade(int quality) {
-        if (flying || viewModel.isReviewing()) {
+        if (flying || viewModel.isReviewing() || !displayedBack) {
             return;
         }
         handler.removeCallbacks(autoStep);
@@ -306,19 +347,24 @@ public class FlashcardFragment extends Fragment {
 
     // ---------- Vuốt để chấm ----------
 
-    /** Kéo ngang thẻ: thả quá 1/3 chiều rộng thì chấm (phải = Đã thuộc, trái = Ôn lại); chạm nhẹ thì lật. */
+    /**
+     * Chạm nhẹ thì lật. Ở mặt sau (canGrade) kéo ngang thẻ, thả quá 1/3 chiều rộng thì chấm
+     * (phải = Nhớ rồi, trái = Chưa nhớ). Mặt trước không cho kéo để chấm khi chưa xem nghĩa.
+     */
     @SuppressLint("ClickableViewAccessibility")
-    private void attachSwipe(View face) {
+    private void attachSwipe(View face, boolean canGrade) {
         int touchSlop = ViewConfiguration.get(requireContext()).getScaledTouchSlop();
-        // TalkBack không vuốt được thẻ: cho chấm bằng menu thao tác của trình đọc màn hình
-        ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_known), (v, args) -> {
-            grade(FlashcardViewModel.QUALITY_KNOWN);
-            return true;
-        });
-        ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_again), (v, args) -> {
-            grade(FlashcardViewModel.QUALITY_AGAIN);
-            return true;
-        });
+        if (canGrade) {
+            // TalkBack không vuốt được thẻ: cho chấm bằng menu thao tác của trình đọc màn hình
+            ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_known), (v, args) -> {
+                grade(FlashcardViewModel.QUALITY_KNOWN);
+                return true;
+            });
+            ViewCompat.addAccessibilityAction(face, getString(R.string.swipe_action_again), (v, args) -> {
+                grade(FlashcardViewModel.QUALITY_AGAIN);
+                return true;
+            });
+        }
         face.setOnTouchListener(new View.OnTouchListener() {
             private float downX;
             private boolean dragging;
@@ -339,6 +385,9 @@ public class FlashcardFragment extends Fragment {
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - downX;
+                        if (!canGrade || !displayedBack) {
+                            return true;
+                        }
                         if (!dragging && Math.abs(dx) > touchSlop) {
                             dragging = true;
                             v.getParent().requestDisallowInterceptTouchEvent(true);

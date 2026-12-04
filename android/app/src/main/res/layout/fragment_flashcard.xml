@@ -415,11 +415,16 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:visibility="gone">
+                    <!-- Hỏi mức nhớ và cho biết bao lâu nữa gặp lại thẻ (theo SM-2) -->
                     <TextView
+                        android:id="@+id/txtGradeHint"
                         style="@style/Text.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/flashcard_back_06" />
+                        android:gravity="center"
+                        android:textSize="13sp"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/flash_grade_question" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -446,10 +451,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:gravity="center"
-                        android:text="@string/flashcard_back_09" />
+                        android:importantForAccessibility="no"
+                        android:text="@string/flash_swipe_back_hint" />
                 </LinearLayout>
 
-                <!-- Nút khi đã ôn hết -->
+                <!-- Nút khi đã ôn hết: luyện thêm thẻ chưa nhớ, hoặc về bộ thẻ -->
+                <TextView
+                    android:id="@+id/btnRetryMissed"
+                    style="@style/Button.Outline"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone" />
                 <TextView
                     android:id="@+id/btnFinish"
                     style="@style/Button.Primary"

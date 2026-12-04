@@ -75,7 +75,7 @@
     <string name="flashcard_front_04">TỪ VỰNG MỚI</string>
     <string name="flashcard_front_05">3 / 10</string>
     <string name="flashcard_front_06">Bài 3 · 7 từ còn lại</string>
-    <string name="flashcard_front_07">Nhớ nghĩa của từ trước khi xem đáp án.</string>
+    <string name="flashcard_front_07">Thử nhớ nghĩa của từ trước, rồi mới lật thẻ để kiểm tra.</string>
     <string name="flashcard_front_08">Đóng</string>
     <string name="flashcard_front_09">Office · Thương lượng</string>
     <string name="flashcard_back_01">ĐỘNG TỪ</string>
@@ -83,10 +83,10 @@
     <string name="flashcard_back_03">We need to negotiate a better price with the supplier.</string>
     <string name="flashcard_back_04">Chúng ta cần thương lượng mức giá tốt hơn với nhà cung cấp.</string>
     <string name="flashcard_back_05">GHI NHỚ QUA NGỮ CẢNH</string>
-    <string name="flashcard_back_06">Ôn lại sau 1 ngày nếu bạn chọn \"Đã thuộc\".</string>
-    <string name="flashcard_back_07">Ôn lại</string>
-    <string name="flashcard_back_08">Đã thuộc</string>
-    <string name="flashcard_back_09">← Ôn lại · Vuốt nhẹ sang phải nếu bạn chọn \"Đã thuộc\" →</string>
+    <string name="flashcard_back_06">Nhớ rồi: gặp lại theo lịch SM-2 · Chưa nhớ: gặp lại ngay trong lượt.</string>
+    <string name="flashcard_back_07">Chưa nhớ</string>
+    <string name="flashcard_back_08">Nhớ rồi</string>
+    <string name="flashcard_back_09">← Vuốt trái: Chưa nhớ · Vuốt phải: Nhớ rồi →</string>
     <string name="review_decks_01">ÔN NHANH</string>
     <string name="review_decks_02">12</string>
     <string name="review_decks_03">thẻ đến hạn</string>

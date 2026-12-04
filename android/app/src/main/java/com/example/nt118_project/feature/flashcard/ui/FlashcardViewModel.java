@@ -13,12 +13,18 @@ import com.example.nt118_project.feature.flashcard.data.dto.DeckDto;
 import com.example.nt118_project.feature.flashcard.data.DeckRepository;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Phiên ôn thẻ. Lấy thẻ đến hạn của bộ; không có thẻ đến hạn thì ôn tự do toàn bộ thẻ.
- * "Ôn lại" (quality 1) đưa thẻ về cuối hàng đợi để gặp lại trong phiên, "Đã thuộc" (quality 5) chuyển thẻ kế.
- * Ôn tự do (thẻ chưa đến hạn) không gửi điểm SM-2, để ôn sớm không đẩy lịch ôn ra xa hơn.
+ * Chỉ chấm sau khi đã lật xem nghĩa. "Chưa nhớ" (quality 1) đưa thẻ về cuối hàng đợi để gặp lại
+ * trong lượt cho tới khi nhớ, "Nhớ rồi" (quality 5) xong thẻ đó.
+ * Điểm SM-2 chỉ gửi ở lần chấm đầu tiên của mỗi thẻ trong lượt (giống Anki), các lần gặp lại sau
+ * chỉ để luyện, không đẩy lịch ôn thêm lần nữa. Ôn tự do (thẻ chưa đến hạn) không gửi điểm.
+ * Tiến độ tính theo số thẻ khác nhau đã nhớ, không đếm thẻ bị đưa lại cuối hàng.
  */
 public class FlashcardViewModel extends ViewModel {
 
@@ -38,10 +44,17 @@ public class FlashcardViewModel extends ViewModel {
     private final MutableLiveData<Boolean> autoPlay = new MutableLiveData<>(false);
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
     private final List<CardDto> queue = new ArrayList<>();
+    /** Toàn bộ thẻ của lượt đầu, để "Ôn lại thẻ chưa nhớ" lấy lại đúng thẻ. */
+    private final List<CardDto> cards = new ArrayList<>();
+    /** Thẻ đã gửi điểm SM-2 trong lượt này. */
+    private final Set<Long> sent = new HashSet<>();
+    /** Thẻ đã nhớ (xong) và thẻ từng bấm "Chưa nhớ" ít nhất một lần, theo thẻ khác nhau. */
+    private final Set<Long> knownIds = new HashSet<>();
+    private final Set<Long> missedIds = new LinkedHashSet<>();
     private int index;
     private int total;
-    private int known;
-    private int again;
+    /** Số thẻ đã lướt qua khi tự lật (không chấm). */
+    private int viewed;
     private boolean freePractice;
     private long deckId;
     private String deckName = "";
@@ -117,14 +130,36 @@ public class FlashcardViewModel extends ViewModel {
         });
     }
 
-    private void begin(List<CardDto> cards, boolean free) {
-        queue.clear();
-        queue.addAll(cards);
-        total = cards.size();
-        index = 0;
-        freePractice = free;
+    private void begin(List<CardDto> list, boolean free) {
+        cards.clear();
+        cards.addAll(list);
+        restart(list, free);
         showBack.postValue(false);
         current.postValue(Resource.success(queue.get(0)));
+    }
+
+    private void restart(List<CardDto> list, boolean free) {
+        queue.clear();
+        queue.addAll(list);
+        total = list.size();
+        index = 0;
+        viewed = 0;
+        freePractice = free;
+        sent.clear();
+        knownIds.clear();
+        missedIds.clear();
+    }
+
+    /** Lượt mới chỉ gồm các thẻ đã bấm "Chưa nhớ": luyện thêm, không gửi điểm SM-2 lần nữa. */
+    public boolean retryMissed() {
+        if (missedIds.isEmpty() || isReviewing()) return false;
+        List<CardDto> missed = new ArrayList<>();
+        for (CardDto card : cards) if (missedIds.contains(card.id)) missed.add(card);
+        if (missed.isEmpty()) return false;
+        restart(missed, true);
+        current.setValue(Resource.success(queue.get(0)));
+        showBack.setValue(false);
+        return true;
     }
 
     public String deckName() {
@@ -139,25 +174,58 @@ public class FlashcardViewModel extends ViewModel {
         return freePractice;
     }
 
-    /** Vị trí thẻ hiện tại (bắt đầu từ 1) trong hàng đợi, kể cả thẻ được đưa lại cuối. */
-    public int position() {
-        return Math.min(index + 1, queue.size());
+    /** Số thẻ khác nhau trong lượt (thẻ đưa lại cuối hàng không làm tăng). */
+    public int total() {
+        return total;
     }
 
+    /** Số lượt thẻ trong hàng đợi, gồm cả thẻ bị đưa lại cuối. */
     public int queueSize() {
         return queue.size();
     }
 
-    public int remaining() {
-        return Math.max(0, queue.size() - index);
-    }
-
+    /** Số thẻ khác nhau đã nhớ. */
     public int knownCount() {
-        return known;
+        return knownIds.size();
     }
 
+    /** Số thẻ khác nhau từng bấm "Chưa nhớ". */
     public int againCount() {
-        return again;
+        return missedIds.size();
+    }
+
+    /** Thẻ nhớ ngay từ lần đầu (chưa từng bấm "Chưa nhớ"). */
+    public int firstTryCount() {
+        int count = 0;
+        for (Long id : knownIds) if (!missedIds.contains(id)) count++;
+        return count;
+    }
+
+    /** Số thẻ chưa nhớ còn phải gặp trong lượt. */
+    public int remaining() {
+        return Math.max(0, total - knownIds.size());
+    }
+
+    public int viewedCount() {
+        return viewed;
+    }
+
+    /** Thẻ đang xem đã được chấm SM-2 ở lần gặp trước trong lượt này chưa. */
+    public boolean alreadyScheduled(CardDto card) {
+        return card != null && sent.contains(card.id);
+    }
+
+    /**
+     * Số ngày tới lần ôn sau nếu chọn "Nhớ rồi", tính giống server (SM-2 trong personal.js):
+     * lần đúng thứ 1 sau 1 ngày, thứ 2 sau 6 ngày, sau đó nhân với hệ số dễ, tối đa 365 ngày.
+     */
+    public static int nextIntervalDays(CardDto card) {
+        int repetitions = card.repetitions + 1;
+        if (repetitions <= 1) return 1;
+        if (repetitions == 2) return 6;
+        double ease = card.easeFactor > 0 ? card.easeFactor : 2.5;
+        long days = Math.round(Math.max(1, card.intervalDays) * ease);
+        return (int) Math.max(1, Math.min(365, days));
     }
 
     public boolean isFinished() {
@@ -181,24 +249,28 @@ public class FlashcardViewModel extends ViewModel {
     public void grade(int quality) {
         CardDto card = card();
         if (card == null || isReviewing() || (quality != QUALITY_AGAIN && quality != QUALITY_KNOWN)) return;
-        if (freePractice) {
+        // Chỉ chấm khi đã lật xem nghĩa: tránh chấm nhầm lúc chưa thử nhớ
+        if (!Boolean.TRUE.equals(showBack.getValue())) return;
+        if (freePractice || sent.contains(card.id)) {
             acceptGrade(card, quality);
             return;
         }
         reviewing.setValue(true);
         repository.review(card.id, quality, r -> {
-            if (r.isSuccess()) acceptGrade(card, quality);
-            else message.setValue(new Event<>(r.message));
+            if (r.isSuccess()) {
+                sent.add(card.id);
+                acceptGrade(card, quality);
+            } else message.setValue(new Event<>(r.message));
             reviewing.setValue(false);
         });
     }
 
     private void acceptGrade(CardDto card, int quality) {
         if (quality < 3) {
-            again++;
+            missedIds.add(card.id);
             queue.add(card);
         } else {
-            known++;
+            knownIds.add(card.id);
         }
         next();
     }
@@ -206,6 +278,7 @@ public class FlashcardViewModel extends ViewModel {
     /** Tự lật: sang thẻ kế mà không chấm điểm. */
     public void skip() {
         if (isReviewing()) return;
+        viewed++;
         next();
     }
 
