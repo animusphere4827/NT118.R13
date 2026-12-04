@@ -27,6 +27,9 @@ public interface StudyApi {
     @PUT("learn/grammar/{id}/progress") Call<Void> grammarProgress(@Path("id") long id, @Body JsonObject body);
     @GET("learn/analytics") Call<JsonObject> analytics();
     @GET("learn/mistakes") Call<JsonObject> mistakes(@Query("page") int page, @Query("limit") int limit);
+    /** Câu sai để làm lại (không kèm đáp án) và số lần đã làm lại đúng liên tiếp. */
+    @GET("learn/mistakes/{questionId}") Call<JsonObject> mistake(@Path("questionId") long questionId);
+    @POST("learn/mistakes/{questionId}/retry") Call<JsonObject> retryMistake(@Path("questionId") long questionId, @Body JsonObject body);
     @GET("learn/decks") Call<JsonObject> decks();
     @POST("learn/decks") Call<JsonObject> deck(@Body JsonObject body);
     @POST("learn/decks/{id}/cards") Call<JsonObject> card(@Path("id") long id,@Body JsonObject body);

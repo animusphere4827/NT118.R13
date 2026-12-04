@@ -83,6 +83,42 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         assertTrue(model.isFinished());
     }
 
+    @Test public void undoRestoresScheduleAndReopensCard() {
+        Repository repo = new Repository();
+        FlashcardViewModel model = new FlashcardViewModel(repo);
+        model.start(1, "Deck");
+        model.flip();
+        model.grade(1);
+        ReviewResult reviewed = new ReviewResult();
+        reviewed.lastReviewedAt = "2026-12-05T00:00:00Z";
+        reviewed.previous = new com.google.gson.JsonObject();
+        repo.pending.onResult(Resource.success(reviewed));
+        assertEquals(2, model.queueSize());
+        assertEquals(1, model.againCount());
+        assertTrue(model.canUndo());
+        model.undo();
+        assertEquals(1, repo.undos);
+        repo.pendingUndo.onResult(Resource.success(new ReviewResult()));
+        assertEquals(1, model.queueSize());
+        assertEquals(0, model.againCount());
+        assertFalse(model.canUndo());
+        assertFalse(model.alreadyScheduled(model.card()));
+        assertEquals(Boolean.TRUE, model.showBack().getValue());
+    }
+
+    @Test public void postponeMovesCardToEndWithoutGrading() {
+        Repository repo = new Repository();
+        repo.free = true;
+        FlashcardViewModel model = new FlashcardViewModel(repo);
+        model.start(1, "Deck");
+        model.postpone();
+        assertEquals(0, repo.requests);
+        assertEquals(2, model.queueSize());
+        assertEquals(1, model.remaining());
+        assertFalse(model.canUndo());
+        assertEquals(1, model.card().id);
+    }
+
     @Test public void freePracticeDoesNotRescheduleCard() {
         Repository repo = new Repository();
         repo.free = true;
@@ -99,6 +135,8 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         boolean free;
         int requests;
         ApiCalls.Result<ReviewResult> pending;
+        ApiCalls.Result<ReviewResult> pendingUndo;
+        int undos;
         Repository() { super(null, null); }
         @Override public void allCards(long id, boolean dueOnly, ApiCalls.Result<List<CardDto>> result) {
             CardDto card = new CardDto();
@@ -108,6 +146,10 @@ public class FlashcardViewModelTest extends ImmediateTaskTest {
         @Override public void review(long id, int quality, ApiCalls.Result<ReviewResult> result) {
             requests++;
             pending = result;
+        }
+        @Override public void undoReview(long id, ReviewResult review, ApiCalls.Result<ReviewResult> result) {
+            undos++;
+            pendingUndo = result;
         }
     }
 }

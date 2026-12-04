@@ -30,6 +30,11 @@ public interface CourseApi {
     @GET("learn/path/lessons/{id}/vocabulary/review")
     Call<VocabularySession.WordReview> review(@Path("id") long id, @retrofit2.http.Query("page") int page);
 
+    /** Chấm ngay một câu và khóa đáp án của câu đó. */
+    @POST("learn/vocabulary-checks/{id}/answers")
+    Call<VocabularySession.Checked> answer(
+            @Path("id") String id, @Body Map<String, Object> body);
+
     @POST("learn/vocabulary-checks/{id}/submit")
     Call<VocabularySession.Result> submit(@Path("id") String id,
             @Body Map<String, List<VocabularySession.Answer>> body);

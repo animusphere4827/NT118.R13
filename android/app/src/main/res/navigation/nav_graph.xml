@@ -256,4 +256,5 @@
     <fragment android:id="@+id/grammar_lesson" android:name="com.example.nt118_project.feature.lesson.grammar.GrammarStudyFragment" android:label="Ngữ pháp" />
     <fragment android:id="@+id/study_history" android:name="com.example.nt118_project.feature.exam.StudyHistoryFragment" android:label="Lịch sử" />
     <fragment android:id="@+id/study_mistakes" android:name="com.example.nt118_project.feature.exam.StudyMistakesFragment" android:label="Ôn câu sai" />
+    <fragment android:id="@+id/mistake_retry" android:name="com.example.nt118_project.feature.exam.MistakeRetryFragment" android:label="Làm lại câu sai" />
 </navigation>

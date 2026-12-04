@@ -55,4 +55,8 @@ public interface DeckApi {
     /** Chấm một lần ôn theo SM-2. */
     @POST("learn/cards/{id}/review")
     Call<ReviewResult> review(@Path("id") long cardId, @Body ReviewRequest body);
+
+    /** Hoàn tác lần chấm vừa rồi; 409 nếu thẻ đã được chấm lại hoặc quá 10 phút. */
+    @POST("learn/cards/{id}/review/undo")
+    Call<ReviewResult> undoReview(@Path("id") long cardId, @Body com.google.gson.JsonObject body);
 }

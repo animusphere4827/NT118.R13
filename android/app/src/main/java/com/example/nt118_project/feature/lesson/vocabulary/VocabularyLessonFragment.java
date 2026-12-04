@@ -14,7 +14,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -31,6 +30,8 @@ import java.util.List;
 
 public final class VocabularyLessonFragment extends Fragment {
     private VocabularyLessonViewModel model;
+    /** Câu đã phát âm phản hồi, để không đọc lại mỗi lần vẽ lại màn. */
+    private long spokenFeedback = -1;
     private Speaker speaker;
 
     public VocabularyLessonFragment() {
@@ -47,7 +48,7 @@ public final class VocabularyLessonFragment extends Fragment {
         view.findViewById(R.id.vocabBack).setOnClickListener(v -> close());
         view.findViewById(R.id.vocabReload).setOnClickListener(v -> model.refresh());
         view.findViewById(R.id.vocabLearned).setOnClickListener(v -> model.review(1));
-        view.findViewById(R.id.vocabSkip).setOnClickListener(v -> model.skip());
+        view.findViewById(R.id.vocabSkip).setOnClickListener(v -> model.dontKnow());
         view.findViewById(R.id.vocabClear).setOnClickListener(v -> model.clearPicks());
         view.findViewById(R.id.vocabSpeak).setOnClickListener(v -> {
             VocabularySession.Word word = model.currentWord();
@@ -80,6 +81,7 @@ public final class VocabularyLessonFragment extends Fragment {
         previous.setVisibility(View.GONE);
         view.findViewById(R.id.vocabPrevArrow).setVisibility(View.GONE);
         view.findViewById(R.id.vocabNextArrow).setVisibility(View.GONE);
+        view.findViewById(R.id.vocabFeedback).setVisibility(View.GONE);
         LinearLayout list = view.findViewById(R.id.vocabList);
         list.removeAllViews();
         list.setVisibility(View.GONE);
@@ -160,7 +162,6 @@ public final class VocabularyLessonFragment extends Fragment {
         int total = model.check.questions.size();
         progress.setText(getString(R.string.vocab_question_count, model.questionIndex + 1, total));
         bar.setVisibility(View.VISIBLE);
-        bar.setProgressCompat((model.questionIndex + 1) * 100 / Math.max(total, 1), true);
         title.setVisibility(View.GONE);
         body.setVisibility(View.GONE);
         view.findViewById(R.id.vocabCheck).setVisibility(View.VISIBLE);
@@ -168,9 +169,25 @@ public final class VocabularyLessonFragment extends Fragment {
         ((TextView) view.findViewById(R.id.vocabQuestionMeta)).setText(getString(R.string.vocab_question_hint,
                 text(question.part_of_speech), text(question.hint)));
 
+        VocabularySession.Checked feedback = model.currentFeedback();
+        int total2 = Math.max(total, 1);
+        bar.setProgressCompat(model.checkedCount() * 100 / total2, true);
         List<Integer> chosen = model.currentPicks();
-        renderSlots(view.findViewById(R.id.vocabSlots), question, chosen);
-        renderTiles(view.findViewById(R.id.vocabTiles), question, chosen);
+        ChipGroup slots = view.findViewById(R.id.vocabSlots);
+        ChipGroup tiles = view.findViewById(R.id.vocabTiles);
+        View tools = view.findViewById(R.id.vocabTools);
+        if (feedback == null) {
+            renderSlots(slots, question, chosen);
+            renderTiles(tiles, question, chosen);
+            tiles.setVisibility(View.VISIBLE);
+            tools.setVisibility(View.VISIBLE);
+        } else {
+            // Đã kiểm tra: hiện đáp án đã khóa (đúng tô xanh, sai tô đỏ), không xếp lại được nữa
+            renderLocked(slots, feedback);
+            tiles.removeAllViews();
+            tiles.setVisibility(View.GONE);
+            tools.setVisibility(View.GONE);
+        }
         view.findViewById(R.id.vocabClear).setEnabled(!model.busy && !chosen.isEmpty());
         view.findViewById(R.id.vocabSkip).setEnabled(!model.busy);
         if (question.letters == null || question.letters.isEmpty()) {
@@ -178,12 +195,66 @@ public final class VocabularyLessonFragment extends Fragment {
             error.setText(R.string.vocab_missing_tiles);
             error.setVisibility(View.VISIBLE);
         }
+        renderFeedback(view, question, feedback);
 
-        // Hai bên là nút vuông câu trước / câu sau (giữ chữ đã xếp), giữa là Nộp bài
+        // Hai bên là nút vuông câu trước / câu sau; giữa là Kiểm tra, rồi Tiếp tục sau khi đã chấm
         arrow(view.findViewById(R.id.vocabPrevArrow), model.questionIndex > 0, model::previousQuestion);
         arrow(view.findViewById(R.id.vocabNextArrow), !model.isLastQuestion(), model::nextQuestion);
-        action.setText(R.string.vocab_submit);
-        action.setOnClickListener(v -> confirmSubmit());
+        if (feedback == null) {
+            action.setText(R.string.vocab_check_answer);
+            action.setEnabled(!model.busy && model.currentFilled());
+            action.setOnClickListener(v -> model.checkCurrent());
+        } else {
+            boolean last = model.allChecked();
+            action.setText(last ? R.string.vocab_see_result : R.string.vocab_continue_check);
+            action.setOnClickListener(v -> model.continueCheck());
+        }
+    }
+
+    /** Khung phản hồi ở đáy: đúng thì xanh, sai thì đỏ kèm đáp án đúng; đọc to đáp án một lần. */
+    private void renderFeedback(View view, VocabularySession.Question question, VocabularySession.Checked feedback) {
+        View panel = view.findViewById(R.id.vocabFeedback);
+        if (feedback == null) { panel.setVisibility(View.GONE); return; }
+        boolean right = feedback.is_correct;
+        panel.setVisibility(View.VISIBLE);
+        panel.setBackgroundColor(ContextCompat.getColor(requireContext(), right ? R.color.app_success_soft : R.color.app_error_soft));
+        ImageView icon = view.findViewById(R.id.vocabFeedbackIcon);
+        icon.setImageResource(right ? R.drawable.ic_check : R.drawable.ic_x);
+        icon.setBackgroundResource(right ? R.drawable.bg_circle_success : R.drawable.bg_circle_error);
+        TextView heading = view.findViewById(R.id.vocabFeedbackTitle);
+        heading.setText(right ? R.string.vocab_feedback_right : R.string.vocab_feedback_wrong);
+        heading.setTextColor(ContextCompat.getColor(requireContext(), right ? R.color.app_success : R.color.app_error));
+        TextView body = view.findViewById(R.id.vocabFeedbackBody);
+        String answer = text(feedback.answer);
+        body.setText(right ? getString(R.string.vocab_feedback_word, feedback.correct_answer)
+                : answer.isEmpty() ? getString(R.string.vocab_feedback_correct, feedback.correct_answer)
+                : getString(R.string.vocab_feedback_correct_yours, feedback.correct_answer, answer));
+        view.findViewById(R.id.vocabFeedbackSpeak).setOnClickListener(v -> speaker.speak(feedback.correct_answer));
+        if (spokenFeedback != question.vocabulary_id) {
+            spokenFeedback = question.vocabulary_id;
+            Motion.pop(icon);
+            panel.performHapticFeedback(right ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.LONG_PRESS);
+            speaker.speak(feedback.correct_answer);
+        }
+    }
+
+    /** Dòng trả lời sau khi đã kiểm tra: từng chữ của đáp án đã khóa (bỏ trống thì hiện đáp án đúng). */
+    private void renderLocked(ChipGroup group, VocabularySession.Checked feedback) {
+        group.removeAllViews();
+        String answer = text(feedback.answer);
+        String shown = answer.isEmpty() ? text(feedback.correct_answer) : answer;
+        boolean right = feedback.is_correct;
+        for (int i = 0; i < shown.length(); i++) {
+            char c = shown.charAt(i);
+            if (c == ' ') { group.addView(gap()); continue; }
+            TextView tile = tile(String.valueOf(c));
+            tile.setClickable(false);
+            tile.setFocusable(false);
+            tile.setBackgroundResource(right ? R.drawable.bg_option_correct
+                    : answer.isEmpty() ? R.drawable.bg_tile_slot : R.drawable.bg_option_wrong);
+            group.addView(tile);
+        }
+        group.setContentDescription(answer.isEmpty() ? feedback.correct_answer : answer);
     }
 
     private void arrow(View button, boolean enabled, Runnable go) {
@@ -278,17 +349,6 @@ public final class VocabularyLessonFragment extends Fragment {
         return view;
     }
 
-    private void confirmSubmit() {
-        int blank = model.unansweredCount();
-        if (blank == 0) { model.submit(); return; }
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.vocab_confirm_title)
-                .setMessage(getString(R.string.vocab_confirm_body, blank))
-                .setPositiveButton(R.string.vocab_confirm_submit, (d, w) -> model.submit())
-                .setNegativeButton(R.string.vocab_confirm_cancel, null)
-                .show();
-    }
-
     /** Kết quả lượt kiểm tra: khung điểm nảy lên, mỗi câu là một thẻ xanh (đúng) hoặc đỏ (sai). */
     private void renderResult(LinearLayout list, TextView progress, TextView title, TextView body, Button action) {
         VocabularySession.Result result = model.result;
@@ -338,6 +398,33 @@ public final class VocabularyLessonFragment extends Fragment {
                 list.addView(row);
                 Motion.enter(row, order++);
             }
+        }
+        // Từ sai đã tự vào bộ thẻ "Từ cần ôn": báo số từ và cho mở ôn ngay
+        VocabularySession.ReviewDeck deck = result.review_deck;
+        if (deck != null && deck.deck_id > 0) {
+            LinearLayout box = new LinearLayout(requireContext());
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackgroundResource(R.drawable.bg_panel_orange);
+            box.setPadding(dp(16), dp(14), dp(16), dp(14));
+            TextView note = new TextView(requireContext());
+            note.setText(getString(R.string.vocab_deck_added, deck.wrong, text(deck.deck_name)));
+            note.setTextSize(14);
+            note.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text));
+            box.addView(note);
+            Button open = new Button(requireContext(), null, 0, R.style.Button_Outline);
+            open.setText(R.string.vocab_deck_open);
+            open.setAllCaps(false);
+            LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+            openParams.topMargin = dp(10);
+            open.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.flashcard_front,
+                    com.example.nt118_project.feature.flashcard.ui.ReviewArgs.deck(deck.deck_id, text(deck.deck_name))));
+            Motion.press(open);
+            box.addView(open, openParams);
+            LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            boxParams.topMargin = dp(8);
+            list.addView(box, boxParams);
         }
         TextView hint = new TextView(requireContext());
         hint.setText(R.string.vocab_review_hint);

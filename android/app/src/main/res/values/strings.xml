@@ -181,6 +181,9 @@
     <string name="flash_grade_repeat">Đã xếp lịch ở lần chấm trước. Lần này chỉ để luyện thêm, chưa nhớ thì gặp lại cuối lượt.</string>
     <string name="flash_grade_free">Ôn tự do: không đổi lịch ôn. Chưa nhớ thì thẻ quay lại cuối lượt.</string>
     <string name="flash_tap_hint">Chạm vào thẻ để xem nghĩa</string>
+    <string name="flash_undo">Hoàn tác</string>
+    <string name="flash_undo_desc">Hoàn tác lần chấm vừa rồi</string>
+    <string name="flash_later">Để sau · gặp lại cuối lượt, không chấm điểm</string>
     <string name="flash_swipe_back_hint">← Vuốt trái: Chưa nhớ · Vuốt phải: Nhớ rồi →</string>
     <string name="flash_nothing_title">Chưa có thẻ để ôn</string>
     <string name="flash_empty">Bộ thẻ chưa có thẻ nào. Thêm thẻ hoặc lưu từ trong Từ điển rồi quay lại.</string>

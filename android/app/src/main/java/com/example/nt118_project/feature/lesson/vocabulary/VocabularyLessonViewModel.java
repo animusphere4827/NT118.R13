@@ -29,6 +29,8 @@ public final class VocabularyLessonViewModel extends ViewModel {
     private Call<?> pending;
     /** Chỉ số các ô chữ đã chọn theo thứ tự, theo từng câu hỏi. */
     private final Map<Long, List<Integer>> picks = new HashMap<>();
+    /** Câu đã bấm Kiểm tra (đáp án đã khóa ở server), theo từng từ. */
+    private final Map<Long, VocabularySession.Checked> checked = new HashMap<>();
     private final CourseApi api = App.container().apiClient.create(CourseApi.class);
 
     public void start(long id) {
@@ -48,9 +50,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
             busy = false;
             if (response.isSuccess() && response.data != null) {
                 session = response.data;
-                check = session.check;
-                questionIndex = 0;
-                picks.clear();
+                adoptCheck(session.check);
                 result = null;
                 review = null;
                 wordIndex = firstUnstudied();
@@ -114,12 +114,95 @@ public final class VocabularyLessonViewModel extends ViewModel {
             if (call.isCanceled()) return;
             busy = false;
             if (response.isSuccess() && response.data != null) {
-                check = response.data;
-                questionIndex = 0;
-                picks.clear();
+                adoptCheck(response.data);
             } else error = response.message;
             changed();
         });
+    }
+
+    /** Nhận bài kiểm tra mới hoặc mở lại: khôi phục các câu đã kiểm tra, đứng ở câu đầu chưa kiểm tra. */
+    private void adoptCheck(VocabularySession.Check value) {
+        check = value;
+        picks.clear();
+        checked.clear();
+        questionIndex = 0;
+        if (check == null || check.questions == null) return;
+        if (check.checked != null) for (VocabularySession.Checked row : check.checked) checked.put(row.vocabulary_id, row);
+        int first = firstUnchecked(0);
+        questionIndex = first < 0 ? 0 : first;
+    }
+
+    /** Câu chưa kiểm tra đầu tiên tính từ vị trí from (vòng lại đầu), -1 nếu đã kiểm tra hết. */
+    private int firstUnchecked(int from) {
+        if (check == null || check.questions == null) return -1;
+        int size = check.questions.size();
+        for (int step = 0; step < size; step++) {
+            int i = (from + step) % size;
+            if (!checked.containsKey(check.questions.get(i).vocabulary_id)) return i;
+        }
+        return -1;
+    }
+
+    /** Phản hồi của câu hiện tại nếu đã kiểm tra, null nếu chưa. */
+    public VocabularySession.Checked currentFeedback() {
+        VocabularySession.Question question = currentQuestion();
+        return question == null ? null : checked.get(question.vocabulary_id);
+    }
+
+    public boolean allChecked() {
+        return check != null && firstUnchecked(0) < 0;
+    }
+
+    public int checkedCount() {
+        return checked.size();
+    }
+
+    /** Đã xếp đủ ô chưa, để bật nút Kiểm tra. */
+    public boolean currentFilled() {
+        VocabularySession.Question question = currentQuestion();
+        return question != null && currentPicks().size() >= slotCount(question);
+    }
+
+    /** Kiểm tra: gửi đáp án của câu hiện tại để chấm ngay; sau đó câu bị khóa. */
+    public void checkCurrent() {
+        VocabularySession.Question question = currentQuestion();
+        if (question == null || !currentFilled() || currentFeedback() != null) return;
+        sendAnswer(question, answerText(question, currentPicks()));
+    }
+
+    /** Chưa nhớ: khóa câu là sai và xem đáp án đúng ngay. */
+    public void dontKnow() {
+        VocabularySession.Question question = currentQuestion();
+        if (question == null || currentFeedback() != null) return;
+        picks.remove(question.vocabulary_id);
+        sendAnswer(question, "");
+    }
+
+    private void sendAnswer(VocabularySession.Question question, String answer) {
+        if (busy || check == null) return;
+        begin();
+        Map<String, Object> body = new HashMap<>();
+        body.put("vocabulary_id", question.vocabulary_id);
+        body.put("answer", answer);
+        Call<VocabularySession.Checked> call = api.answer(check.id, body);
+        pending = call;
+        App.container().apiCalls.enqueue(call, response -> {
+            if (call.isCanceled()) return;
+            busy = false;
+            if (response.isSuccess() && response.data != null) checked.put(question.vocabulary_id, response.data);
+            else error = response.message;
+            changed();
+        });
+    }
+
+    /** Tiếp tục: sang câu chưa kiểm tra kế tiếp; kiểm tra hết rồi thì nộp bài. */
+    public void continueCheck() {
+        if (busy || check == null) return;
+        int next = firstUnchecked(questionIndex + 1);
+        if (next < 0) { submit(); return; }
+        questionIndex = next;
+        error = null;
+        changed();
     }
 
     public VocabularySession.Question currentQuestion() {
@@ -149,7 +232,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
 
     public void pick(int tile) {
         VocabularySession.Question question = currentQuestion();
-        if (busy || question == null || question.letters == null || result != null) return;
+        if (busy || question == null || question.letters == null || result != null || currentFeedback() != null) return;
         if (tile < 0 || tile >= question.letters.size()) return;
         List<Integer> list = picks.get(question.vocabulary_id);
         if (list == null) { list = new ArrayList<>(); picks.put(question.vocabulary_id, list); }
@@ -161,7 +244,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
 
     public void unpick(int position) {
         VocabularySession.Question question = currentQuestion();
-        if (busy || question == null) return;
+        if (busy || question == null || currentFeedback() != null) return;
         List<Integer> list = picks.get(question.vocabulary_id);
         if (list == null || position < 0 || position >= list.size()) return;
         list.remove(position);
@@ -170,7 +253,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
 
     public void clearPicks() {
         VocabularySession.Question question = currentQuestion();
-        if (busy || question == null) return;
+        if (busy || question == null || currentFeedback() != null) return;
         picks.remove(question.vocabulary_id);
         changed();
     }
@@ -207,22 +290,12 @@ public final class VocabularyLessonViewModel extends ViewModel {
         changed();
     }
 
-    /** Chưa nhớ: bỏ chữ đã xếp ở câu này rồi sang câu kế (câu cuối thì giữ nguyên để nộp). */
-    public void skip() {
-        VocabularySession.Question question = currentQuestion();
-        if (busy || question == null) return;
-        picks.remove(question.vocabulary_id);
-        if (!isLastQuestion()) questionIndex++;
-        error = null;
-        changed();
-    }
-
     public int unansweredCount() {
         if (check == null) return 0;
         int count = 0;
         for (VocabularySession.Question question : check.questions) {
             List<Integer> list = picks.get(question.vocabulary_id);
-            if (list == null || list.isEmpty()) count++;
+            if (!checked.containsKey(question.vocabulary_id) && (list == null || list.isEmpty())) count++;
         }
         return count;
     }
@@ -231,8 +304,9 @@ public final class VocabularyLessonViewModel extends ViewModel {
         if (busy || check == null) return;
         List<VocabularySession.Answer> submitted = new ArrayList<>();
         for (VocabularySession.Question question : check.questions) {
-            submitted.add(new VocabularySession.Answer(question.vocabulary_id,
-                    answerText(question, picks.get(question.vocabulary_id))));
+            VocabularySession.Checked done = checked.get(question.vocabulary_id);
+            submitted.add(new VocabularySession.Answer(question.vocabulary_id, done != null ? text(done.answer)
+                    : answerText(question, picks.get(question.vocabulary_id))));
         }
         begin();
         Call<VocabularySession.Result> call = api.submit(check.id, Collections.singletonMap("answers", submitted));
@@ -284,6 +358,8 @@ public final class VocabularyLessonViewModel extends ViewModel {
         error = null;
         changed();
     }
+
+    private static String text(String value) { return value == null ? "" : value; }
 
     private void begin() {
         busy = true;

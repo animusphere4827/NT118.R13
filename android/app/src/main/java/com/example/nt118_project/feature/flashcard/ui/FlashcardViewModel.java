@@ -10,6 +10,7 @@ import com.example.nt118_project.core.common.Event;
 import com.example.nt118_project.core.common.Resource;
 import com.example.nt118_project.feature.flashcard.data.dto.CardDto;
 import com.example.nt118_project.feature.flashcard.data.dto.DeckDto;
+import com.example.nt118_project.feature.flashcard.data.dto.ReviewResult;
 import com.example.nt118_project.feature.flashcard.data.DeckRepository;
 
 import java.util.ArrayList;
@@ -55,6 +56,24 @@ public class FlashcardViewModel extends ViewModel {
     private int total;
     /** Số thẻ đã lướt qua khi tự lật (không chấm). */
     private int viewed;
+    /** Lần chấm gần nhất, để hoàn tác (chỉ giữ một bước). */
+    @Nullable private Undo lastGrade;
+
+    private static final class Undo {
+        final CardDto card;
+        final int quality;
+        @Nullable final ReviewResult review;
+        final boolean wasMissed;
+        final boolean wasKnown;
+
+        Undo(CardDto card, int quality, @Nullable ReviewResult review, boolean wasMissed, boolean wasKnown) {
+            this.card = card;
+            this.quality = quality;
+            this.review = review;
+            this.wasMissed = wasMissed;
+            this.wasKnown = wasKnown;
+        }
+    }
     private boolean freePractice;
     private long deckId;
     private String deckName = "";
@@ -144,6 +163,7 @@ public class FlashcardViewModel extends ViewModel {
         total = list.size();
         index = 0;
         viewed = 0;
+        lastGrade = null;
         freePractice = free;
         sent.clear();
         knownIds.clear();
@@ -252,20 +272,21 @@ public class FlashcardViewModel extends ViewModel {
         // Chỉ chấm khi đã lật xem nghĩa: tránh chấm nhầm lúc chưa thử nhớ
         if (!Boolean.TRUE.equals(showBack.getValue())) return;
         if (freePractice || sent.contains(card.id)) {
-            acceptGrade(card, quality);
+            acceptGrade(card, quality, null);
             return;
         }
         reviewing.setValue(true);
         repository.review(card.id, quality, r -> {
             if (r.isSuccess()) {
                 sent.add(card.id);
-                acceptGrade(card, quality);
+                acceptGrade(card, quality, r.data);
             } else message.setValue(new Event<>(r.message));
             reviewing.setValue(false);
         });
     }
 
-    private void acceptGrade(CardDto card, int quality) {
+    private void acceptGrade(CardDto card, int quality, @Nullable ReviewResult review) {
+        lastGrade = new Undo(card, quality, review, missedIds.contains(card.id), knownIds.contains(card.id));
         if (quality < 3) {
             missedIds.add(card.id);
             queue.add(card);
@@ -279,7 +300,53 @@ public class FlashcardViewModel extends ViewModel {
     public void skip() {
         if (isReviewing()) return;
         viewed++;
+        lastGrade = null;
         next();
+    }
+
+    /** Để sau: đưa thẻ về cuối lượt mà không chấm (lỡ lật sớm, hoặc chưa muốn trả lời). */
+    public void postpone() {
+        CardDto card = card();
+        if (card == null || isReviewing()) return;
+        queue.add(card);
+        lastGrade = null;
+        next();
+    }
+
+    public boolean canUndo() {
+        return lastGrade != null && !isReviewing();
+    }
+
+    /** Hoàn tác lần chấm vừa rồi: trả lịch SM-2 ở server (nếu đã gửi) rồi mở lại thẻ ở mặt sau. */
+    public void undo() {
+        Undo last = lastGrade;
+        if (last == null || isReviewing()) return;
+        if (last.review == null || last.review.previous == null) {
+            revert(last);
+            return;
+        }
+        reviewing.setValue(true);
+        repository.undoReview(last.card.id, last.review, r -> {
+            if (r.isSuccess()) revert(last);
+            else {
+                lastGrade = null;
+                message.setValue(new Event<>(r.message));
+            }
+            reviewing.setValue(false);
+        });
+    }
+
+    private void revert(Undo last) {
+        if (last.quality < 3 && !queue.isEmpty() && queue.get(queue.size() - 1).id == last.card.id) {
+            queue.remove(queue.size() - 1);
+        }
+        if (!last.wasMissed) missedIds.remove(last.card.id);
+        if (!last.wasKnown) knownIds.remove(last.card.id);
+        if (last.review != null) sent.remove(last.card.id);
+        lastGrade = null;
+        index = Math.max(0, index - 1);
+        current.setValue(Resource.success(card()));
+        showBack.setValue(true);
     }
 
     /** Đổi thẻ trước rồi mới về mặt trước, để màn hình không lật lộ đáp án của thẻ cũ. */

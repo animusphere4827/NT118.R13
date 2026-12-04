@@ -121,6 +121,11 @@ test('Vocabulary course separates study completion from personal mastery',async 
     assert.equal(failed.body.correct_count,7);
     assert.equal(failed.body.required_correct,8);
     assert.equal(failed.body.passed_words,0);
+    // Ba từ sai được thêm vào bộ thẻ "Từ cần ôn"
+    assert.equal(failed.body.review_deck.added,3);
+    assert.equal(failed.body.review_deck.deck_name,'Từ cần ôn');
+    const deckCards=await query('SELECT c.front_text FROM flashcards c JOIN flashcard_decks d ON d.id=c.deck_id WHERE d.user_id=?',[users[0].id]);
+    assert.equal(deckCards.length,3);
     assert.equal((await path()).completed,0);
     const replay=await submit(firstCheck.id,[...answers].reverse());
     assert.deepEqual(replay.body,failed.body);
@@ -134,10 +139,28 @@ test('Vocabulary course separates study completion from personal mastery',async 
     const retry=await check();
     assert.notEqual(retry.body.id,firstCheck.id);
     const answers=retry.body.questions.map((q,i)=>({...answerFor(q),...(i<2?{answer:'wrong'}:{})}));
+    // Chấm từng câu: câu đã kiểm tra bị khóa, lúc nộp dùng đáp án đã khóa thay cho đáp án gửi lên
+    const checkOne=(q,answer)=>api.post('/api/learn/vocabulary-checks/'+retry.body.id+'/answers').set(student).send({vocabulary_id:q.vocabulary_id,answer});
+    const first=retry.body.questions[0];
+    assert.equal((await api.post('/api/learn/vocabulary-checks/'+retry.body.id+'/answers').set(other).send({vocabulary_id:first.vocabulary_id,answer:'x'})).status,404);
+    assert.equal((await checkOne({vocabulary_id:words[22].id},'x')).status,422);
+    const one=await checkOne(first,answerFor(first).answer);
+    assert.equal(one.status,200,JSON.stringify(one.body));
+    assert.equal(one.body.is_correct,true);
+    assert.equal(one.body.correct_answer,answerFor(first).answer);
+    assert.equal((await checkOne(first,answerFor(first).answer)).status,200);
+    assert.equal((await checkOne(first,'changed')).status,409);
+    const second=retry.body.questions[1];
+    const wrongOne=await checkOne(second,'wrong');
+    assert.equal(wrongOne.body.is_correct,false);
+    assert.equal(wrongOne.body.correct_answer,answerFor(second).answer);
+    const reloaded=await api.get('/api/learn/vocabulary-checks/'+retry.body.id).set(student);
+    assert.equal(reloaded.body.checked.length,2);
     const responses=await Promise.all([submit(retry.body.id,answers),submit(retry.body.id,answers)]);
     assert.ok(responses.every(r=>r.status===200));
     assert.deepEqual(responses[0].body,responses[1].body);
     assert.equal(responses[0].body.passed,true);
+    assert.equal(responses[0].body.correct_count,9);
     assert.equal(responses[0].body.passed_words,10);
     assert.equal(responses[0].body.lesson_completed,false);
     const state=(await api.get(base).set(student)).body;

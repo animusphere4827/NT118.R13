@@ -41,8 +41,10 @@ public final class StudyMistakesFragment extends StudyFragment {
             }
             for (JsonElement item : mistakes) {
                 JsonObject row = item.getAsJsonObject();
+                int required = (int) Math.max(1, number(data, "required_streak"));
                 card(R.drawable.ic_rotate_ccw, value(row, "question_text"),
-                        getString(R.string.mistakes_part, (int) number(row, "part_id")), () -> openQuestion(row));
+                        getString(R.string.mistakes_part, (int) number(row, "part_id"), (int) number(row, "correct_streak"), required),
+                        () -> openQuestion(row));
             }
             int pages = (int) Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
             pager(page, pages, getString(R.string.catalog_page, page, pages),
@@ -50,12 +52,11 @@ public final class StudyMistakesFragment extends StudyFragment {
         }, this::load);
     }
 
+    /** Mở màn làm lại câu sai: chọn đáp án là chấm ngay, đúng liên tiếp đủ lần thì câu rời sổ. */
     private void openQuestion(JsonObject row) {
         Bundle args = new Bundle();
-        args.putString("kind", value(row, "kind"));
-        args.putLong("attemptId", number(row, "attempt_id"));
         args.putLong("questionId", number(row, "question_id"));
-        open(R.id.exam_take, args);
+        open(R.id.mistake_retry, args);
     }
 
     @Override public void onSaveInstanceState(@NonNull Bundle out) {

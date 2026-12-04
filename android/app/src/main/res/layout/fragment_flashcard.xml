@@ -346,6 +346,21 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/flashcard_front_06" />
+                    <!-- Hoàn tác lần chấm vừa rồi (cả khi đã tới màn tổng kết) -->
+                    <TextView
+                        android:id="@+id/btnUndo"
+                        style="@style/Text.Link"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="12dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:drawableStart="@drawable/ic_rotate_ccw"
+                        android:drawablePadding="6dp"
+                        android:drawableTint="@color/app_primary"
+                        android:textSize="14sp"
+                        android:text="@string/flash_undo"
+                        android:visibility="gone" />
                     <ImageButton
                 android:scaleType="center"
                         android:id="@+id/btnFlipIcon"
@@ -446,10 +461,19 @@
                             android:text="@string/flashcard_back_08" />
                     </LinearLayout>
                     <TextView
+                        android:id="@+id/btnLater"
+                        style="@style/Text.Link"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackground"
+                        android:textSize="14sp"
+                        android:text="@string/flash_later" />
+                    <TextView
                         style="@style/Text.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:gravity="center"
                         android:importantForAccessibility="no"
                         android:text="@string/flash_swipe_back_hint" />

@@ -14,6 +14,9 @@ const answerBody=z.object({answers:z.array(z.object({
   vocabulary_id:wordId,answer:z.string().max(300)
 }).strict()).min(1).max(BATCH_SIZE)})
   .strict().refine(b=>new Set(b.answers.map(a=>a.vocabulary_id)).size===b.answers.length,'Không được lặp đáp án');
+// Đáp án rỗng nghĩa là "Chưa nhớ": khóa câu là sai và cho xem đáp án đúng
+const singleAnswer=z.object({vocabulary_id:wordId,answer:z.string().trim().max(300)}).strict();
+const REVIEW_DECK='Từ cần ôn';
 const fail=(status,message)=>{const error=new Error(message);error.status=status;throw error;};
 export const normalizeWord=value=>value.normalize('NFKC').toLocaleLowerCase('en-US')
   .replace(/[’‘]/g,"'").trim().replace(/\s+/gu,' ');
@@ -57,8 +60,35 @@ export function letterTiles(checkId,word) {
   return letters;
 }
 
+const lockedOf=check=>check.locked_answers??{};
+
+// Câu đã kiểm tra: đáp án đã khóa kèm đúng/sai và đáp án đúng, để app mở lại vẫn thấy phản hồi
+function checkedRows(check) {
+  const locked=lockedOf(check);
+  return check.questions.filter(word=>locked[word.id]!==undefined).map(word=>({
+    vocabulary_id:word.id,answer:locked[word.id],correct_answer:word.word,
+    is_correct:normalizeWord(locked[word.id])===normalizeWord(word.word)
+  }));
+}
+
+// Từ trả lời sai được thêm vào bộ thẻ "Từ cần ôn" (tạo nếu chưa có), từ đã có trong bộ thì bỏ qua
+async function addWrongWords(userId,words,db) {
+  if (!words.length) return null;
+  const [deck]=await query(`INSERT INTO flashcard_decks(user_id,name,description)
+    VALUES(?,?,'Các từ bạn trả lời sai khi kiểm tra từ vựng trong lộ trình')
+    ON CONFLICT(user_id,name) DO UPDATE SET name=EXCLUDED.name RETURNING id,name`,[userId,REVIEW_DECK],db);
+  const added=await query(`INSERT INTO flashcards(deck_id,vocabulary_id,front_text,back_text,ipa,example_sentence)
+    SELECT ?,v.id,w.word,w.meaning_vi,COALESCE(w.ipa,''),COALESCE(w.example_sentence,'')
+    FROM jsonb_to_recordset(?::jsonb) AS w(id integer,word text,meaning_vi text,ipa text,example_sentence text)
+    LEFT JOIN vocabularies v ON v.id=w.id
+    ON CONFLICT (deck_id,vocabulary_id) WHERE vocabulary_id IS NOT NULL DO NOTHING RETURNING id`,
+  [deck.id,JSON.stringify(words.map(w=>({id:w.id,word:w.word,meaning_vi:w.meaning_vi,ipa:w.ipa,example_sentence:w.example_sentence})))],db);
+  return {deck_id:deck.id,deck_name:deck.name,added:added.length,wrong:words.length};
+}
+
 function publicCheck(check) {
   return {
+    checked:checkedRows(check),
     id:check.id,required_percent:PASS_PERCENT,total:check.questions.length,
     questions:check.questions.map(word=>({vocabulary_id:word.id,prompt:word.meaning_vi,
       part_of_speech:word.part_of_speech,
@@ -169,6 +199,33 @@ export function registerVocabularyCourseRoutes(app) {
     }));
   });
 
+  // Chấm ngay một câu: khóa đáp án của câu đó, trả đúng/sai và đáp án đúng
+  router.post('/vocabulary-checks/:id/answers',async(req,res)=>{
+    const id=z.uuid().parse(req.params.id);
+    const body=singleAnswer.parse(req.body);
+    res.json(await transaction(async db=>{
+      const [owner]=await query(`SELECT p.lesson_id FROM vocabulary_lesson_checks c
+        JOIN course_vocabulary_progress p ON p.id=c.progress_id WHERE c.id=? AND p.user_id=?`,[id,req.user.id],db);
+      if (!owner) fail(404,'Không tìm thấy bài kiểm tra');
+      await lessonFor(req.user.id,owner.lesson_id,db);
+      const progress=await ownProgress(req.user.id,owner.lesson_id,db);
+      const [check]=await query('SELECT * FROM vocabulary_lesson_checks WHERE id=? FOR UPDATE',[id],db);
+      if (check.submitted_at) fail(409,'Bài đã nộp');
+      if (check.batch_start!==progress.passed_count) fail(409,'Lượt học đã thay đổi');
+      const word=check.questions.find(q=>q.id===body.vocabulary_id);
+      if (!word) fail(422,'Từ không thuộc bài kiểm tra');
+      const locked=lockedOf(check);
+      if (locked[word.id]!==undefined) {
+        if (normalizeWord(locked[word.id])!==normalizeWord(body.answer)) fail(409,'Câu này đã kiểm tra, không thể đổi đáp án');
+      } else {
+        locked[word.id]=body.answer;
+        await query('UPDATE vocabulary_lesson_checks SET locked_answers=?::jsonb WHERE id=?',[JSON.stringify(locked),id],db);
+      }
+      return {vocabulary_id:word.id,answer:locked[word.id],correct_answer:word.word,
+        is_correct:normalizeWord(locked[word.id])===normalizeWord(word.word)};
+    }));
+  });
+
   router.post('/vocabulary-checks/:id/submit',async(req,res)=>{
     const id=z.uuid().parse(req.params.id);
     const body=answerBody.parse(req.body);
@@ -179,7 +236,10 @@ export function registerVocabularyCourseRoutes(app) {
       await lessonFor(req.user.id,owner.lesson_id,db);
       const progress=await ownProgress(req.user.id,owner.lesson_id,db);
       const [check]=await query('SELECT * FROM vocabulary_lesson_checks WHERE id=? FOR UPDATE',[id],db);
-      const answers=[...body.answers].sort((a,b)=>a.vocabulary_id-b.vocabulary_id);
+      // Câu đã kiểm tra từng câu thì luôn dùng đáp án đã khóa
+      const locked=lockedOf(check);
+      const answers=body.answers.map(a=>locked[a.vocabulary_id]!==undefined?{...a,answer:locked[a.vocabulary_id]}:a)
+        .sort((a,b)=>a.vocabulary_id-b.vocabulary_id);
       if (check.result) {
         if (answers.length!==check.answers.length || answers.some((answer,i)=>
           answer.vocabulary_id!==check.answers[i].vocabulary_id || answer.answer!==check.answers[i].answer)) {
@@ -206,9 +266,11 @@ export function registerVocabularyCourseRoutes(app) {
           completed_at=CASE WHEN ?::boolean THEN clock_timestamp() ELSE NULL END WHERE id=?`,
         [progress.passed_count,Boolean(progress.completed_at),progress.id],db);
       }
+      const wrongWords=check.questions.filter(word=>!review.find(row=>row.vocabulary_id===word.id).is_correct);
+      const review_deck=await addWrongWords(req.user.id,wrongWords,db);
       const result={check_id:id,lesson_id:owner.lesson_id,total:review.length,correct_count:correct,
         required_correct:Math.ceil(review.length*PASS_PERCENT/100),passed,lesson_completed:Boolean(progress.completed_at),
-        passed_words:progress.passed_count,total_words:progress.words.length,review};
+        passed_words:progress.passed_count,total_words:progress.words.length,review,review_deck};
       await query(`UPDATE vocabulary_lesson_checks SET answers=?::jsonb,result=?::jsonb,submitted_at=clock_timestamp()
         WHERE id=?`,[JSON.stringify(answers),JSON.stringify(result),id],db);
       return result;

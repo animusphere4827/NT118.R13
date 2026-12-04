@@ -129,6 +129,14 @@ test('PostgreSQL, JWT roles, CRUD, attempts, answer privacy and snapshots',async
   const rev1=await api.post(`/api/learn/cards/${plain.body.id}/review`).set(student).send({quality:5});assert.equal(rev1.status,200);assert.equal(rev1.body.interval_days,1);assert.equal(rev1.body.repetitions,1);assert.equal(rev1.body.ease_factor,2.6);
   const rev2=await api.post(`/api/learn/cards/${plain.body.id}/review`).set(student).send({quality:4});assert.equal(rev2.body.interval_days,6);
   const rev3=await api.post(`/api/learn/cards/${plain.body.id}/review`).set(student).send({quality:1});assert.equal(rev3.body.interval_days,1);assert.equal(rev3.body.repetitions,0);
+  // Hoàn tác lần chấm vừa rồi trả thẻ về trạng thái sau lần chấm thứ hai, chỉ hoàn tác được một lần
+  const undoBody={reviewed_at:rev3.body.last_reviewed_at,previous:rev3.body.previous};
+  assert.equal((await api.post(`/api/learn/cards/${plain.body.id}/review/undo`).set(other).send(undoBody)).status,404);
+  const undone=await api.post(`/api/learn/cards/${plain.body.id}/review/undo`).set(student).send(undoBody);
+  assert.equal(undone.status,200,JSON.stringify(undone.body));
+  assert.equal(undone.body.interval_days,6);assert.equal(undone.body.repetitions,2);
+  assert.equal(new Date(undone.body.last_reviewed_at).getTime(),new Date(rev2.body.last_reviewed_at).getTime());
+  assert.equal((await api.post(`/api/learn/cards/${plain.body.id}/review/undo`).set(student).send(undoBody)).status,409);
   await query('UPDATE flashcards SET ease_factor=99.99,interval_days=2147483647,repetitions=2147483647 WHERE id=?',[plain.body.id]);
   const capped=await api.post(`/api/learn/cards/${plain.body.id}/review`).set(student).send({quality:5});
   assert.equal(capped.status,200);

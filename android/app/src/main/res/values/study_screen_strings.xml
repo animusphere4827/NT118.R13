@@ -26,9 +26,9 @@
     <!-- Sổ câu sai -->
     <string name="mistakes_title">Ôn câu sai</string>
     <string name="mistakes_empty">Bạn chưa có câu sai nào cần ôn. Làm thêm bài để sổ câu sai tự cập nhật.</string>
-    <string name="mistakes_hint">Chạm vào một câu để xem lại đáp án đúng và lời giải.</string>
+    <string name="mistakes_hint">Chạm vào một câu để làm lại. Làm đúng 2 lần liên tiếp thì câu rời khỏi sổ.</string>
     <string name="mistakes_section">Câu cần ôn · %1$d</string>
-    <string name="mistakes_part">Part %1$d · Chạm để xem lời giải</string>
+    <string name="mistakes_part">Part %1$d · Đã đúng %2$d/%3$d lần</string>
 
     <!-- Ngữ pháp -->
     <string name="grammar_pick">Chọn bài ngữ pháp trong thư viện.</string>
@@ -43,4 +43,14 @@
     <string name="grammar_question_of">Câu %1$d/%2$d</string>
     <string name="grammar_right">Chính xác!</string>
     <string name="grammar_wrong">Chưa đúng, xem lại cách giải nhé</string>
+
+    <!-- Làm lại câu sai -->
+    <string name="retry_title">Làm lại câu sai</string>
+    <string name="retry_part">Part %1$d</string>
+    <string name="retry_streak">Đúng liên tiếp %1$d/%2$d lần để rời sổ</string>
+    <string name="retry_right">Chính xác! Làm đúng thêm %1$d lần nữa là xong câu này.</string>
+    <string name="retry_wrong">Chưa đúng, chuỗi đúng liên tiếp tính lại từ đầu. Đọc lời giải rồi thử lại nhé.</string>
+    <string name="retry_resolved">Tuyệt! Bạn đã làm đúng đủ số lần, câu này đã rời sổ câu sai.</string>
+    <string name="retry_again">Làm lại câu này</string>
+    <string name="retry_back">Về sổ câu sai</string>
 </resources>

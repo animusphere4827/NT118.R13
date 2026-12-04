@@ -59,7 +59,26 @@ export function registerPersonalRoutes(app){
  app.post('/api/learn/decks/:id/cards',async(req,res)=>{const deckId=parseId(req.params.id),b=newCard.parse(req.body);const id=await transaction(async db=>{await ownDeck(deckId,req.user.id,db);if(b.vocabulary_id){const [v]=await query(`SELECT word,ipa,meaning_vi,example_sentence,image_url FROM vocabularies v WHERE v.id=? AND ${visibleVocabulary}`,[b.vocabulary_id],db);if(!v)fail(404,'Từ vựng không tồn tại');b.front_text??=v.word;b.back_text??=v.meaning_vi;b.ipa||=v.ipa;b.example_sentence||=v.example_sentence;b.image_url??=v.image_url;}const cardId=await insert('INSERT INTO flashcards(deck_id,vocabulary_id,front_text,back_text,ipa,example_sentence,note,image_url,is_pinned) VALUES(?,?,?,?,?,?,?,?,?)',[deckId,b.vocabulary_id,b.front_text,b.back_text,b.ipa,b.example_sentence,b.note,b.image_url,b.is_pinned],db);await query('UPDATE flashcard_decks SET updated_at=now() WHERE id=?',[deckId],db);return cardId;});res.status(201).json({id});});
  app.put('/api/learn/cards/:id',async(req,res)=>{const id=parseId(req.params.id),b=editCard.parse(req.body);await transaction(async db=>{await ownCard(id,req.user.id,db);await query('UPDATE flashcards SET front_text=?,back_text=?,ipa=?,example_sentence=?,note=?,image_url=?,is_pinned=? WHERE id=?',[b.front_text,b.back_text,b.ipa,b.example_sentence,b.note,b.image_url,b.is_pinned,id],db);});res.sendStatus(204);});
  app.delete('/api/learn/cards/:id',async(req,res)=>{const id=parseId(req.params.id);await transaction(async db=>{await ownCard(id,req.user.id,db);await query('DELETE FROM flashcards WHERE id=?',[id],db);});res.sendStatus(204);});
- app.post('/api/learn/cards/:id/review',async(req,res)=>{const id=parseId(req.params.id),{quality}=z.object({quality:z.number().int().min(0).max(5)}).strict().parse(req.body);const result=await transaction(async db=>{const card=await ownCard(id,req.user.id,db);const next=sm2(card,quality);const [row]=await query('UPDATE flashcards SET ease_factor=?,interval_days=?,repetitions=?,due_at=now()+make_interval(days=>?::int),last_reviewed_at=now() WHERE id=? RETURNING id,ease_factor,interval_days,repetitions,due_at,last_reviewed_at',[next.ease_factor,next.interval_days,next.repetitions,next.interval_days,id],db);return row;});res.json(result);});
+ app.post('/api/learn/cards/:id/review',async(req,res)=>{const id=parseId(req.params.id),{quality}=z.object({quality:z.number().int().min(0).max(5)}).strict().parse(req.body);const result=await transaction(async db=>{const card=await ownCard(id,req.user.id,db);const previous={ease_factor:Number(card.ease_factor),interval_days:card.interval_days,repetitions:card.repetitions,due_at:card.due_at,last_reviewed_at:card.last_reviewed_at};const next=sm2(card,quality);const [row]=await query('UPDATE flashcards SET ease_factor=?,interval_days=?,repetitions=?,due_at=now()+make_interval(days=>?::int),last_reviewed_at=now() WHERE id=? RETURNING id,ease_factor,interval_days,repetitions,due_at,last_reviewed_at',[next.ease_factor,next.interval_days,next.repetitions,next.interval_days,id],db);return {...row,previous};});res.json(result);});
+ // Hoàn tác lần chấm vừa rồi: trả thẻ về trạng thái SM-2 trước đó. Chỉ khi chưa có lần chấm khác và trong 10 phút.
+ const undoBody=z.object({reviewed_at:z.iso.datetime({offset:true}),previous:z.object({
+  ease_factor:z.number().min(1.3).max(MAX_EASE_FACTOR),interval_days:z.number().int().min(0).max(MAX_REVIEW_INTERVAL_DAYS),
+  repetitions:z.number().int().min(0).max(MAX_REPETITIONS),due_at:z.iso.datetime({offset:true}),
+  last_reviewed_at:z.iso.datetime({offset:true}).nullable()}).strict()}).strict();
+ app.post('/api/learn/cards/:id/review/undo',async(req,res)=>{
+  const id=parseId(req.params.id),body=undoBody.parse(req.body);
+  const result=await transaction(async db=>{
+   const card=await ownCard(id,req.user.id,db);
+   const last=card.last_reviewed_at?new Date(card.last_reviewed_at).getTime():null;
+   if(last===null||last!==new Date(body.reviewed_at).getTime())fail(409,'Thẻ đã được chấm lại, không thể hoàn tác');
+   if(Date.now()-last>10*60*1000)fail(409,'Đã quá thời gian hoàn tác');
+   const p=body.previous;
+   const [row]=await query('UPDATE flashcards SET ease_factor=?,interval_days=?,repetitions=?,due_at=?,last_reviewed_at=? WHERE id=? RETURNING id,ease_factor,interval_days,repetitions,due_at,last_reviewed_at',
+    [p.ease_factor,p.interval_days,p.repetitions,p.due_at,p.last_reviewed_at,id],db);
+   return row;
+  });
+  res.json(result);
+ });
 
  app.get('/api/learn/lookups',async(req,res)=>{
   const page=pageOf(req.query.page);

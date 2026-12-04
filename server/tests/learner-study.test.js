@@ -85,6 +85,28 @@ test('Study analytics, verified grammar, badges and private mistake review',asyn
     let mistakes=await api.get('/api/learn/mistakes').set(own);assert.equal(mistakes.status,200,JSON.stringify(mistakes.body));assert.equal(mistakes.body.total,1);assert.equal(mistakes.body.rows[0].attempt_id,wrong);assert.equal(mistakes.body.rows[0].explanation,'Saved explanation');
     assert.equal((await api.get('/api/learn/mistakes?page=999').set(own)).body.total,1);
     assert.equal((await api.get('/api/learn/mistakes').set(other)).body.total,0);
+    // Làm lại câu sai: không lộ đáp án, đúng liên tiếp 2 lần thì câu rời sổ
+    const retryBase='/api/learn/mistakes/'+questions[0];
+    assert.equal((await api.get(retryBase).set(other)).status,404);
+    const retryView=await api.get(retryBase).set(own);
+    assert.equal(retryView.status,200,JSON.stringify(retryView.body));
+    assert.equal(retryView.body.correct_streak,0);
+    assert.ok(retryView.body.question.options.every(o=>!('is_correct' in o)));
+    assert.ok(!('explanation' in retryView.body.question));
+    assert.equal((await api.post(retryBase+'/retry').set(own).send({label:'B'})).status,422);
+    assert.equal((await api.post(retryBase+'/retry').set(other).send({label:'A'})).status,404);
+    const firstRetry=await api.post(retryBase+'/retry').set(own).send({label:'A'});
+    assert.equal(firstRetry.status,200,JSON.stringify(firstRetry.body));
+    assert.equal(firstRetry.body.is_correct,true);
+    assert.equal(firstRetry.body.correct_streak,1);
+    assert.equal(firstRetry.body.resolved,false);
+    assert.equal(firstRetry.body.explanation,'Saved explanation');
+    mistakes=await api.get('/api/learn/mistakes').set(own);
+    assert.equal(mistakes.body.total,1);
+    assert.equal(mistakes.body.rows[0].correct_streak,1);
+    const secondRetry=await api.post(retryBase+'/retry').set(own).send({label:'A'});
+    assert.equal(secondRetry.body.resolved,true);
+    assert.equal((await api.get('/api/learn/mistakes').set(own)).body.total,0);
     await attempt('practice',true);
     await attempt('mock',null);
     mistakes=await api.get('/api/learn/mistakes').set(own);assert.equal(mistakes.body.total,0);

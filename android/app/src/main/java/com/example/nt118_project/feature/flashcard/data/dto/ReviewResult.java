@@ -12,4 +12,8 @@ public class ReviewResult {
     public int repetitions;
     @SerializedName("due_at")
     public String dueAt;
+    @SerializedName("last_reviewed_at")
+    public String lastReviewedAt;
+    /** Trạng thái SM-2 trước lần chấm này, gửi lại khi hoàn tác. */
+    public com.google.gson.JsonObject previous;
 }

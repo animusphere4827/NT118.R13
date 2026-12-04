@@ -117,7 +117,7 @@
                     android:layout_marginTop="24dp"
                     app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="10dp" />
                 <!-- Xóa hết (trả mọi chữ về) bên trái, Chưa nhớ (để trống rồi sang câu sau) bên phải -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <LinearLayout android:id="@+id/vocabTools" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="24dp" android:gravity="center_vertical">
                     <Button android:id="@+id/vocabClear" style="@style/Button.Outline"
                         android:layout_width="wrap_content" android:layout_height="44dp"
@@ -162,6 +162,31 @@
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- Phản hồi ngay sau khi bấm Kiểm tra: xanh khi đúng, đỏ kèm đáp án đúng khi sai -->
+    <LinearLayout android:id="@+id/vocabFeedback" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center_vertical"
+        android:paddingHorizontal="20dp" android:paddingVertical="14dp"
+        android:background="@color/app_success_soft"
+        android:accessibilityLiveRegion="polite" android:visibility="gone">
+        <ImageView android:id="@+id/vocabFeedbackIcon" android:layout_width="40dp"
+            android:layout_height="40dp" android:background="@drawable/bg_circle_success"
+            android:scaleType="center" android:src="@drawable/ic_check"
+            android:tint="@color/app_surface" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView android:id="@+id/vocabFeedbackTitle" style="@style/Text.Title"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/app_success" />
+            <TextView android:id="@+id/vocabFeedbackBody" style="@style/Text.Body"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <ImageButton android:id="@+id/vocabFeedbackSpeak" android:layout_width="44dp"
+            android:layout_height="44dp" android:background="@drawable/bg_speak_button"
+            android:scaleType="center" android:src="@drawable/ic_volume"
+            android:tint="@color/app_primary" android:contentDescription="@string/vocab_speak" />
+    </LinearLayout>
 
     <!-- Thanh đáy: Trước / Sau (hoặc hành động chính của trạng thái) -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"

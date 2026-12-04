@@ -125,36 +125,7 @@ public final class GrammarStudyFragment extends StudyFragment {
         boolean correct = checked != null && label.equals(value(checked, "correct_label"));
         boolean wrongPick = checked != null && label.equals(picked) && !correct;
 
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(56));
-        row.setPadding(dp(12), dp(10), dp(14), dp(10));
-        row.setBackgroundResource(correct ? R.drawable.bg_option_correct : wrongPick ? R.drawable.bg_option_wrong : R.drawable.bg_option);
-        row.setForeground(ContextCompat.getDrawable(requireContext(), R.drawable.fg_ripple_md));
-        row.setClickable(true);
-        row.setFocusable(true);
-
-        TextView letter = new TextView(requireContext());
-        letter.setText(label);
-        letter.setGravity(Gravity.CENTER);
-        letter.setTextSize(14);
-        letter.setTypeface(null, Typeface.BOLD);
-        letter.setBackgroundResource(correct ? R.drawable.bg_circle_success : R.drawable.bg_circle_soft);
-        letter.setTextColor(ContextCompat.getColor(requireContext(), correct ? R.color.app_surface : R.color.app_primary));
-        row.addView(letter, new LinearLayout.LayoutParams(dp(32), dp(32)));
-
-        TextView text = new TextView(requireContext());
-        text.setText(value(option, "option_text"));
-        text.setTextSize(15);
-        text.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text));
-        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        textParams.setMarginStart(dp(12));
-        row.addView(text, textParams);
-
-        row.setContentDescription(getString(R.string.reading_option_desc, label, value(option, "option_text"))
-                + (correct ? ". " + getString(R.string.grammar_right) : wrongPick ? ". " + getString(R.string.grammar_wrong) : ""));
-        row.setOnClickListener(v -> {
-            if (busy) return;
+        answerOption(label, value(option, "option_text"), correct ? OPTION_CORRECT : wrongPick ? OPTION_WRONG : OPTION_NORMAL, () -> {
             JsonObject answer = new JsonObject();
             answer.addProperty("question_id", number(question, "id"));
             answer.addProperty("label", label);
@@ -165,11 +136,6 @@ public final class GrammarStudyFragment extends StudyFragment {
                 render();
             }, null);
         });
-        Motion.press(row);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = dp(10);
-        row.setLayoutParams(params);
-        add(row);
     }
 
     @Override public void onSaveInstanceState(@NonNull Bundle out) {

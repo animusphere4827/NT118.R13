@@ -88,6 +88,17 @@ public class FlashcardFragment extends Fragment {
         binding.btnBack.setOnClickListener(v -> close());
         binding.btnClose.setOnClickListener(v -> close());
         binding.btnFinish.setOnClickListener(v -> close());
+        binding.btnUndo.setOnClickListener(v -> {
+            if (flying) return;
+            handler.removeCallbacks(autoStep);
+            viewModel.undo();
+        });
+        binding.btnUndo.setContentDescription(getString(R.string.flash_undo_desc));
+        binding.btnLater.setOnClickListener(v -> {
+            if (flying || viewModel.isReviewing()) return;
+            handler.removeCallbacks(autoStep);
+            viewModel.postpone();
+        });
         binding.btnRetryMissed.setOnClickListener(v -> {
             displayedCardId = -1;
             displayedBack = false;
@@ -108,6 +119,8 @@ public class FlashcardFragment extends Fragment {
         viewModel.reviewing().observe(getViewLifecycleOwner(), busy -> {
             binding.btnAgain.setEnabled(!Boolean.TRUE.equals(busy));
             binding.btnKnown.setEnabled(!Boolean.TRUE.equals(busy));
+            binding.btnLater.setEnabled(!Boolean.TRUE.equals(busy));
+            binding.btnUndo.setVisibility(viewModel.canUndo() ? View.VISIBLE : View.GONE);
             scheduleAuto();
         });
         viewModel.current().observe(getViewLifecycleOwner(), this::renderCard);
@@ -130,6 +143,7 @@ public class FlashcardFragment extends Fragment {
         if (state == null) {
             return;
         }
+        binding.btnUndo.setVisibility(viewModel.canUndo() ? View.VISIBLE : View.GONE);
         if (state.isLoading()) {
             binding.txtTitle.setText(R.string.loading);
             setSessionVisible(false);

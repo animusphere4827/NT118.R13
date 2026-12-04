@@ -46,6 +46,24 @@ public final class VocabularySession {
         public int total;
         public List<Question> questions;
         public Result result;
+        /** Câu đã kiểm tra từng câu (đáp án đã khóa), để mở lại vẫn thấy phản hồi. */
+        public List<Checked> checked;
+    }
+
+    /** Kết quả kiểm tra một câu: đáp án đã khóa, đúng/sai và đáp án đúng. */
+    public static final class Checked {
+        public long vocabulary_id;
+        public String answer;
+        public String correct_answer;
+        public boolean is_correct;
+    }
+
+    /** Từ sai đã được thêm vào bộ thẻ ôn tập. */
+    public static final class ReviewDeck {
+        public long deck_id;
+        public String deck_name;
+        public int added;
+        public int wrong;
     }
 
     public static final class Answer {
@@ -73,5 +91,6 @@ public final class VocabularySession {
         public int total;
         public int required_correct;
         public List<Review> review;
+        public ReviewDeck review_deck;
     }
 }

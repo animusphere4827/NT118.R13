@@ -57,4 +57,14 @@
     <string name="vocab_learned_empty">Chưa có từ nào được ghi nhận. Học và qua bài kiểm tra một lượt để từ xuất hiện ở đây.</string>
     <string name="vocab_learned_item">%1$s, nghĩa là %2$s. Chạm để nghe</string>
     <string name="vocab_learned_close">Quay lại bài học</string>
+    <string name="vocab_check_answer">Kiểm tra</string>
+    <string name="vocab_continue_check">Tiếp tục</string>
+    <string name="vocab_see_result">Xem kết quả</string>
+    <string name="vocab_feedback_right">Chính xác!</string>
+    <string name="vocab_feedback_wrong">Chưa đúng</string>
+    <string name="vocab_feedback_word">%1$s</string>
+    <string name="vocab_feedback_correct">Đáp án đúng: %1$s</string>
+    <string name="vocab_feedback_correct_yours">Đáp án đúng: %1$s · Bạn xếp: %2$s</string>
+    <string name="vocab_deck_added">Đã thêm %1$d từ sai vào bộ thẻ \"%2$s\" để ôn lại.</string>
+    <string name="vocab_deck_open">Ôn bộ thẻ này</string>
 </resources>

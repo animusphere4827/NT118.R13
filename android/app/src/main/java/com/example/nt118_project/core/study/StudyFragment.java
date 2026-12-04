@@ -96,6 +96,33 @@ public abstract class StudyFragment extends Fragment {
         return add(card);
     }
 
+    protected static final int OPTION_NORMAL=0,OPTION_CORRECT=1,OPTION_WRONG=2;
+
+    /** Một đáp án A/B/C/D: ô chữ cái + nội dung; tô xanh đáp án đúng, đỏ lựa chọn sai sau khi chấm. */
+    protected View answerOption(String label,String text,int state,Runnable action) {
+        boolean correct=state==OPTION_CORRECT,wrong=state==OPTION_WRONG;
+        LinearLayout row=new LinearLayout(requireContext());row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(56));row.setPadding(dp(12),dp(10),dp(14),dp(10));
+        row.setBackgroundResource(correct?R.drawable.bg_option_correct:wrong?R.drawable.bg_option_wrong:R.drawable.bg_option);
+        row.setForeground(ContextCompat.getDrawable(requireContext(),R.drawable.fg_ripple_md));
+        row.setClickable(true);row.setFocusable(true);
+        TextView letter=new TextView(requireContext());letter.setText(label);letter.setGravity(Gravity.CENTER);
+        letter.setTextSize(14);letter.setTypeface(null,Typeface.BOLD);
+        letter.setBackgroundResource(correct?R.drawable.bg_circle_success:wrong?R.drawable.bg_circle_error:R.drawable.bg_circle_soft);
+        letter.setTextColor(ContextCompat.getColor(requireContext(),correct||wrong?R.color.app_surface:R.color.app_primary));
+        row.addView(letter,new LinearLayout.LayoutParams(dp(32),dp(32)));
+        TextView body=new TextView(requireContext());body.setText(text);body.setTextSize(15);
+        body.setTextColor(ContextCompat.getColor(requireContext(),R.color.app_text));
+        LinearLayout.LayoutParams textParams=new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1);
+        textParams.setMarginStart(dp(12));row.addView(body,textParams);
+        row.setContentDescription(getString(R.string.reading_option_desc,label,text)
+                +(correct?". "+getString(R.string.grammar_right):wrong?". "+getString(R.string.grammar_wrong):""));
+        if(action!=null)row.setOnClickListener(v->{if(!busy)action.run();});else row.setClickable(false);
+        Motion.press(row);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin=dp(10);row.setLayoutParams(params);return add(row);
+    }
+
     /** Nút viền theo kiểu app (không dùng nút xám mặc định). */
     protected Button button(String title,Runnable action) {return styled(title,R.style.Button_Outline,action);}
     protected Button primary(String title,Runnable action) {return styled(title,R.style.Button_Primary,action);}

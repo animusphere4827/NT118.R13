@@ -100,6 +100,14 @@ public class DeckRepository {
         calls.enqueue(api.review(cardId, new ReviewRequest(quality)), result);
     }
 
+    /** Trả thẻ về trạng thái SM-2 trước lần chấm đã nhận (review). */
+    public void undoReview(long cardId, ReviewResult review, ApiCalls.Result<ReviewResult> result) {
+        com.google.gson.JsonObject body = new com.google.gson.JsonObject();
+        body.addProperty("reviewed_at", review.lastReviewedAt);
+        body.add("previous", review.previous);
+        calls.enqueue(api.undoReview(cardId, body), result);
+    }
+
     private static <T> Resource<List<T>> rows(Resource<ListResponse<T>> r) {
         if (!r.isSuccess()) {
             return Resource.error(r.message, r.code);

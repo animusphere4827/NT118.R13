@@ -1,6 +1,7 @@
 import {Router} from 'express';
 import {z} from 'zod';
 import {query,transaction} from './db.js';
+import {publicReadingQuestion} from './assessments.js';
 
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 const pageQuery=z.object({page:z.coerce.number().int().min(1).max(100000).default(1),limit:z.coerce.number().int().min(1).max(50).default(20)}).strict();
@@ -16,6 +17,19 @@ const readingAnswers = `WITH all_answers AS (
     FROM mock_test_answers a JOIN mock_test_attempts t ON t.id=a.attempt_id
     WHERE t.user_id=? AND t.status='SUBMITTED' AND ${hasReadingAnswer('mock_test_answers')}
 )`;
+// Làm lại đúng liên tiếp bao nhiêu lần (sau lần làm sai gần nhất) thì câu rời sổ câu sai
+export const MISTAKE_STREAK=2;
+// Câu sai gần nhất của người học (lần làm gần nhất của câu đó là sai), kèm số lần làm lại đúng còn hiệu lực
+const wrongQuestions=`${readingAnswers}, latest AS (
+  SELECT DISTINCT ON(question_id) * FROM all_answers
+  ORDER BY question_id,submitted_at DESC NULLS LAST,attempt_id DESC,kind DESC
+),
+wrong AS (SELECT l.kind,l.attempt_id,l.content_title,l.submitted_at,l.question_id,l.position,l.selected_label,l.snapshot,
+  l.snapshot->>'question_text' AS question_text,l.snapshot->>'explanation' AS explanation,
+  (l.snapshot->>'part_id')::integer AS part_id,
+  CASE WHEN r.updated_at>=l.submitted_at THEN r.correct_streak ELSE 0 END AS correct_streak
+  FROM latest l LEFT JOIN mistake_retries r ON r.user_id=? AND r.question_id=l.question_id
+  WHERE NOT COALESCE(l.is_correct,FALSE))`;
 const events=`WITH learner AS (SELECT ?::integer AS id), events AS (
   SELECT completed_at AS at,'vocabulary' AS kind FROM course_vocabulary_progress WHERE user_id=(SELECT id FROM learner) AND completed_at IS NOT NULL
   UNION ALL SELECT completed_at,'reading' FROM user_reading_progress WHERE user_id=(SELECT id FROM learner)
@@ -143,17 +157,48 @@ export function registerLearnerRoutes(app,auth) {
   });
   router.get('/learn/mistakes',async(req,res)=>{
     const {page,limit}=pageQuery.parse(req.query);
-    const [result]=await query(`${readingAnswers}, latest AS (
-      SELECT DISTINCT ON(question_id) * FROM all_answers
-      ORDER BY question_id,submitted_at DESC NULLS LAST,attempt_id DESC,kind DESC
-    ),
-    wrong AS (SELECT kind,attempt_id,content_title,submitted_at,question_id,position,selected_label,
-      snapshot->>'question_text' AS question_text,snapshot->>'explanation' AS explanation,
-      (snapshot->>'part_id')::integer AS part_id FROM latest WHERE NOT COALESCE(is_correct,FALSE)),
-    page AS (SELECT * FROM wrong ORDER BY submitted_at DESC,question_id DESC LIMIT ? OFFSET ?)
-    SELECT (SELECT COUNT(*) FROM wrong) AS total,COALESCE((SELECT jsonb_agg(page ORDER BY submitted_at DESC,question_id DESC) FROM page),'[]'::jsonb) AS rows`,
-    [req.user.id,req.user.id,limit,(page-1)*limit]);
-    res.json({...result,page,limit});
+    const [result]=await query(`${wrongQuestions},
+    open AS (SELECT kind,attempt_id,content_title,submitted_at,question_id,position,selected_label,question_text,explanation,
+      part_id,correct_streak FROM wrong WHERE correct_streak<${MISTAKE_STREAK}),
+    page AS (SELECT * FROM open ORDER BY submitted_at DESC,question_id DESC LIMIT ? OFFSET ?)
+    SELECT (SELECT COUNT(*) FROM open) AS total,COALESCE((SELECT jsonb_agg(page ORDER BY submitted_at DESC,question_id DESC) FROM page),'[]'::jsonb) AS rows`,
+    [req.user.id,req.user.id,req.user.id,limit,(page-1)*limit]);
+    res.json({...result,page,limit,required_streak:MISTAKE_STREAK});
+  });
+
+  const questionId=value=>z.coerce.number().int().min(1).max(2147483647).parse(value);
+  async function wrongQuestion(userId,id,db) {
+    const [row]=await query(`${wrongQuestions} SELECT * FROM wrong WHERE question_id=?`,[userId,userId,userId,id],db);
+    if (!row) fail(404,'Câu này không có trong sổ câu sai');
+    return row;
+  }
+
+  // Làm lại một câu sai: trả câu hỏi (không kèm đáp án) và số lần đã làm lại đúng
+  router.get('/learn/mistakes/:questionId',async(req,res)=>{
+    const row=await wrongQuestion(req.user.id,questionId(req.params.questionId));
+    res.json({question:publicReadingQuestion(row.snapshot),question_id:row.question_id,content_title:row.content_title,
+      correct_streak:row.correct_streak,required_streak:MISTAKE_STREAK,resolved:row.correct_streak>=MISTAKE_STREAK});
+  });
+
+  // Nộp đáp án làm lại: đúng thì tăng chuỗi, sai thì về 0; đủ chuỗi thì câu rời sổ câu sai
+  router.post('/learn/mistakes/:questionId/retry',async(req,res)=>{
+    const id=questionId(req.params.questionId);
+    const {label}=z.object({label:z.enum(['A','B','C','D'])}).strict().parse(req.body);
+    res.json(await transaction(async db=>{
+      await query('SELECT pg_advisory_xact_lock(119,?)',[req.user.id],db);
+      const row=await wrongQuestion(req.user.id,id,db);
+      const q=typeof row.snapshot==='string'?JSON.parse(row.snapshot):row.snapshot;
+      const correct=q.options.find(option=>option.is_correct);
+      if (!q.options.some(option=>option.label===label)) fail(422,'Đáp án không thuộc câu hỏi');
+      const isCorrect=Boolean(correct) && correct.label===label;
+      const streak=isCorrect?Math.min(row.correct_streak+1,MISTAKE_STREAK):0;
+      await query(`INSERT INTO mistake_retries(user_id,question_id,correct_streak,last_label,updated_at)
+        VALUES(?,?,?,?,clock_timestamp()) ON CONFLICT(user_id,question_id)
+        DO UPDATE SET correct_streak=EXCLUDED.correct_streak,last_label=EXCLUDED.last_label,updated_at=EXCLUDED.updated_at`,
+      [req.user.id,id,streak,label],db);
+      return {question_id:id,selected_label:label,is_correct:isCorrect,correct_label:correct?.label??null,
+        explanation:q.explanation??'',correct_streak:streak,required_streak:MISTAKE_STREAK,resolved:streak>=MISTAKE_STREAK};
+    }));
   });
   app.use('/api',router);
 }
