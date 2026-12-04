@@ -52,6 +52,26 @@ public class ProfileViewModel extends ViewModel {
         c.profileRepository.update(fullName, draftTarget, draftAvatarUrl, saveState::postValue);
     }
 
+    /** Chỉ đổi điểm mục tiêu từ màn Cá nhân: giữ nguyên họ tên và ảnh đại diện hiện tại. */
+    public void saveTarget(int target) {
+        UserDto user = user().getValue();
+        if (user == null || isLoading(saveState) || isUploading()) {
+            return;
+        }
+        draftTarget = target;
+        draftAvatarUrl = user.avatarUrl;
+        saveState.setValue(Resource.loading());
+        c.profileRepository.update(user.fullName, target, user.avatarUrl, saveState::postValue);
+    }
+
+    /** Gợi ý mức độ theo điểm Reading mục tiêu, dùng chung cho màn Cá nhân và màn sửa hồ sơ. */
+    public static int levelHint(int target) {
+        if (target < 150) return R.string.profile_level_basic;
+        if (target < 275) return R.string.profile_level_mid;
+        if (target < 385) return R.string.profile_level_good;
+        return R.string.profile_level_high;
+    }
+
     public void consumeSave() {
         saveState.setValue(null);
     }

@@ -122,6 +122,50 @@
                     style="@style/Text.Caption"
                     android:text="@string/exam_result_12" />
                 <LinearLayout
+                    android:id="@+id/scaledBox"
+                    android:layout_marginTop="16dp"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView
+                        style="@style/Text.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/assess_scaled_label" />
+                    <TextView
+                        android:id="@+id/txtScaled"
+                        style="@style/Text.Heading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" />
+                    <TextView
+                        android:id="@+id/txtScaledNote"
+                        style="@style/Text.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+                    <TextView
+                        android:id="@+id/txtTargetGap"
+                        style="@style/Text.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/txtCompare"
+                    style="@style/Text.Body"
+                    android:layout_marginTop="12dp"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
+                <LinearLayout
                     android:layout_marginTop="16dp"
                     android:padding="12dp"
                     android:background="@drawable/bg_card"

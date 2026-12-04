@@ -30,7 +30,7 @@ import com.example.nt118_project.core.model.UserDto;
 import com.example.nt118_project.databinding.FragmentProfileEditBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** Sửa họ tên, mục tiêu Reading và avatar (ảnh từ thư viện hoặc URL HTTP(S)). Email chỉ hiển thị. */
+/** Sửa họ tên, mục tiêu Reading (chọn nhanh hoặc kéo 5–495) và avatar (ảnh từ thư viện hoặc URL HTTP(S)). Email chỉ hiển thị. */
 public class ProfileEditFragment extends Fragment {
 
     private FragmentProfileEditBinding binding;
@@ -72,6 +72,12 @@ public class ProfileEditFragment extends Fragment {
                 showGoal();
             });
         }
+
+        binding.goalSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) return;
+            viewModel.setDraftTarget(Math.round(value));
+            showGoal();
+        });
 
         UserDto user = viewModel.user().getValue();
         if (viewModel.loadDraft(user)) {
@@ -145,8 +151,10 @@ public class ProfileEditFragment extends Fragment {
             goals[i].setTextColor(ContextCompat.getColor(requireContext(),
                     on ? R.color.app_primary : R.color.app_text_secondary));
         }
+        float clamped = Math.max(5, Math.min(495, Math.round(target / 5f) * 5));
+        if (binding.goalSlider.getValue() != clamped) binding.goalSlider.setValue(clamped);
         binding.txtGoalTitle.setText(getString(R.string.profile_goal_title, target));
-        binding.txtGoalHint.setText(R.string.profile_goal_hint);
+        binding.txtGoalHint.setText(getString(ProfileViewModel.levelHint(target)) + " " + getString(R.string.profile_goal_hint));
     }
 
     private void showAvatar() {

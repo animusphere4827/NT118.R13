@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_target_edit">Mục tiêu Reading, chạm để sửa</string>
+    <string name="profile_target_dialog">Mục tiêu điểm Reading</string>
+    <string name="profile_target_value">%1$d/495</string>
+    <string name="profile_target_save">Lưu mục tiêu</string>
+    <string name="profile_target_saved">Đã lưu mục tiêu %1$d điểm</string>
+    <string name="profile_goal_slider">Kéo để chọn điểm mục tiêu từ 5 đến 495</string>
+    <string name="profile_level_basic">Nền tảng: ưu tiên từ vựng và ngữ pháp cơ bản ở Part 5.</string>
+    <string name="profile_level_mid">Trung cấp: làm quen đủ Part 5 đến 7, ôn câu sai đều đặn.</string>
+    <string name="profile_level_good">Khá: tăng tốc độ đọc Part 7 và tránh bẫy từ vựng.</string>
+    <string name="profile_level_high">Nâng cao: tối ưu thời gian 75 phút và các câu suy luận khó.</string>
+</resources>

@@ -183,15 +183,54 @@ public final class AssessmentFragment extends Fragment {
         nav().navigate(R.id.exam_take, args, options);
     }
 
+    /** Hỏi lại trước khi nộp: liệt kê số câu còn trống và câu đã đánh dấu, cho nhảy tới câu đầu cần xem. */
     private void confirmSubmit() {
         int answered = answeredCount();
+        java.util.List<Integer> blank = numbers(false);
+        java.util.List<Integer> flagged = numbers(true);
+        StringBuilder message = new StringBuilder(getString(R.string.assess_submit_msg, answered, model.questions().size()));
+        if (!blank.isEmpty()) message.append("
+
+").append(getString(R.string.assess_submit_blank, list(blank)));
+        if (!flagged.isEmpty()) message.append("
+
+").append(getString(R.string.assess_submit_flagged, list(flagged)));
         dismissDialog();
-        dialog = new AlertDialog.Builder(requireContext())
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.assess_submit_title)
-                .setMessage(getString(R.string.assess_submit_msg, answered, model.questions().size()))
+                .setMessage(message)
                 .setPositiveButton(R.string.exam_take_16, (d, w) -> model.finish())
-                .setNegativeButton(R.string.assess_check_again, null)
-                .show();
+                .setNegativeButton(R.string.assess_check_again, null);
+        if (!blank.isEmpty() || !flagged.isEmpty()) {
+            int target = (!flagged.isEmpty() ? flagged.get(0) : blank.get(0)) - 1;
+            builder.setNeutralButton(!flagged.isEmpty() ? R.string.assess_go_flagged : R.string.assess_go_blank,
+                    (d, w) -> model.move(target));
+        }
+        dialog = builder.show();
+    }
+
+    /** Số thứ tự (từ 1) các câu đã đánh dấu (flagged = true) hoặc còn bỏ trống (false). */
+    private java.util.List<Integer> numbers(boolean flagged) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        JsonArray questions = model.questions();
+        for (int i = 0; i < questions.size(); i++) {
+            JsonObject q = questions.get(i).getAsJsonObject();
+            boolean match = flagged ? yes(q, "marked_for_review") : value(q, "selected_label").isEmpty();
+            if (match) out.add(i + 1);
+        }
+        return out;
+    }
+
+    /** "1, 4, 7" (tối đa 12 số, còn lại ghi "và n câu khác"). */
+    private String list(java.util.List<Integer> values) {
+        StringBuilder out = new StringBuilder();
+        int shown = Math.min(values.size(), 12);
+        for (int i = 0; i < shown; i++) {
+            if (i > 0) out.append(", ");
+            out.append(values.get(i));
+        }
+        if (values.size() > shown) out.append(" ").append(getString(R.string.assess_and_more, values.size() - shown));
+        return out.toString();
     }
 
     private void showConflict() {
@@ -395,8 +434,10 @@ public final class AssessmentFragment extends Fragment {
         int answered = answeredCount();
         boolean locked = model.loading || model.submitting;
         b.txtTitle.setText(titleWithTime());
+        boolean flagged = yes(q, "marked_for_review");
         b.btnFlag.setColorFilter(ContextCompat.getColor(requireContext(),
-                yes(q, "marked_for_review") ? R.color.app_primary : R.color.app_text_secondary));
+                flagged ? R.color.path_orange : R.color.app_text_secondary));
+        b.btnFlag.setContentDescription(getString(flagged ? R.string.assess_unflag : R.string.assess_flag));
         b.btnFlag.setEnabled(!locked);
         b.txtPart.setText(getString(R.string.assess_part, (int) number(q, "part_id")));
         b.txtAnswered.setText(getString(R.string.assess_answered, answered, total));
@@ -441,11 +482,16 @@ public final class AssessmentFragment extends Fragment {
             JsonObject item = questions.get(i).getAsJsonObject();
             boolean isCurrent = i == model.index;
             boolean done = !value(item, "selected_label").isEmpty();
-            cell.setBackgroundResource(isCurrent ? R.drawable.bg_cell_current : done ? R.drawable.bg_cell_done : R.drawable.bg_cell);
+            boolean marked = yes(item, "marked_for_review");
+            // Câu đánh dấu tô cam để dễ thấy khi rà lại trước khi nộp
+            cell.setBackgroundResource(isCurrent ? R.drawable.bg_cell_current : marked ? R.drawable.bg_cell_flagged
+                    : done ? R.drawable.bg_cell_done : R.drawable.bg_cell);
             cell.setTextColor(ContextCompat.getColor(requireContext(), isCurrent ? R.color.white : R.color.app_text));
             cell.setTypeface(null, isCurrent ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             cell.setText(yes(item, "marked_for_review") ? getString(R.string.assess_cell_marked, i + 1) : String.valueOf(i + 1));
-            cell.setContentDescription(getString(R.string.assess_cell_desc, i + 1));
+            cell.setContentDescription(getString(R.string.assess_cell_desc, i + 1)
+                    + (done ? ", " + getString(R.string.assess_cell_done) : ", " + getString(R.string.assess_cell_blank))
+                    + (marked ? ", " + getString(R.string.assess_cell_flagged) : ""));
             if ((i - first) % PER_ROW == 0) {
                 ((LinearLayout.LayoutParams) cell.getLayoutParams()).setMarginStart(0);
             }
@@ -464,7 +510,7 @@ public final class AssessmentFragment extends Fragment {
         }
         b.btnPrev.setVisibility(model.index > 0 ? View.VISIBLE : View.INVISIBLE);
         b.btnNext.setVisibility(model.index + 1 < total ? View.VISIBLE : View.INVISIBLE);
-        b.txtLegend.setText(getString(R.string.assess_current, model.index + 1));
+        b.txtLegend.setText(getString(R.string.assess_legend, model.index + 1, total - answered, numbers(true).size()));
         b.btnSubmit.setText(model.submitting ? R.string.assess_submitting : R.string.exam_take_16);
         b.btnSubmit.setEnabled(!locked);
     }
@@ -728,11 +774,14 @@ public final class AssessmentFragment extends Fragment {
         b.ringScore.setProgress((int) Math.round(accuracy));
         b.txtScore.setText(String.valueOf(Math.round(accuracy)));
         b.txtScoreUnit.setText(R.string.assess_result_unit);
-        b.txtNote.setText(quiz ? R.string.assess_result_note_quiz : R.string.assess_result_note_reading);
+        b.txtNote.setText(quiz ? R.string.assess_result_note_quiz
+                : model.kind.equals("mock") ? R.string.assess_result_note_mock : R.string.assess_result_note_reading);
         b.txtCorrect.setText(String.valueOf(correct));
         b.txtWrong.setText(String.valueOf(wrong));
         b.txtSkipped.setText(String.valueOf(skipped));
         b.txtPartTitle.setText(quiz ? getString(R.string.assess_by_type) : getString(R.string.exam_result_13));
+        bindScaled(b, correct, total);
+        bindCompare(b, correct, total);
 
         while (b.partTable.getChildCount() > 1) b.partTable.removeViewAt(1);
         if (quiz) {
@@ -740,6 +789,60 @@ public final class AssessmentFragment extends Fragment {
         } else {
             for (int part = 5; part <= 7; part++) addPartRow(b.partTable, null, group(null, part));
         }
+    }
+
+    /** Điểm Reading 5–495 ước tính (chỉ thi thử) và khoảng cách tới điểm mục tiêu trong hồ sơ. */
+    private void bindScaled(FragmentExamResultBinding b, int correct, int total) {
+        boolean mock = model.kind.equals("mock") && total > 0;
+        b.scaledBox.setVisibility(mock ? View.VISIBLE : View.GONE);
+        if (!mock) return;
+        int score = ReadingScore.scaled(correct, total);
+        b.txtScaled.setText(getString(R.string.assess_scaled_value, score));
+        b.txtScaledNote.setText(getString(R.string.assess_scaled_note, correct, total));
+        com.example.nt118_project.core.model.UserDto user =
+                com.example.nt118_project.App.container().session.currentUser().getValue();
+        Integer target = user == null ? null : user.targetScore;
+        b.txtTargetGap.setVisibility(target == null ? View.GONE : View.VISIBLE);
+        if (target == null) return;
+        boolean reached = score >= target;
+        b.txtTargetGap.setText(reached ? getString(R.string.assess_target_reached, target)
+                : getString(R.string.assess_target_gap, target - score, target));
+        b.txtTargetGap.setTextColor(ContextCompat.getColor(requireContext(), reached ? R.color.app_success : R.color.app_text));
+    }
+
+    /** So với lần nộp trước của cùng đề: số câu đúng tăng/giảm, và điểm ước tính nếu là thi thử. */
+    private void bindCompare(FragmentExamResultBinding b, int correct, int total) {
+        if (model.kind.equals("quiz")) {
+            b.txtCompare.setVisibility(View.GONE);
+            return;
+        }
+        b.txtCompare.setVisibility(View.VISIBLE);
+        b.txtCompare.setTextColor(ContextCompat.getColor(requireContext(), R.color.app_text));
+        JsonObject previous = model.previous;
+        if (previous == null) {
+            b.txtCompare.setText(R.string.assess_compare_loading);
+            model.loadPrevious();
+            return;
+        }
+        if (!previous.has("id")) {
+            b.txtCompare.setText(R.string.assess_compare_first);
+            return;
+        }
+        int before = (int) number(previous, "correct_count");
+        int beforeTotal = (int) Math.max(1, number(previous, "total_questions"));
+        int diff = correct - before;
+        String points = "";
+        if (model.kind.equals("mock") && total > 0) {
+            points = getString(R.string.assess_compare_points,
+                    ReadingScore.scaled(correct, total) - ReadingScore.scaled(before, beforeTotal));
+        }
+        java.util.Date when = com.example.nt118_project.core.common.ServerTime.parse(value(previous, "submitted_at"));
+        String date = when == null ? "" : new java.text.SimpleDateFormat("dd/MM", Locale.ROOT).format(when);
+        b.txtCompare.setText(diff > 0 ? getString(R.string.assess_compare_up, date, diff, points)
+                : diff < 0 ? getString(R.string.assess_compare_down, date, -diff, points)
+                : getString(R.string.assess_compare_same, date, points));
+        if (diff != 0) b.txtCompare.setTextColor(ContextCompat.getColor(requireContext(),
+                diff > 0 ? R.color.app_success : R.color.app_error));
     }
 
     /** Đếm đúng, sai, bỏ trống của một nhóm câu: theo dạng câu quiz hoặc theo Part. */

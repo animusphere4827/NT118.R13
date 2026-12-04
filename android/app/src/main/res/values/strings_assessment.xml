@@ -25,6 +25,17 @@
     <string name="assess_part">PART %1$d</string>
     <string name="assess_block">Câu %1$d đến %2$d / %3$d</string>
     <string name="assess_current">Hiện tại: %1$d</string>
+    <string name="assess_legend">Câu %1$d · %2$d trống · %3$d đánh dấu</string>
+    <string name="assess_flag">Đánh dấu câu này để xem lại</string>
+    <string name="assess_unflag">Bỏ đánh dấu câu này</string>
+    <string name="assess_cell_done">đã trả lời</string>
+    <string name="assess_cell_blank">chưa trả lời</string>
+    <string name="assess_cell_flagged">đã đánh dấu</string>
+    <string name="assess_submit_blank">Còn trống: câu %1$s.</string>
+    <string name="assess_submit_flagged">Đã đánh dấu xem lại: câu %1$s.</string>
+    <string name="assess_go_flagged">Xem câu đánh dấu</string>
+    <string name="assess_go_blank">Xem câu trống</string>
+    <string name="assess_and_more">và %1$d câu khác</string>
     <string name="assess_cell_marked">%1$d•</string>
     <string name="assess_cell_desc">Câu %1$d</string>
     <string name="assess_submitting">Đang nộp…</string>
@@ -62,6 +73,18 @@
     <string name="assess_result_title_quiz">Kết quả quiz</string>
     <string name="assess_result_caption">%1$s · ĐÃ HOÀN THÀNH</string>
     <string name="assess_result_unit" formatted="false">% đúng</string>
+    <string name="assess_scaled_label">Điểm Reading ước tính</string>
+    <string name="assess_scaled_value">%1$d/495</string>
+    <string name="assess_scaled_note">Quy đổi gần đúng từ %1$d/%2$d câu đúng theo các bảng tham khảo phổ biến. ETS không công bố bảng chính thức nên điểm thật có thể chênh vài chục điểm.</string>
+    <string name="assess_target_reached">Đã đạt mục tiêu %1$d điểm. Có thể nâng mục tiêu trong phần Cá nhân.</string>
+    <string name="assess_target_gap">Còn thiếu khoảng %1$d điểm để đạt mục tiêu %2$d.</string>
+    <string name="assess_compare_loading">Đang tìm lần làm trước của đề này…</string>
+    <string name="assess_compare_first">Đây là lần đầu bạn nộp đề này. Làm lại sau để so sánh tiến bộ.</string>
+    <string name="assess_compare_up">So với lần trước (%1$s): tăng %2$d câu đúng%3$s.</string>
+    <string name="assess_compare_down">So với lần trước (%1$s): giảm %2$d câu đúng%3$s.</string>
+    <string name="assess_compare_same">So với lần trước (%1$s): giữ nguyên số câu đúng%2$s.</string>
+    <string name="assess_compare_points">, điểm ước tính %1$+d</string>
+    <string name="assess_result_note_mock">Vòng tròn là tỷ lệ câu đúng. Điểm quy đổi thang 495 ở ngay bên dưới.</string>
     <string name="assess_result_note_reading">Tỷ lệ đúng luyện tập, không phải điểm TOEIC quy đổi.</string>
     <string name="assess_result_note_quiz">Tỷ lệ đúng của lượt quiz này.</string>
     <string name="assess_by_type">Theo dạng câu</string>

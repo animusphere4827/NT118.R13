@@ -149,5 +149,29 @@ public final class AssessmentViewModel extends ViewModel {
             loading=false;error=failure.message;if(failure.code==409||failure.code==0)refresh();else changed();
         });
     }
+    /** Lần nộp trước của cùng đề (null: chưa tải; JsonObject rỗng: không có lần trước). */
+    public JsonObject previous;
+    private boolean previousLoading;
+
+    /** Tìm lần nộp gần nhất của cùng đề, bắt đầu trước bài vừa nộp, để so sánh tiến bộ. */
+    public void loadPrevious(){
+        if(previous!=null||previousLoading||kind.equals("quiz")||!submitted())return;
+        long content=number(attempt(),kind.equals("practice")?"practice_set_id":"mock_test_id");
+        if(content<=0){previous=new JsonObject();changed();return;}
+        Map<String,String> filters=new HashMap<>();filters.put("content_id",String.valueOf(content));filters.put("status","SUBMITTED");
+        previousLoading=true;
+        call(api.history(kind,1,20,filters),history->{
+            previousLoading=false;previous=new JsonObject();
+            Date current=ServerTime.parse(value(attempt(),"started_at"));
+            for(JsonElement item:rows(history,"rows")){
+                JsonObject row=item.getAsJsonObject();
+                if(number(row,"id")==attemptId)continue;
+                Date started=ServerTime.parse(value(row,"started_at"));
+                if(current!=null&&started!=null&&!started.before(current))continue;
+                previous=row;break;
+            }
+            changed();
+        },failure->{previousLoading=false;previous=new JsonObject();changed();});
+    }
     @Override protected void onCleared(){handler.removeCallbacksAndMessages(null);for(Call<?> call:calls)call.cancel();calls.clear();}
 }
