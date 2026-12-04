@@ -89,10 +89,23 @@
             <LinearLayout android:id="@+id/vocabCheck" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical"
                 android:layout_marginTop="12dp" android:visibility="gone">
-                <TextView style="@style/Text.Title" android:layout_width="match_parent"
+                <TextView android:id="@+id/vocabCheckTitle" style="@style/Text.Title" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:text="@string/vocab_arrange_title"
                     android:accessibilityHeading="true" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                <!-- Bài nghe: nút loa lớn, đọc từ khi mở câu; không nghe được thì hiện nghĩa thay thế -->
+                <LinearLayout android:id="@+id/vocabListenBox" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:gravity="center_vertical" android:visibility="gone">
+                    <ImageButton android:id="@+id/vocabListen" android:layout_width="80dp"
+                        android:layout_height="80dp" android:background="@drawable/bg_speak_button"
+                        android:scaleType="center" android:src="@drawable/ic_volume"
+                        android:tint="@color/app_primary" android:contentDescription="@string/vocab_listen_again" />
+                    <TextView android:id="@+id/vocabCantListen" style="@style/Text.Link"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp" android:minHeight="48dp" android:gravity="center_vertical"
+                        android:text="@string/vocab_cant_listen" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/vocabPromptCard" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="16dp" android:orientation="vertical"
                     android:background="@drawable/bg_card" android:padding="16dp">
                     <TextView style="@style/Text.Label" android:layout_width="wrap_content"
@@ -110,7 +123,11 @@
                     android:layout_marginTop="24dp" android:minHeight="56dp"
                     android:contentDescription="@string/vocab_slots_label"
                     app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="10dp" />
-                <View android:layout_width="match_parent" android:layout_height="2dp"
+                <!-- Bài chọn từ: bốn phương án -->
+                <LinearLayout android:id="@+id/vocabChoices" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                    android:orientation="vertical" android:visibility="gone" />
+                <View android:id="@+id/vocabDivider" android:layout_width="match_parent" android:layout_height="2dp"
                     android:layout_marginTop="12dp" android:background="@color/app_outline" />
                 <com.google.android.material.chip.ChipGroup android:id="@+id/vocabTiles"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -119,7 +136,7 @@
                 <!-- Xóa hết (trả mọi chữ về) bên trái, Chưa nhớ (để trống rồi sang câu sau) bên phải -->
                 <LinearLayout android:id="@+id/vocabTools" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="24dp" android:gravity="center_vertical">
-                    <Button android:id="@+id/vocabClear" style="@style/Button.Outline"
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabClear" style="@style/Button.Outline"
                         android:layout_width="wrap_content" android:layout_height="44dp"
                         android:minHeight="44dp" android:minWidth="0dp"
                         android:paddingHorizontal="16dp" android:drawablePadding="6dp"
@@ -127,7 +144,7 @@
                         android:textAllCaps="false" android:text="@string/vocab_clear" />
                     <Space android:layout_width="0dp" android:layout_height="0dp"
                         android:layout_weight="1" />
-                    <Button android:id="@+id/vocabSkip" style="@style/Button.Text"
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabSkip" style="@style/Button.Text"
                         android:layout_width="wrap_content" android:layout_height="44dp"
                         android:minHeight="44dp" android:minWidth="0dp"
                         android:paddingHorizontal="12dp" android:textAllCaps="false"
@@ -136,7 +153,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Các trạng thái còn lại: đang tải, sẵn sàng kiểm tra, kết quả, ôn tập -->
+            <!-- Bài ghép cặp: hai cột từ / nghĩa tách rời -->
+            <LinearLayout android:id="@+id/vocabMatch" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:orientation="horizontal" android:visibility="gone" />
+
+            <!-- Các trạng thái còn lại: đang tải, bắt đầu lượt, kết quả, ôn tập -->
             <TextView android:id="@+id/vocabTitle" style="@style/Text"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:textSize="24sp" android:textStyle="bold"
@@ -157,7 +179,7 @@
             <ProgressBar android:id="@+id/vocabLoading" android:layout_width="40dp"
                 android:layout_height="40dp" android:layout_marginTop="16dp"
                 android:layout_gravity="center_horizontal" android:visibility="gone" />
-            <Button android:id="@+id/vocabReload" style="@style/Button.Outline"
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabReload" style="@style/Button.Outline"
                 android:layout_marginTop="12dp" android:text="@string/vocab_reload"
                 android:visibility="gone" />
         </LinearLayout>
@@ -199,11 +221,7 @@
             android:background="@drawable/bg_tile" android:scaleType="center"
             android:src="@drawable/ic_chevron_left" android:tint="@color/app_primary"
             android:contentDescription="@string/vocab_prev_question" android:visibility="gone" />
-        <Button android:id="@+id/vocabPrevious" style="@style/Button.Outline"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="12dp"
-            android:drawableStart="@drawable/ic_arrow_left" android:drawableTint="@color/app_primary"
-            android:paddingHorizontal="16dp" android:text="@string/vocab_previous" />
-        <Button android:id="@+id/vocabAction" style="@style/Button.Primary"
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/vocabAction" style="@style/Button.Primary"
             android:layout_width="0dp" android:layout_weight="1.6"
             android:paddingHorizontal="16dp" android:text="@string/vocab_continue" />
         <ImageButton android:id="@+id/vocabNextArrow" android:layout_width="52dp"

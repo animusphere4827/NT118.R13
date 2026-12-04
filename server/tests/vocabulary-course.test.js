@@ -98,7 +98,7 @@ test('Vocabulary course separates study completion from personal mastery',async 
       &&q.letters.length>q.hint.replace(/[^\p{L}_]/gu,'').length));
     const state=(await api.get(base).set(student)).body;
     assert.equal(state.state,'CHECKING');
-    assert.deepEqual(state.words,[]);
+    assert.deepEqual(state.words.map(w=>w.id).sort((a,b)=>a-b),words.slice(0,10).map(w=>w.id).sort((a,b)=>a-b));
     assert.equal(state.check.id,firstCheck.id);
     const review=await api.get(base+'/review').set(student);
     assert.equal(review.status,200);

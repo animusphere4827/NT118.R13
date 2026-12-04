@@ -30,7 +30,7 @@
     <string name="vocab_words_count">Đã qua %1$d/%2$d từ</string>
     <string name="vocab_question_count">Câu %1$d/%2$d</string>
     <string name="vocab_batch_count">Lượt %1$d/%2$d · Đã qua %3$d/%4$d từ</string>
-    <string name="vocab_studied_badge">Đã học</string>
+    <string name="vocab_studied_badge">Từ mới</string>
     <string name="vocab_meaning_label">NGHĨA</string>
     <string name="vocab_example_label">VÍ DỤ</string>
     <string name="vocab_arrange_title">Xếp chữ thành từ tiếng Anh</string>
@@ -67,4 +67,22 @@
     <string name="vocab_feedback_correct_yours">Đáp án đúng: %1$s · Bạn xếp: %2$s</string>
     <string name="vocab_deck_added">Đã thêm %1$d từ sai vào bộ thẻ \"%2$s\" để ôn lại.</string>
     <string name="vocab_deck_open">Ôn bộ thẻ này</string>
+    <string name="vocab_listen_again">Nghe lại từ</string>
+    <string name="vocab_cant_listen">Không nghe được lúc này</string>
+    <string name="vocab_listen_title">Nghe và xếp chữ thành từ</string>
+    <string name="vocab_choice_title">Chọn từ tiếng Anh đúng</string>
+    <string name="vocab_match_title">Ghép từ với nghĩa</string>
+    <string name="vocab_match_hint">Chạm một từ bên trái rồi chạm nghĩa của nó bên phải.</string>
+    <string name="vocab_match_left">Từ</string>
+    <string name="vocab_match_right">Nghĩa</string>
+    <string name="vocab_match_progress">Đã ghép %1$d/%2$d cặp</string>
+    <string name="vocab_new_word">Từ mới %1$d/%2$d · Lượt %3$d/%4$d</string>
+    <string name="vocab_step_count">Từ %1$d/%2$d · Lượt %3$d/%4$d</string>
+    <string name="vocab_batch_title">Lượt %1$d/%2$d · %3$d từ mới</string>
+    <string name="vocab_batch_body">Mỗi từ: xem từ mới rồi trả lời ngay một câu (chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa). Cứ 5 từ có một bài ghép cặp để ôn. Cần đúng ít nhất %1$d%% để qua lượt.</string>
+    <string name="vocab_batch_start">Bắt đầu lượt học</string>
+    <string name="vocab_intro_next">Đã hiểu, kiểm tra từ này</string>
+    <string name="vocab_option_desc">Phương án %1$s</string>
+    <string name="vocab_feedback_correct_choice">Đáp án đúng: %1$s · Bạn chọn: %2$s</string>
+    <string name="vocab_continue_match">Tiếp tục</string>
 </resources>

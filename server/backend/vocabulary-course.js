@@ -108,7 +108,8 @@ async function view(progress,db) {
     batch_number:Math.min(Math.floor(progress.passed_count/BATCH_SIZE)+1,Math.ceil(progress.words.length/BATCH_SIZE)),
     total_batches:Math.ceil(progress.words.length/BATCH_SIZE),completed_at:progress.completed_at,
     state:progress.completed_at?'COMPLETED':check?'CHECKING':'STUDYING',
-    words:check?[]:words,studied_ids:progress.studied_ids,
+    // Học xen kẽ kiểu Duolingo: app giới thiệu từng từ ngay trước câu hỏi của từ đó, nên vẫn trả các từ của lượt khi đang kiểm tra
+    words,studied_ids:progress.studied_ids,
     check:check?publicCheck(check):null
   };
 }

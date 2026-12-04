@@ -9,28 +9,43 @@ import com.example.nt118_project.App;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import retrofit2.Call;
 
+/**
+ * Một lượt học từ kiểu Duolingo: giới thiệu từ mới rồi hỏi ngay từ đó (chọn từ, nghe rồi xếp chữ, xếp chữ
+ * theo nghĩa), cứ 5 từ có bài ghép cặp để ôn. Mỗi câu chấm ngay ở server và bị khóa; hết lượt thì nộp để
+ * biết có qua lượt (đúng từ 80%) hay chưa. Có thể lùi xem lại các bước đã đi qua.
+ */
 public final class VocabularyLessonViewModel extends ViewModel {
     public final MutableLiveData<Integer> changes = new MutableLiveData<>(0);
     public VocabularySession session;
     public VocabularySession.Check check;
     public VocabularySession.Result result;
     public VocabularySession.WordReview review;
-    public int questionIndex;
-    /** Vị trí từ đang xem trong lượt học, cho phép quay lại từ đã học. */
-    public int wordIndex;
     public boolean busy;
     public String error;
+    /** Các bước của lượt, bước đang xem và bước xa nhất đã tới. */
+    public List<LessonPlan.Step> steps = Collections.emptyList();
+    public int stepIndex;
+    public int frontier;
     private long lessonId;
     private Call<?> pending;
-    /** Chỉ số các ô chữ đã chọn theo thứ tự, theo từng câu hỏi. */
+    /** Ô chữ đã chọn theo thứ tự (bài xếp chữ), theo từng từ. */
     private final Map<Long, List<Integer>> picks = new HashMap<>();
+    /** Phương án đang chọn (bài chọn từ), theo từng từ. */
+    private final Map<Long, String> choices = new HashMap<>();
     /** Câu đã bấm Kiểm tra (đáp án đã khóa ở server), theo từng từ. */
     private final Map<Long, VocabularySession.Checked> checked = new HashMap<>();
+    /** Câu nghe mà người dùng bấm "Không nghe được lúc này": hiện nghĩa thay cho âm thanh. */
+    private final Set<Long> listenOff = new HashSet<>();
+    /** Bài ghép cặp: các từ đã ghép đúng theo từng bước, ô đang chọn mỗi bên và cặp vừa ghép sai. */
+    private final Map<Integer, Set<Long>> matched = new HashMap<>();
+    public long matchLeft = -1, matchRight = -1, wrongLeft = -1, wrongRight = -1;
     private final CourseApi api = App.container().apiClient.create(CourseApi.class);
 
     public void start(long id) {
@@ -50,124 +65,168 @@ public final class VocabularyLessonViewModel extends ViewModel {
             busy = false;
             if (response.isSuccess() && response.data != null) {
                 session = response.data;
-                adoptCheck(session.check);
                 result = null;
                 review = null;
-                wordIndex = firstUnstudied();
+                adoptCheck(session.check);
             } else error = response.message;
             changed();
         });
     }
 
-    private int firstUnstudied() {
-        if (session == null || session.words == null) return 0;
-        for (int i = 0; i < session.words.size(); i++) {
-            if (!isStudied(session.words.get(i))) return i;
+    /** Bắt đầu lượt: ghi nhận các từ của lượt rồi tạo bài kiểm tra; từ được giới thiệu xen kẽ trong lúc làm. */
+    public void beginBatch() {
+        if (busy || session == null) return;
+        List<Long> ids = new ArrayList<>();
+        if (session.words != null) for (VocabularySession.Word word : session.words) {
+            if (session.studied_ids == null || !session.studied_ids.contains(word.id)) ids.add(word.id);
         }
-        return session.words.size();
-    }
-
-    public boolean isStudied(VocabularySession.Word word) {
-        return session != null && session.studied_ids != null && session.studied_ids.contains(word.id);
-    }
-
-    /** Từ đang xem, hoặc null khi đã đi hết lượt (màn sẵn sàng kiểm tra). */
-    public VocabularySession.Word currentWord() {
-        if (session == null || session.words == null) return null;
-        return wordIndex >= 0 && wordIndex < session.words.size() ? session.words.get(wordIndex) : null;
-    }
-
-    public int wordCount() {
-        return session == null || session.words == null ? 0 : session.words.size();
-    }
-
-    public void previousWord() {
-        if (!busy && wordIndex > 0) { wordIndex--; error = null; changed(); }
-    }
-
-    /** Sau: từ chưa học thì ghi nhận đã học rồi sang từ kế, từ đã học thì chỉ sang từ kế. */
-    public void nextWord() {
-        VocabularySession.Word word = currentWord();
-        if (busy || word == null) return;
-        if (isStudied(word)) { wordIndex++; error = null; changed(); return; }
+        if (ids.isEmpty()) { createCheck(); return; }
         begin();
-        Call<VocabularySession> call = api.study(lessonId,
-                Collections.singletonMap("vocabulary_ids", Collections.singletonList(word.id)));
+        Call<VocabularySession> call = api.study(lessonId, Collections.singletonMap("vocabulary_ids", ids));
         pending = call;
         App.container().apiCalls.enqueue(call, response -> {
             if (call.isCanceled()) return;
             busy = false;
             if (response.isSuccess() && response.data != null) {
                 session = response.data;
-                wordIndex++;
-            } else error = response.message;
-            changed();
+                createCheck();
+            } else { error = response.message; changed(); }
         });
     }
 
-    public void beginCheck() {
-        if (busy) return;
+    private void createCheck() {
         begin();
         Call<VocabularySession.Check> call = api.check(lessonId, Collections.emptyMap());
         pending = call;
         App.container().apiCalls.enqueue(call, response -> {
             if (call.isCanceled()) return;
             busy = false;
-            if (response.isSuccess() && response.data != null) {
-                adoptCheck(response.data);
-            } else error = response.message;
+            if (response.isSuccess() && response.data != null) adoptCheck(response.data);
+            else error = response.message;
             changed();
         });
     }
 
-    /** Nhận bài kiểm tra mới hoặc mở lại: khôi phục các câu đã kiểm tra, đứng ở câu đầu chưa kiểm tra. */
+    /** Nhận bài kiểm tra (mới hoặc mở lại): dựng các bước, đứng ở bước đầu tiên còn phải làm. */
     private void adoptCheck(VocabularySession.Check value) {
         check = value;
         picks.clear();
+        choices.clear();
         checked.clear();
-        questionIndex = 0;
+        listenOff.clear();
+        matched.clear();
+        clearMatchSelection();
+        steps = Collections.emptyList();
+        stepIndex = frontier = 0;
         if (check == null || check.questions == null) return;
         if (check.checked != null) for (VocabularySession.Checked row : check.checked) checked.put(row.vocabulary_id, row);
-        int first = firstUnchecked(0);
-        questionIndex = first < 0 ? 0 : first;
-    }
-
-    /** Câu chưa kiểm tra đầu tiên tính từ vị trí from (vòng lại đầu), -1 nếu đã kiểm tra hết. */
-    private int firstUnchecked(int from) {
-        if (check == null || check.questions == null) return -1;
-        int size = check.questions.size();
-        for (int step = 0; step < size; step++) {
-            int i = (from + step) % size;
-            if (!checked.containsKey(check.questions.get(i).vocabulary_id)) return i;
+        steps = LessonPlan.build(check.questions, checked.keySet());
+        int first = steps.size() - 1;
+        for (int i = 0; i < steps.size(); i++) {
+            LessonPlan.Step step = steps.get(i);
+            if (step.type != LessonPlan.MATCH && !checked.containsKey(check.questions.get(step.question).vocabulary_id)) {
+                first = i;
+                break;
+            }
         }
-        return -1;
+        stepIndex = frontier = Math.max(0, first);
     }
 
-    /** Phản hồi của câu hiện tại nếu đã kiểm tra, null nếu chưa. */
+    public LessonPlan.Step currentStep() {
+        return stepIndex >= 0 && stepIndex < steps.size() ? steps.get(stepIndex) : null;
+    }
+
+    public VocabularySession.Question currentQuestion() {
+        LessonPlan.Step step = currentStep();
+        return step == null || step.question < 0 ? null : check.questions.get(step.question);
+    }
+
+    /** Từ đầy đủ (nghĩa, phiên âm, ví dụ) của một mã từ trong lượt hiện tại. */
+    public VocabularySession.Word word(long id) {
+        if (session != null && session.words != null) for (VocabularySession.Word word : session.words) {
+            if (word.id == id) return word;
+        }
+        return null;
+    }
+
+    public int poolSize() {
+        return session == null || session.words == null ? 0 : session.words.size();
+    }
+
+    public int kind() {
+        LessonPlan.Step step = currentStep();
+        VocabularySession.Question question = currentQuestion();
+        if (step == null || question == null) return LessonPlan.SPELL;
+        return LessonPlan.kind(check.id, step.question, question, poolSize());
+    }
+
+    public List<String> options() {
+        VocabularySession.Question question = currentQuestion();
+        if (question == null || session == null || session.words == null) return Collections.emptyList();
+        return LessonPlan.options(check.id, question.vocabulary_id, session.words);
+    }
+
     public VocabularySession.Checked currentFeedback() {
         VocabularySession.Question question = currentQuestion();
-        return question == null ? null : checked.get(question.vocabulary_id);
+        LessonPlan.Step step = currentStep();
+        return question == null || step == null || step.type != LessonPlan.QUESTION ? null : checked.get(question.vocabulary_id);
     }
 
-    public boolean allChecked() {
-        return check != null && firstUnchecked(0) < 0;
+    /** Số từ đã đi qua bước hỏi (để hiện "Từ 3/10"). */
+    public int wordNumber() {
+        LessonPlan.Step step = currentStep();
+        if (step == null) return 0;
+        if (step.question >= 0) return step.question + 1;
+        int last = 0;
+        for (int i = 0; i <= stepIndex; i++) if (steps.get(i).question >= 0) last = steps.get(i).question + 1;
+        return last;
     }
 
-    public int checkedCount() {
-        return checked.size();
+    public boolean isLastStep() {
+        return stepIndex == steps.size() - 1;
     }
 
-    /** Đã xếp đủ ô chưa, để bật nút Kiểm tra. */
+    public boolean atFrontier() {
+        return stepIndex == frontier;
+    }
+
+    // ---------- Điều hướng ----------
+
+    public void previousStep() {
+        if (!busy && stepIndex > 0) { stepIndex--; error = null; clearMatchSelection(); changed(); }
+    }
+
+    public void nextVisited() {
+        if (!busy && stepIndex < frontier) { stepIndex++; error = null; clearMatchSelection(); changed(); }
+    }
+
+    /** Tiếp tục: sang bước kế; bước cuối thì nộp bài. */
+    public void advance() {
+        if (busy || check == null) return;
+        if (isLastStep()) { submit(); return; }
+        stepIndex++;
+        frontier = Math.max(frontier, stepIndex);
+        error = null;
+        clearMatchSelection();
+        changed();
+    }
+
+    // ---------- Câu hỏi ----------
+
+    /** Đã trả lời đủ để bật nút Kiểm tra chưa. */
     public boolean currentFilled() {
         VocabularySession.Question question = currentQuestion();
-        return question != null && currentPicks().size() >= slotCount(question);
+        if (question == null) return false;
+        if (kind() == LessonPlan.CHOICE) return choices.containsKey(question.vocabulary_id);
+        return currentPicks().size() >= slotCount(question);
     }
 
-    /** Kiểm tra: gửi đáp án của câu hiện tại để chấm ngay; sau đó câu bị khóa. */
     public void checkCurrent() {
         VocabularySession.Question question = currentQuestion();
         if (question == null || !currentFilled() || currentFeedback() != null) return;
-        sendAnswer(question, answerText(question, currentPicks()));
+        String answer = kind() == LessonPlan.CHOICE ? choices.get(question.vocabulary_id)
+                : answerText(question, currentPicks());
+        sendAnswer(question, answer);
     }
 
     /** Chưa nhớ: khóa câu là sai và xem đáp án đúng ngay. */
@@ -175,6 +234,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
         VocabularySession.Question question = currentQuestion();
         if (question == null || currentFeedback() != null) return;
         picks.remove(question.vocabulary_id);
+        choices.remove(question.vocabulary_id);
         sendAnswer(question, "");
     }
 
@@ -195,22 +255,31 @@ public final class VocabularyLessonViewModel extends ViewModel {
         });
     }
 
-    /** Tiếp tục: sang câu chưa kiểm tra kế tiếp; kiểm tra hết rồi thì nộp bài. */
-    public void continueCheck() {
-        if (busy || check == null) return;
-        int next = firstUnchecked(questionIndex + 1);
-        if (next < 0) { submit(); return; }
-        questionIndex = next;
+    public String currentChoice() {
+        VocabularySession.Question question = currentQuestion();
+        return question == null ? null : choices.get(question.vocabulary_id);
+    }
+
+    public void choose(String option) {
+        VocabularySession.Question question = currentQuestion();
+        if (busy || question == null || currentFeedback() != null) return;
+        choices.put(question.vocabulary_id, option);
         error = null;
         changed();
     }
 
-    public VocabularySession.Question currentQuestion() {
-        return check == null || check.questions == null || check.questions.isEmpty()
-                ? null : check.questions.get(questionIndex);
+    public boolean listenOff() {
+        VocabularySession.Question question = currentQuestion();
+        return question != null && listenOff.contains(question.vocabulary_id);
     }
 
-    /** Các ô chữ đã chọn của câu hiện tại (danh sách chỉ số trong letters). */
+    public void cantListen() {
+        VocabularySession.Question question = currentQuestion();
+        if (question == null) return;
+        listenOff.add(question.vocabulary_id);
+        changed();
+    }
+
     public List<Integer> currentPicks() {
         VocabularySession.Question question = currentQuestion();
         if (question == null) return Collections.emptyList();
@@ -232,7 +301,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
 
     public void pick(int tile) {
         VocabularySession.Question question = currentQuestion();
-        if (busy || question == null || question.letters == null || result != null || currentFeedback() != null) return;
+        if (busy || question == null || question.letters == null || currentFeedback() != null) return;
         if (tile < 0 || tile >= question.letters.size()) return;
         List<Integer> list = picks.get(question.vocabulary_id);
         if (list == null) { list = new ArrayList<>(); picks.put(question.vocabulary_id, list); }
@@ -274,39 +343,52 @@ public final class VocabularyLessonViewModel extends ViewModel {
         return out.toString().trim().replaceAll("\\s+", " ");
     }
 
-    public void previousQuestion() {
-        if (!busy && questionIndex > 0) { questionIndex--; error = null; changed(); }
-    }
+    // ---------- Ghép cặp (ôn tập, không tính điểm) ----------
 
-    public boolean isLastQuestion() {
-        return check != null && questionIndex + 1 >= check.questions.size();
-    }
-
-    /** Sau: sang câu kế, giữ nguyên chữ đã xếp để có thể quay lại sửa. */
-    public void nextQuestion() {
-        if (busy || check == null || isLastQuestion()) return;
-        questionIndex++;
-        error = null;
-        changed();
-    }
-
-    public int unansweredCount() {
-        if (check == null) return 0;
-        int count = 0;
-        for (VocabularySession.Question question : check.questions) {
-            List<Integer> list = picks.get(question.vocabulary_id);
-            if (!checked.containsKey(question.vocabulary_id) && (list == null || list.isEmpty())) count++;
+    public Set<Long> matchedWords() {
+        Set<Long> set = matched.get(stepIndex);
+        if (set == null) {
+            set = new HashSet<>();
+            // Bước đã đi qua thì coi như đã ghép xong để xem lại
+            LessonPlan.Step step = currentStep();
+            if (step != null && stepIndex < frontier) set.addAll(step.words);
+            matched.put(stepIndex, set);
         }
-        return count;
+        return set;
     }
+
+    public boolean matchDone() {
+        LessonPlan.Step step = currentStep();
+        return step != null && step.type == LessonPlan.MATCH && matchedWords().containsAll(step.words);
+    }
+
+    /** Chạm một ô: chọn đủ hai bên thì so cặp; đúng thì khóa cặp, sai thì tô đỏ cho tới lần chạm sau. */
+    public boolean tapMatch(boolean leftSide, long id) {
+        if (busy || matchedWords().contains(id)) return false;
+        wrongLeft = wrongRight = -1;
+        if (leftSide) matchLeft = matchLeft == id ? -1 : id; else matchRight = matchRight == id ? -1 : id;
+        boolean right = false;
+        if (matchLeft >= 0 && matchRight >= 0) {
+            if (matchLeft == matchRight) { matchedWords().add(matchLeft); right = true; }
+            else { wrongLeft = matchLeft; wrongRight = matchRight; }
+            matchLeft = matchRight = -1;
+        }
+        changed();
+        return right;
+    }
+
+    private void clearMatchSelection() {
+        matchLeft = matchRight = wrongLeft = wrongRight = -1;
+    }
+
+    // ---------- Nộp bài, xem lại ----------
 
     public void submit() {
         if (busy || check == null) return;
         List<VocabularySession.Answer> submitted = new ArrayList<>();
         for (VocabularySession.Question question : check.questions) {
             VocabularySession.Checked done = checked.get(question.vocabulary_id);
-            submitted.add(new VocabularySession.Answer(question.vocabulary_id, done != null ? text(done.answer)
-                    : answerText(question, picks.get(question.vocabulary_id))));
+            submitted.add(new VocabularySession.Answer(question.vocabulary_id, done != null ? text(done.answer) : ""));
         }
         begin();
         Call<VocabularySession.Result> call = api.submit(check.id, Collections.singletonMap("answers", submitted));
