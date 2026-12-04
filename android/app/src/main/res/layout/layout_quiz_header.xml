@@ -24,10 +24,4 @@
         android:maxLines="1"
         android:ellipsize="end"
         style="@style/Text.Title" />
-    <ImageButton
-        android:id="@+id/btnClose"
-        style="@style/IconButton"
-        android:src="@drawable/ic_x"
-        app:tint="@color/app_text_secondary"
-        android:contentDescription="@string/assess_leave" />
 </LinearLayout>

@@ -100,15 +100,6 @@
         android:label="flashcard_front"
         tools:layout="@layout/fragment_flashcard" />
 
-    <fragment
-        android:id="@+id/flashcard_back"
-        android:name="com.example.nt118_project.core.ui.ScreenFragment"
-        android:label="flashcard_back">
-        <argument
-            android:name="layout"
-            android:defaultValue="@layout/fragment_flashcard_back"
-            app:argType="reference" />
-    </fragment>
 
     <fragment
         android:id="@+id/review_decks"
@@ -150,33 +141,12 @@
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
     </fragment>
 
-    <fragment
-        android:id="@+id/quiz_correct"
-        android:name="com.example.nt118_project.core.ui.ScreenFragment"
-        android:label="quiz_correct">
-        <argument
-            android:name="layout"
-            android:defaultValue="@layout/fragment_quiz_correct"
-            app:argType="reference" />
-    </fragment>
 
-    <fragment
-        android:id="@+id/quiz_wrong"
-        android:name="com.example.nt118_project.core.ui.ScreenFragment"
-        android:label="quiz_wrong">
-        <argument
-            android:name="layout"
-            android:defaultValue="@layout/fragment_quiz_wrong"
-            app:argType="reference" />
-    </fragment>
 
     <fragment android:id="@+id/quiz_match" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_match">
         <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
     </fragment>
 
-    <fragment android:id="@+id/quiz_order" android:name="com.example.nt118_project.feature.exam.StudyCatalogFragment" android:label="quiz_order">
-        <argument android:name="catalogKind" app:argType="string" android:defaultValue="quiz" />
-    </fragment>
 
     <fragment
         android:id="@+id/dictionary_search"
@@ -196,9 +166,7 @@
 
     <fragment android:id="@+id/exam_result" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_result" />
 
-    <fragment android:id="@+id/exam_timeup" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_timeup" />
 
-    <fragment android:id="@+id/exam_review" android:name="com.example.nt118_project.feature.exam.AssessmentFragment" android:label="exam_review" />
 
     <fragment android:id="@+id/stats" android:name="com.example.nt118_project.feature.stats.StatsFragment" android:label="stats" />
 

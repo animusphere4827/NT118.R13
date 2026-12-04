@@ -64,7 +64,6 @@ public class BadgeCongratsFragment extends Fragment {
                 : new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(unlocked)));
 
         binding.btnBack.setOnClickListener(v -> nav.popBackStack());
-        binding.btnClose.setOnClickListener(v -> nav.popBackStack());
         binding.btnLater.setOnClickListener(v -> nav.popBackStack());
         binding.btnShare.setOnClickListener(v -> share());
         binding.btnFeature.setOnClickListener(v -> feature(nav));

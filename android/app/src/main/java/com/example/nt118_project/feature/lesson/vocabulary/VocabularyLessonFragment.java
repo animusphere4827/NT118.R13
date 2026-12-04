@@ -214,6 +214,8 @@ public final class VocabularyLessonFragment extends Fragment {
     /** Khung phản hồi ở đáy: đúng thì xanh, sai thì đỏ kèm đáp án đúng; đọc to đáp án một lần. */
     private void renderFeedback(View view, VocabularySession.Question question, VocabularySession.Checked feedback) {
         View panel = view.findViewById(R.id.vocabFeedback);
+        // Khung phản hồi đã có nút phát âm: ẩn nút ở câu hỏi để không có hai nút cùng việc
+        view.findViewById(R.id.vocabSpeak).setVisibility(feedback == null ? View.VISIBLE : View.INVISIBLE);
         if (feedback == null) { panel.setVisibility(View.GONE); return; }
         boolean right = feedback.is_correct;
         panel.setVisibility(View.VISIBLE);

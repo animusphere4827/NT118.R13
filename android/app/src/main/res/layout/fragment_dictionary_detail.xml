@@ -48,12 +48,6 @@
                 android:layout_height="wrap_content"
                 style="@style/Text.Title"
                 android:text="@string/dictionary_detail_10" />
-            <ImageButton
-                android:id="@+id/btnBookmark"
-                style="@style/IconButton"
-                android:src="@drawable/ic_bookmark"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/dictionary_detail_09" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"

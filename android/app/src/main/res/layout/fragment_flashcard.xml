@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Phiên lật thẻ: gộp hai frame Figma "Flashcard: mặt trước" (fragment_flashcard_front)
-    và "Flashcard: mặt sau" (fragment_flashcard_back) để lật bằng animation trong cùng một màn.
+    để lật bằng animation trong cùng một màn.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -57,11 +57,6 @@
                 style="@style/IconButton"
                 android:contentDescription="@string/flash_autoplay"
                 android:src="@drawable/ic_play" />
-            <ImageButton
-                android:id="@+id/btnClose"
-                style="@style/IconButton"
-                android:contentDescription="@string/flashcard_front_08"
-                android:src="@drawable/ic_x" />
         </LinearLayout>
 
         <androidx.core.widget.NestedScrollView

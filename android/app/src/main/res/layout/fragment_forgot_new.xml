@@ -49,11 +49,6 @@
                 android:layout_height="wrap_content"
                 style="@style/Text.Title"
                 android:text="@string/forgot_new_08" />
-            <ImageButton
-                style="@style/IconButton"
-                android:src="@drawable/ic_ellipsis"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/register_12" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"

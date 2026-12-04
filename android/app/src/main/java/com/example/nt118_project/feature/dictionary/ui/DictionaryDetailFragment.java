@@ -87,7 +87,6 @@ public class DictionaryDetailFragment extends Fragment {
         // Chạm câu ví dụ tiếng Anh để nghe
         binding.txtExample.setOnClickListener(v -> speaker.speak(binding.txtExample.getText().toString()));
         binding.btnAddFlashcard.setOnClickListener(v -> addToDeck());
-        binding.btnBookmark.setOnClickListener(v -> addToDeck());
 
         WordDetailViewModel viewModel = new ViewModelProvider(this).get(WordDetailViewModel.class);
         viewModel.detail().observe(getViewLifecycleOwner(), state -> {

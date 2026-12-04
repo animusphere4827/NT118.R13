@@ -48,12 +48,6 @@
                 android:layout_height="wrap_content"
                 style="@style/Text.Title"
                 android:text="@string/profile_06" />
-            <ImageButton
-                android:id="@+id/btnSaveTop"
-                style="@style/IconButton"
-                android:src="@drawable/ic_check"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/profile_edit_10" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"

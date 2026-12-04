@@ -123,11 +123,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1" />
-                <TextView
-                    android:id="@+id/btnExit"
-                    android:layout_marginTop="16dp"
-                    style="@style/Button.Primary"
-                    android:text="@string/assess_back_result" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

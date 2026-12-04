@@ -86,7 +86,6 @@ public class FlashcardFragment extends Fragment {
         binding.cardContainer.setCameraDistance(8000 * density);
 
         binding.btnBack.setOnClickListener(v -> close());
-        binding.btnClose.setOnClickListener(v -> close());
         binding.btnFinish.setOnClickListener(v -> close());
         binding.btnUndo.setOnClickListener(v -> {
             if (flying) return;
@@ -212,7 +211,8 @@ public class FlashcardFragment extends Fragment {
         binding.progress.setVisibility(v);
         binding.txtCounter.setVisibility(v);
         binding.txtRemaining.setVisibility(v);
-        binding.btnFlipIcon.setVisibility(v);
+        // nút lật nhỏ chỉ dùng để lật về mặt trước; mặt trước đã có nút "Chạm để lật"
+        binding.btnFlipIcon.setVisibility(visible && displayedBack ? View.VISIBLE : View.GONE);
         binding.btnAutoPlay.setVisibility(v);
         if (!visible) {
             binding.groupFrontActions.setVisibility(View.GONE);
@@ -299,6 +299,7 @@ public class FlashcardFragment extends Fragment {
         binding.faceBack.setVisibility(back ? View.VISIBLE : View.GONE);
         binding.groupFrontActions.setVisibility(back ? View.GONE : View.VISIBLE);
         binding.groupBackActions.setVisibility(back ? View.VISIBLE : View.GONE);
+        binding.btnFlipIcon.setVisibility(back && binding.cardContainer.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
         binding.txtMode.setText(back ? R.string.flashcard_back_05
                 : viewModel.isFreePractice() ? R.string.flash_mode_free : R.string.flash_mode_due);
         // Mặt trước chỉ nhắc chạm để lật; mặt sau có dòng hỏi mức nhớ và cách vuốt ở khu nút

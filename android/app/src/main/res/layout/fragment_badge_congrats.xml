@@ -48,12 +48,6 @@
                 android:layout_height="wrap_content"
                 style="@style/Text.Title"
                 android:text="@string/badge_congrats_07" />
-            <ImageButton
-                style="@style/IconButton"
-                android:id="@+id/btnClose"
-                android:src="@drawable/ic_x"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/flashcard_front_08" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"

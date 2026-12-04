@@ -49,11 +49,6 @@
                 android:layout_height="wrap_content"
                 style="@style/Text.Title"
                 android:text="@string/exam_list_02" />
-            <ImageButton
-                style="@style/IconButton"
-                android:src="@drawable/ic_clock"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/exam_timeup_08" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"

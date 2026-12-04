@@ -368,7 +368,6 @@ public final class AssessmentFragment extends Fragment {
             case REVIEW: {
                 FragmentExamReviewBinding b = FragmentExamReviewBinding.inflate(inflater, host, true);
                 b.btnBack.setOnClickListener(v -> back());
-                b.btnExit.setOnClickListener(v -> back());
                 b.btnOnlyWrong.setOnClickListener(v -> {
                     onlyWrong = !onlyWrong;
                     reviewFilter = 0;
@@ -563,7 +562,6 @@ public final class AssessmentFragment extends Fragment {
 
     private void quizHeader(LayoutQuizHeaderBinding header) {
         header.btnBack.setOnClickListener(v -> back());
-        header.btnClose.setOnClickListener(v -> back());
     }
 
     private void bindQuizTop(LayoutQuizHeaderBinding header, LayoutQuizProgressBinding top, int kindRes) {
@@ -933,7 +931,6 @@ public final class AssessmentFragment extends Fragment {
         int index = questionIndex(questions, reviewQuestionId);
         b.txtCaption.setText(value(model.attempt(), "content_title"));
         b.txtHeadline.setText(R.string.assess_selected_question);
-        b.btnExit.setText(R.string.assess_back_mistakes);
         b.btnOnlyWrong.setVisibility(View.GONE);
         b.chipRow.setVisibility(View.GONE);
         b.reviewList.removeAllViews();

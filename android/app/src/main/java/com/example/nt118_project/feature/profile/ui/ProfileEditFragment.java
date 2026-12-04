@@ -62,7 +62,6 @@ public class ProfileEditFragment extends Fragment {
 
         binding.btnBack.setOnClickListener(v -> nav.popBackStack());
         binding.btnSave.setOnClickListener(v -> save());
-        binding.btnSaveTop.setOnClickListener(v -> save());
         binding.txtChangeAvatar.setOnClickListener(v -> showAvatarOptions());
         binding.avatarFrame.setOnClickListener(v -> showAvatarOptions());
         for (int i = 0; i < goals.length; i++) {
@@ -129,7 +128,6 @@ public class ProfileEditFragment extends Fragment {
         Resource<UserDto> saving = viewModel.saveState().getValue();
         boolean enabled = !(saving != null && saving.isLoading()) && !viewModel.isUploading();
         binding.btnSave.setEnabled(enabled);
-        binding.btnSaveTop.setEnabled(enabled);
         binding.btnSave.setAlpha(enabled ? 1f : 0.6f);
     }
 
