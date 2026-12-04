@@ -67,6 +67,7 @@ public final class VocabularyLessonViewModel extends ViewModel {
                 session = response.data;
                 result = null;
                 review = null;
+                relearn = null;
                 adoptCheck(session.check);
             } else error = response.message;
             changed();
@@ -446,6 +447,38 @@ public final class VocabularyLessonViewModel extends ViewModel {
     }
 
     /** Đóng danh sách từ đã học, quay lại đúng chỗ đang học, kiểm tra hoặc xem kết quả. */
+    // ---------- Học lại sau khi nộp bài ----------
+
+    /** Các từ đang học lại (theo thứ tự trong bài kiểm tra); null khi không ở chế độ học lại. */
+    public List<Long> relearn;
+    public int relearnIndex;
+    /** Từ trả lời sai ở lần nộp vừa rồi, để đánh dấu trên thẻ khi học lại. */
+    public final java.util.Set<Long> relearnWrong = new java.util.HashSet<>();
+
+    /** Xem lại lần lượt thẻ các từ vừa kiểm tra; chỉ hiển thị trên máy, không gửi gì lên server. */
+    public void startRelearn() {
+        if (busy || check == null || check.questions == null || check.questions.isEmpty()) return;
+        relearn = new ArrayList<>();
+        for (VocabularySession.Question question : check.questions) relearn.add(question.vocabulary_id);
+        relearnWrong.clear();
+        if (result != null && result.review != null) for (VocabularySession.Review item : result.review) {
+            if (!item.is_correct) relearnWrong.add(item.vocabulary_id);
+        }
+        relearnIndex = 0;
+        changed();
+    }
+
+    public void relearnMove(int delta) {
+        if (relearn == null) return;
+        relearnIndex = Math.max(0, Math.min(relearn.size() - 1, relearnIndex + delta));
+        changed();
+    }
+
+    public void closeRelearn() {
+        relearn = null;
+        changed();
+    }
+
     public void closeReview() {
         if (busy || review == null) return;
         review = null;
