@@ -189,12 +189,9 @@ public final class AssessmentFragment extends Fragment {
         java.util.List<Integer> blank = numbers(false);
         java.util.List<Integer> flagged = numbers(true);
         StringBuilder message = new StringBuilder(getString(R.string.assess_submit_msg, answered, model.questions().size()));
-        if (!blank.isEmpty()) message.append("
-
-").append(getString(R.string.assess_submit_blank, list(blank)));
-        if (!flagged.isEmpty()) message.append("
-
-").append(getString(R.string.assess_submit_flagged, list(flagged)));
+        String gap = System.lineSeparator() + System.lineSeparator();
+        if (!blank.isEmpty()) message.append(gap).append(getString(R.string.assess_submit_blank, list(blank)));
+        if (!flagged.isEmpty()) message.append(gap).append(getString(R.string.assess_submit_flagged, list(flagged)));
         dismissDialog();
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.assess_submit_title)
