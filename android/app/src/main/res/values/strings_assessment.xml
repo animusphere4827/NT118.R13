@@ -23,7 +23,7 @@
     <string name="assess_saved">Đáp án được lưu tự động. Chạm lại lựa chọn để bỏ chọn.</string>
     <string name="assess_number">CÂU %1$d</string>
     <string name="assess_part">PART %1$d</string>
-    <string name="assess_block">Câu %1$d đến %2$d / %3$d</string>
+    <string name="assess_block">Đã làm %1$d/%2$d câu · bấm số để chuyển câu</string>
     <string name="assess_current">Hiện tại: %1$d</string>
     <string name="assess_legend">Câu %1$d · %2$d trống · %3$d đánh dấu</string>
     <string name="assess_flag">Đánh dấu câu này để xem lại</string>
@@ -115,8 +115,9 @@
     <string name="assess_selected_question">Ôn câu đã chọn</string>
     <string name="assess_selected_question_missing">Không tìm thấy câu này trong bài đã nộp.</string>
     <string name="assess_back_mistakes">Về sổ câu sai</string>
-    <string name="assess_block_prev">10 câu trước</string>
-    <string name="assess_block_next">10 câu sau</string>
+    <string name="assess_grid_open">Mở danh sách câu hỏi</string>
+    <string name="assess_grid_close">Đóng danh sách câu hỏi</string>
+    <string name="assess_grid_title">Danh sách câu hỏi</string>
     <string name="assess_legend_short">%1$d câu trống · %2$d câu đánh dấu</string>
     <string name="assess_timer_desc">Còn %1$s</string>
     <string name="assess_go_question">Tới câu %1$d</string>

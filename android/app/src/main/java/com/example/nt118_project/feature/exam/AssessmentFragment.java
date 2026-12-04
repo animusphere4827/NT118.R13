@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.GravityCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -65,10 +66,8 @@ public final class AssessmentFragment extends Fragment {
 
     private enum Screen { INTRO, TAKE, FILL, MATCH, ORDER, TIMEUP, RESULT, REVIEW }
 
-    private static final int BLOCK = 10;
     private static final int PER_ROW = 5;
     /** Nhóm câu đang xem trên lưới (-1: theo câu hiện tại), nhóm vừa vẽ và câu hiện tại lần vẽ trước. */
-    private int viewBlock = -1, shownBlock, lastIndex = -1;
 
     private AssessmentViewModel model;
     private FrameLayout host;
@@ -142,6 +141,14 @@ public final class AssessmentFragment extends Fragment {
     }
 
     private void back() {
+        // Ngăn danh sách câu đang mở thì nút quay lại chỉ đóng ngăn
+        if (binding instanceof FragmentExamTakeBinding) {
+            FragmentExamTakeBinding take = (FragmentExamTakeBinding) binding;
+            if (take.drawer.isDrawerOpen(GravityCompat.END)) {
+                take.drawer.closeDrawer(GravityCompat.END);
+                return;
+            }
+        }
         if (reviewQuestionId > 0) {
             nav().popBackStack();
             return;
@@ -205,7 +212,6 @@ public final class AssessmentFragment extends Fragment {
             // Nút ngắn "Tới câu N" để ba nút nằm trên một hàng, không bị xếp chồng
             int number = !flagged.isEmpty() ? flagged.get(0) : blank.get(0);
             builder.setNeutralButton(getString(R.string.assess_go_question, number), (d, w) -> {
-                viewBlock = -1;
                 model.move(number - 1);
             });
         }
@@ -311,8 +317,16 @@ public final class AssessmentFragment extends Fragment {
                 b.btnBack.setOnClickListener(v -> back());
                 b.btnFlag.setOnClickListener(v -> model.choose(nullable(value(current(), "selected_label")),
                         !yes(current(), "marked_for_review")));
-                b.btnBlockPrev.setOnClickListener(v -> { viewBlock = Math.max(0, shownBlock - 1); render(); });
-                b.btnBlockNext.setOnClickListener(v -> { viewBlock = shownBlock + 1; render(); });
+                b.btnGrid.setOnClickListener(v -> b.drawer.openDrawer(GravityCompat.END));
+                b.btnGridClose.setOnClickListener(v -> b.drawer.closeDrawer(GravityCompat.END));
+                // Mở ngăn thì cuộn tới hàng chứa câu đang làm, đề dài không phải tự tìm
+                b.drawer.addDrawerListener(new androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
+                    @Override
+                    public void onDrawerOpened(@NonNull View panel) {
+                        View row = b.gridBox.getChildAt(model.index / PER_ROW);
+                        if (row != null) b.gridScroll.smoothScrollTo(0, Math.max(0, row.getTop() - dp(48)));
+                    }
+                });
                 b.btnPrev.setOnClickListener(v -> model.move(model.index - 1));
                 b.btnNext.setOnClickListener(v -> model.move(model.index + 1));
                 b.btnSubmit.setOnClickListener(v -> confirmSubmit());
@@ -467,20 +481,10 @@ public final class AssessmentFragment extends Fragment {
                     yes(q, "marked_for_review")));
         }
 
-        // Nhóm 10 câu đang xem: theo câu hiện tại, trừ khi người dùng vừa lật sang nhóm khác bằng mũi tên
-        if (model.index != lastIndex) { viewBlock = -1; lastIndex = model.index; }
-        int blocks = Math.max(1, (total + BLOCK - 1) / BLOCK);
-        int block = Math.min(viewBlock >= 0 ? viewBlock : model.index / BLOCK, blocks - 1);
-        shownBlock = block;
-        b.btnBlockPrev.setVisibility(blocks > 1 ? View.VISIBLE : View.GONE);
-        b.btnBlockNext.setVisibility(blocks > 1 ? View.VISIBLE : View.GONE);
-        b.btnBlockPrev.setEnabled(block > 0);
-        b.btnBlockPrev.setAlpha(block > 0 ? 1f : 0.35f);
-        b.btnBlockNext.setEnabled(block + 1 < blocks);
-        b.btnBlockNext.setAlpha(block + 1 < blocks ? 1f : 0.35f);
-        int first = block * BLOCK;
-        int last = Math.min(total, first + BLOCK);
-        b.txtBlock.setText(getString(R.string.assess_block, first + 1, last, total));
+        // Ngăn bên phải liệt kê đủ mọi câu, cuộn dọc; không chia nhóm 10 câu nữa
+        int first = 0;
+        int last = total;
+        b.txtBlock.setText(getString(R.string.assess_block, answered, total));
         b.gridBox.removeAllViews();
         LinearLayout line = null;
         for (int i = first; i < last; i++) {
@@ -510,7 +514,10 @@ public final class AssessmentFragment extends Fragment {
                 ((LinearLayout.LayoutParams) cell.getLayoutParams()).setMarginStart(0);
             }
             int target = i;
-            cell.setOnClickListener(v -> model.move(target));
+            cell.setOnClickListener(v -> {
+                model.move(target);
+                b.drawer.closeDrawer(GravityCompat.END);
+            });
             line.addView(cell);
         }
         // giữ ô cuối hàng cuối đúng kích thước khi khối không đủ 5 câu
