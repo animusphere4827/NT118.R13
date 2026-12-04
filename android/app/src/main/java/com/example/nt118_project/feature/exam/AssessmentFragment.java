@@ -32,6 +32,7 @@ import com.example.nt118_project.databinding.FragmentAssessmentIntroBinding;
 import com.example.nt118_project.databinding.FragmentExamResultBinding;
 import com.example.nt118_project.databinding.FragmentExamReviewBinding;
 import com.example.nt118_project.databinding.FragmentExamTakeBinding;
+import com.example.nt118_project.databinding.ItemExamQuestionBinding;
 import com.example.nt118_project.databinding.FragmentExamTimeupBinding;
 import com.example.nt118_project.databinding.FragmentQuizMatchBinding;
 import com.example.nt118_project.databinding.FragmentQuizOrderBinding;
@@ -67,6 +68,8 @@ public final class AssessmentFragment extends Fragment {
     private enum Screen { INTRO, TAKE, FILL, MATCH, ORDER, TIMEUP, RESULT, REVIEW }
 
     private static final int PER_ROW = 5;
+    /** Câu đã cuộn tới lần vẽ trước; đổi câu thì cuộn lại. */
+    private int shownIndex = -1;
     /** Nhóm câu đang xem trên lưới (-1: theo câu hiện tại), nhóm vừa vẽ và câu hiện tại lần vẽ trước. */
 
     private AssessmentViewModel model;
@@ -315,8 +318,6 @@ public final class AssessmentFragment extends Fragment {
             case TAKE: {
                 FragmentExamTakeBinding b = FragmentExamTakeBinding.inflate(inflater, host, true);
                 b.btnBack.setOnClickListener(v -> back());
-                b.btnFlag.setOnClickListener(v -> model.choose(nullable(value(current(), "selected_label")),
-                        !yes(current(), "marked_for_review")));
                 b.btnGrid.setOnClickListener(v -> b.drawer.openDrawer(GravityCompat.END));
                 b.btnGridClose.setOnClickListener(v -> b.drawer.closeDrawer(GravityCompat.END));
                 // Mở ngăn thì cuộn tới hàng chứa câu đang làm, đề dài không phải tự tìm
@@ -327,8 +328,9 @@ public final class AssessmentFragment extends Fragment {
                         if (row != null) b.gridScroll.smoothScrollTo(0, Math.max(0, row.getTop() - dp(48)));
                     }
                 });
-                b.btnPrev.setOnClickListener(v -> model.move(model.index - 1));
-                b.btnNext.setOnClickListener(v -> model.move(model.index + 1));
+                // Trước/sau nhảy theo màn: cả nhóm câu chung đoạn văn tính là một màn
+                b.btnPrev.setOnClickListener(v -> model.move(groupRange(model.index)[0] - 1));
+                b.btnNext.setOnClickListener(v -> model.move(groupRange(model.index)[1]));
                 b.btnSubmit.setOnClickListener(v -> confirmSubmit());
                 return b;
             }
@@ -452,11 +454,6 @@ public final class AssessmentFragment extends Fragment {
         boolean locked = model.loading || model.submitting;
         b.txtTitle.setText(value(model.attempt(), "content_title"));
         showTimer(b.txtTimer);
-        boolean flagged = yes(q, "marked_for_review");
-        b.btnFlag.setColorFilter(ContextCompat.getColor(requireContext(),
-                flagged ? R.color.path_orange : R.color.app_text_secondary));
-        b.btnFlag.setContentDescription(getString(flagged ? R.string.assess_unflag : R.string.assess_flag));
-        b.btnFlag.setEnabled(!locked);
         b.txtPart.setText(getString(R.string.assess_part, (int) number(q, "part_id")));
         b.txtAnswered.setText(getString(R.string.assess_answered, answered, total));
         b.progress.setProgress(total == 0 ? 0 : answered * 100 / total);
@@ -464,21 +461,23 @@ public final class AssessmentFragment extends Fragment {
                 : getString(model.saving ? R.string.assess_saving : R.string.assess_saved));
 
         bindPassages(b.passageBox, q);
-        b.txtNumber.setText(getString(R.string.assess_number, model.index + 1));
-        b.txtQuestion.setText(value(q, "question_text"));
-
-        b.optionList.removeAllViews();
-        String selected = value(q, "selected_label");
-        for (JsonElement item : rows(q, "options")) {
-            JsonObject option = item.getAsJsonObject();
-            String label = value(option, "label");
-            ItemExamOptionBinding row = ItemExamOptionBinding.inflate(getLayoutInflater(), b.optionList, true);
-            row.txtLabel.setText(getString(R.string.assess_option_label, label));
-            row.txtText.setText(value(option, "option_text"));
-            row.getRoot().setSelected(label.equals(selected));
-            row.getRoot().setEnabled(!locked);
-            row.getRoot().setOnClickListener(v -> model.choose(label.equals(selected) ? null : label,
-                    yes(q, "marked_for_review")));
+        int[] range = groupRange(model.index);
+        if (range[1] - range[0] > 1) {
+            b.passageBox.setVisibility(View.VISIBLE);
+            b.passageBox.addView(text(getString(R.string.assess_group_range, range[0] + 1, range[1]), R.style.Text_Caption, 0), 0);
+        }
+        b.questionList.removeAllViews();
+        View focus = null;
+        for (int i = range[0]; i < range[1]; i++) {
+            View card = bindTakeQuestion(b.questionList, questions.get(i).getAsJsonObject(), i, locked);
+            if (i == model.index) focus = card;
+        }
+        // Sang màn khác thì lên đầu (thấy đoạn văn); bấm số câu trong cùng nhóm thì cuộn tới đúng câu đó
+        if (model.index != shownIndex) {
+            boolean newScreen = shownIndex < 0 || shownIndex < range[0] || shownIndex >= range[1];
+            shownIndex = model.index;
+            View target = model.index == range[0] && newScreen ? null : focus;
+            b.scroll.post(() -> b.scroll.smoothScrollTo(0, target == null ? 0 : Math.max(0, b.questionList.getTop() + target.getTop() - dp(8))));
         }
 
         // Ngăn bên phải liệt kê đủ mọi câu, cuộn dọc; không chia nhóm 10 câu nữa
@@ -498,7 +497,7 @@ public final class AssessmentFragment extends Fragment {
             }
             TextView cell = (TextView) getLayoutInflater().inflate(R.layout.item_exam_cell, line, false);
             JsonObject item = questions.get(i).getAsJsonObject();
-            boolean isCurrent = i == model.index;
+            boolean isCurrent = i >= range[0] && i < range[1];
             boolean done = !value(item, "selected_label").isEmpty();
             boolean marked = yes(item, "marked_for_review");
             // Câu đánh dấu tô cam để dễ thấy khi rà lại trước khi nộp
@@ -529,11 +528,54 @@ public final class AssessmentFragment extends Fragment {
                 line.addView(spacer, params);
             }
         }
-        b.btnPrev.setVisibility(model.index > 0 ? View.VISIBLE : View.INVISIBLE);
-        b.btnNext.setVisibility(model.index + 1 < total ? View.VISIBLE : View.INVISIBLE);
+        b.btnPrev.setVisibility(range[0] > 0 ? View.VISIBLE : View.INVISIBLE);
+        b.btnNext.setVisibility(range[1] < total ? View.VISIBLE : View.INVISIBLE);
         b.txtLegend.setText(getString(R.string.assess_legend_short, total - answered, numbers(true).size()));
         b.btnSubmit.setText(model.submitting ? R.string.assess_submitting : R.string.exam_take_16);
         b.btnSubmit.setEnabled(!locked);
+    }
+
+    /** Một câu trong màn làm bài: số câu, nút đánh dấu riêng của câu, đề, các lựa chọn. */
+    private View bindTakeQuestion(LinearLayout list, JsonObject q, int at, boolean locked) {
+        ItemExamQuestionBinding card = ItemExamQuestionBinding.inflate(getLayoutInflater(), list, true);
+        if (list.getChildCount() == 1) ((LinearLayout.LayoutParams) card.getRoot().getLayoutParams()).topMargin = dp(12);
+        card.txtNumber.setText(getString(R.string.assess_number, at + 1));
+        String text = value(q, "question_text");
+        card.txtQuestion.setText(text);
+        card.txtQuestion.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        String selected = value(q, "selected_label");
+        boolean flagged = yes(q, "marked_for_review");
+        card.btnFlag.setColorFilter(ContextCompat.getColor(requireContext(),
+                flagged ? R.color.path_orange : R.color.app_text_secondary));
+        card.btnFlag.setContentDescription(getString(flagged ? R.string.assess_unflag : R.string.assess_flag));
+        card.btnFlag.setEnabled(!locked);
+        card.btnFlag.setOnClickListener(v -> model.choose(at, nullable(selected), !flagged));
+        for (JsonElement item : rows(q, "options")) {
+            JsonObject option = item.getAsJsonObject();
+            String label = value(option, "label");
+            ItemExamOptionBinding row = ItemExamOptionBinding.inflate(getLayoutInflater(), card.optionList, true);
+            row.txtLabel.setText(getString(R.string.assess_option_label, label));
+            row.txtText.setText(value(option, "option_text"));
+            row.getRoot().setSelected(label.equals(selected));
+            row.getRoot().setEnabled(!locked);
+            row.getRoot().setOnClickListener(v -> model.choose(at, label.equals(selected) ? null : label, flagged));
+        }
+        return card.getRoot();
+    }
+
+    /** Khoảng [đầu, cuối) các câu liền nhau cùng nhóm đoạn văn với câu at; câu lẻ thì chỉ chính nó. */
+    private int[] groupRange(int at) {
+        JsonArray questions = model.questions();
+        int total = questions.size();
+        if (total == 0) return new int[]{0, 0};
+        at = Math.max(0, Math.min(at, total - 1));
+        long group = number(questions.get(at).getAsJsonObject(), "group_id");
+        int start = at, end = at + 1;
+        if (group > 0) {
+            while (start > 0 && number(questions.get(start - 1).getAsJsonObject(), "group_id") == group) start--;
+            while (end < total && number(questions.get(end).getAsJsonObject(), "group_id") == group) end++;
+        }
+        return new int[]{start, end};
     }
 
     private void bindPassages(LinearLayout box, JsonObject q) {

@@ -76,12 +76,6 @@
                 android:src="@drawable/ic_grid"
                 app:tint="@color/app_text_secondary"
                 android:contentDescription="@string/assess_grid_open" />
-            <ImageButton
-                android:id="@+id/btnFlag"
-                style="@style/IconButton"
-                android:src="@drawable/ic_flag"
-                app:tint="@color/app_text_secondary"
-                android:contentDescription="@string/exam_take_17" />
         </LinearLayout>
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scroll"
@@ -141,30 +135,9 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:visibility="gone" />
+                <!-- Các câu đang hiện: một câu, hoặc cả nhóm câu dùng chung đoạn văn ở trên -->
                 <LinearLayout
-                    android:layout_marginTop="12dp"
-                    android:padding="16dp"
-                    android:background="@drawable/bg_card_big"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <TextView
-                        android:id="@+id/txtNumber"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Caption" />
-                    <TextView
-                        android:id="@+id/txtQuestion"
-                        android:fontFamily="serif"
-                        android:textStyle="normal"
-                        android:textSize="18sp"
-                        android:layout_marginTop="8dp"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Title" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/optionList"
+                    android:id="@+id/questionList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />

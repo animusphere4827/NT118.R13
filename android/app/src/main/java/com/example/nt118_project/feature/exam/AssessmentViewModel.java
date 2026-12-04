@@ -102,9 +102,11 @@ public final class AssessmentViewModel extends ViewModel {
         },failure->{loading=false;error=failure.message;changed();});
     }
     private void persist(){if(kind.equals("quiz"))return;JsonObject saved=new JsonObject();saved.addProperty("version",version);saved.add("answers",draft.snapshot());prefs.edit().putString(key(),saved.toString()).commit();}
-    public void choose(String label,boolean marked){
-        if(submitted()||submitting||loading||conflict||questions().size()==0)return;
-        JsonObject question=questions().get(index).getAsJsonObject();
+    public void choose(String label,boolean marked){choose(index,label,marked);}
+    /** Chọn đáp án cho câu ở vị trí at (màn Reading hiện cả nhóm câu chung đoạn văn). */
+    public void choose(int at,String label,boolean marked){
+        if(submitted()||submitting||loading||conflict||at<0||at>=questions().size())return;
+        JsonObject question=questions().get(at).getAsJsonObject();
         draft.put(number(question,"id"),label,marked);draft.apply(questions());persist();
         handler.removeCallbacks(saveTask);handler.postDelayed(saveTask,600);changed();
     }
