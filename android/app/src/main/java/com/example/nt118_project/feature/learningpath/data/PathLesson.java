@@ -15,6 +15,9 @@ public final class PathLesson {
     public final long contentId;
     public final PathUnlockPolicy.State serverState;
     public final boolean recommended;
+    /** Bài từ vựng chia nhóm 10 từ: số nhóm đã qua và tổng số nhóm (0 nếu không áp dụng). */
+    public final int partsDone;
+    public final int partsTotal;
 
     public PathLesson(@NonNull String id, @NonNull String title, @NonNull String subtitle,
                       @NonNull Type type, int minutes, boolean completed) {
@@ -24,6 +27,14 @@ public final class PathLesson {
     public PathLesson(@NonNull String id, @NonNull String title, @NonNull String subtitle,
                       @NonNull Type type, int minutes, boolean completed, long contentId,
                       PathUnlockPolicy.State serverState, boolean recommended) {
+        this(id, title, subtitle, type, minutes, completed, contentId, serverState, recommended, 0, 0);
+    }
+
+    public PathLesson(@NonNull String id, @NonNull String title, @NonNull String subtitle,
+                      @NonNull Type type, int minutes, boolean completed, long contentId,
+                      PathUnlockPolicy.State serverState, boolean recommended, int partsDone, int partsTotal) {
+        this.partsDone = partsDone;
+        this.partsTotal = partsTotal;
         this.contentId = contentId;
         this.serverState = serverState;
         this.recommended = recommended;

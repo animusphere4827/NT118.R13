@@ -22,5 +22,13 @@ public final class CoursePathDto {
         public boolean completed;
         public long content_id;
         public PathUnlockPolicy.State status;
+        /** Chỉ bài từ vựng: số từ đã qua và tổng số từ, để vẽ vòng tiến độ quanh ô bài. */
+        public Progress progress;
+    }
+
+    public static final class Progress {
+        public int passed_words;
+        public int total_words;
+        public int batch_size;
     }
 }

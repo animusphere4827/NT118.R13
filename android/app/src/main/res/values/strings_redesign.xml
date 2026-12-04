@@ -59,4 +59,5 @@
     <!-- Hồ sơ -->
     <string name="profile_group_study">HỌC TẬP</string>
     <string name="profile_group_account">TÀI KHOẢN</string>
+    <string name="tv3_lesson_parts">Đã xong %1$d/%2$d phần từ</string>
 </resources>

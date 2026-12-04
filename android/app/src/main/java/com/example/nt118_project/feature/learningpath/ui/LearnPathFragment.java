@@ -22,6 +22,7 @@ import com.example.nt118_project.databinding.FragmentTv3LearnPathBinding;
 import com.example.nt118_project.databinding.ItemTv3PathLessonBinding;
 import com.example.nt118_project.databinding.ItemTv3PathUnitBinding;
 
+import com.example.nt118_project.feature.learningpath.data.PathLesson;
 import com.example.nt118_project.feature.learningpath.data.PathUnit;
 import com.example.nt118_project.feature.learningpath.data.PathUnlockPolicy;
 import com.example.nt118_project.core.ui.BottomNavHelper;
@@ -182,6 +183,14 @@ public class LearnPathFragment extends Fragment {
             row.lessonBubble.setBackground(PathStyle.bubble(c, unitColor));
             ObjectAnimator bob = PathStyle.bob(row.lessonBubble);
             if (bob != null) animations.add(bob);
+        }
+
+        // Bài từ vựng đang học dở: vòng quanh ô chia theo nhóm từ, nhóm đã qua tô màu (1/3 nhóm = 1/3 vòng)
+        boolean ringed = entry.lesson.type == PathLesson.Type.VOCABULARY && entry.lesson.partsTotal > 1
+                && entry.state != PathUnlockPolicy.State.LOCKED && entry.state != PathUnlockPolicy.State.DONE;
+        if (ringed) {
+            row.lessonRing.setBackground(PathStyle.progressRing(c, unitColor, entry.lesson.partsDone, entry.lesson.partsTotal));
+            row.lessonMeta.setText(getString(R.string.tv3_lesson_parts, entry.lesson.partsDone, entry.lesson.partsTotal));
         }
 
         int offset = PathStyle.zigzagDp(step);

@@ -41,9 +41,15 @@ public final class ApiLearningPathRepository implements LearningPathRepository {
                         callback.onError("Dữ liệu bài học không hợp lệ");
                         return;
                     }
+                    int done = 0, total = 0;
+                    if (lesson.progress != null && lesson.progress.total_words > 0) {
+                        int size = Math.max(1, lesson.progress.batch_size);
+                        total = (lesson.progress.total_words + size - 1) / size;
+                        done = Math.min(total, lesson.progress.passed_words / size);
+                    }
                     lessons.add(new PathLesson(lesson.id, lesson.title, lesson.subtitle, lesson.type,
                             lesson.minutes, lesson.completed, lesson.content_id, lesson.status,
-                            Objects.equals(lesson.id, result.data.current_lesson_id)));
+                            Objects.equals(lesson.id, result.data.current_lesson_id), done, total));
                 }
                 units.add(new PathUnit(unit.id, unit.title, unit.description, lessons));
             }

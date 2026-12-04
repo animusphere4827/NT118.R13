@@ -116,6 +116,53 @@ public final class PathStyle {
         return d;
     }
 
+    /**
+     * Vòng tiến độ quanh ô bài từ vựng: chia thành từng cung bằng số nhóm từ, nhóm đã qua tô đậm,
+     * bắt đầu từ đỉnh và đi theo chiều kim đồng hồ (1/3 nhóm thì đi được 1/3 vòng).
+     */
+    public static Drawable progressRing(Context c, @ColorInt int color, int done, int total) {
+        return new SegmentRing(dp(c, 6), color, done, total);
+    }
+
+    private static final class SegmentRing extends Drawable {
+        private final android.graphics.Paint track = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint fill = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF box = new android.graphics.RectF();
+        private final int stroke, done, total;
+
+        SegmentRing(int stroke, @ColorInt int color, int done, int total) {
+            this.stroke = stroke;
+            this.done = Math.max(0, Math.min(done, total));
+            this.total = Math.max(1, total);
+            for (android.graphics.Paint paint : new android.graphics.Paint[]{track, fill}) {
+                paint.setStyle(android.graphics.Paint.Style.STROKE);
+                paint.setStrokeWidth(stroke);
+                paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            }
+            track.setColor((color & 0x00FFFFFF) | 0x33000000);
+            fill.setColor(color);
+        }
+
+        @Override public void draw(@androidx.annotation.NonNull android.graphics.Canvas canvas) {
+            box.set(getBounds());
+            box.inset(stroke / 2f + 1, stroke / 2f + 1);
+            float slice = 360f / total;
+            // Khe giữa các cung đủ thấy ranh giới từng nhóm; một nhóm thì vẽ liền vòng
+            float gap = total > 1 ? Math.min(14f, slice * 0.25f) : 0f;
+            for (int i = 0; i < total; i++) {
+                float start = -90f + i * slice + gap / 2f;
+                canvas.drawArc(box, start, slice - gap, false, i < done ? fill : track);
+            }
+        }
+
+        @Override public void setAlpha(int alpha) { track.setAlpha(alpha); fill.setAlpha(alpha); }
+        @Override public void setColorFilter(@androidx.annotation.Nullable android.graphics.ColorFilter filter) {
+            track.setColorFilter(filter);
+            fill.setColorFilter(filter);
+        }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
     /** Bong bóng chữ "Bắt đầu": nền bề mặt, viền và chữ theo màu phần. */
     public static Drawable bubble(Context c, @ColorInt int color) {
         GradientDrawable d = new GradientDrawable();
