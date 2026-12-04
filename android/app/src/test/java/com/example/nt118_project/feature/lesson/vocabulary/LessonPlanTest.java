@@ -37,23 +37,26 @@ public class LessonPlanTest {
     }
 
     @Test
-    public void tenNewWordsIntroduceEachAndMatchEveryFive() {
+    public void newBatchShowsAllWordsBeforeChecking() {
         List<LessonPlan.Step> steps = LessonPlan.build(questions(10), Collections.emptySet());
         assertEquals(22, steps.size());
-        assertEquals(LessonPlan.INTRO, steps.get(0).type);
-        assertEquals(LessonPlan.QUESTION, steps.get(1).type);
-        assertEquals(LessonPlan.MATCH, steps.get(10).type);
-        assertEquals(Arrays.asList(1L, 2L, 3L, 4L, 5L), steps.get(10).words);
+        for (int i = 0; i < 10; i++) {
+            assertEquals(LessonPlan.INTRO, steps.get(i).type);
+            assertEquals(i, steps.get(i).question);
+        }
+        assertEquals(LessonPlan.QUESTION, steps.get(10).type);
+        assertEquals(LessonPlan.MATCH, steps.get(15).type);
+        assertEquals(Arrays.asList(1L, 2L, 3L, 4L, 5L), steps.get(15).words);
         assertEquals(LessonPlan.MATCH, steps.get(21).type);
     }
 
     @Test
-    public void checkedWordsSkipIntroAndFullyCheckedGroupSkipsMatch() {
+    public void resumedCheckSkipsIntrosAndFullyCheckedGroupSkipsMatch() {
         Set<Long> checked = new HashSet<>(Arrays.asList(1L, 2L, 3L, 4L, 5L, 6L));
         List<LessonPlan.Step> steps = LessonPlan.build(questions(10), checked);
-        // 6 câu đã chấm chỉ còn bước câu hỏi, 4 từ mới có giới thiệu, nhóm đầu không ghép lại
-        assertEquals(6 + 4 * 2 + 1, steps.size());
-        for (int i = 0; i < 5; i++) assertEquals(LessonPlan.QUESTION, steps.get(i).type);
+        assertEquals(10 + 1, steps.size());
+        for (int i = 0; i < 10; i++) assertEquals(LessonPlan.QUESTION, steps.get(i).type);
+        assertEquals(LessonPlan.MATCH, steps.get(10).type);
     }
 
     @Test

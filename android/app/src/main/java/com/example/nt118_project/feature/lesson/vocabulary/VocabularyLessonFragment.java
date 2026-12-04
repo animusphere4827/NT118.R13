@@ -143,8 +143,12 @@ public final class VocabularyLessonFragment extends Fragment {
         bar.setProgressCompat(model.steps.isEmpty() ? 0 : model.frontier * 100 / model.steps.size(), true);
         title.setVisibility(View.GONE);
         body.setVisibility(View.GONE);
-        arrow(view.findViewById(R.id.vocabPrevArrow), model.stepIndex > 0, model::previousStep);
-        arrow(view.findViewById(R.id.vocabNextArrow), model.stepIndex < model.frontier, model::nextVisited);
+        // Chỉ có mũi tên lùi: đi tiếp luôn bằng nút ở đáy nên bỏ mũi tên sang phải cho khỏi trùng việc
+        View back = view.findViewById(R.id.vocabPrevArrow);
+        back.setVisibility(model.canGoBack() ? View.VISIBLE : View.INVISIBLE);
+        back.setEnabled(true);
+        back.setAlpha(1f);
+        back.setOnClickListener(v -> model.previousStep());
 
         if (step.type == LessonPlan.INTRO) {
             progress.setText(getString(R.string.vocab_new_word, step.question + 1, total, session.batch_number, session.total_batches));
@@ -173,8 +177,8 @@ public final class VocabularyLessonFragment extends Fragment {
         view.findViewById(R.id.vocabSpeak).setOnClickListener(v -> speaker.speak(word.word));
         view.findViewById(R.id.vocabSpeak).setVisibility(View.VISIBLE);
         speakOnce("intro:" + word.id, word.word);
-        action.setText(R.string.vocab_intro_next);
-        action.setOnClickListener(v -> model.advance());
+        action.setText(model.nextIsCheck() ? R.string.vocab_intro_check : R.string.vocab_intro_next);
+        action.setOnClickListener(v -> { if (model.atFrontier()) model.advance(); else model.nextVisited(); });
     }
 
     /** Câu hỏi của một từ: chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa; Kiểm tra rồi Tiếp tục. */

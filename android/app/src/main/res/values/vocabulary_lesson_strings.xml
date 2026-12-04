@@ -79,9 +79,10 @@
     <string name="vocab_new_word">Từ mới %1$d/%2$d · Lượt %3$d/%4$d</string>
     <string name="vocab_step_count">Từ %1$d/%2$d · Lượt %3$d/%4$d</string>
     <string name="vocab_batch_title">Lượt %1$d/%2$d · %3$d từ mới</string>
-    <string name="vocab_batch_body">Mỗi từ: xem từ mới rồi trả lời ngay một câu (chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa). Cứ 5 từ có một bài ghép cặp để ôn. Cần đúng ít nhất %1$d%% để qua lượt.</string>
+    <string name="vocab_batch_body">Xem lần lượt hết các từ mới của lượt (từ, phát âm, nghĩa, ví dụ), sau đó kiểm tra từng từ bằng câu chọn từ, nghe rồi xếp chữ hoặc xếp chữ theo nghĩa. Cứ 5 câu có một bài ghép cặp để ôn. Cần đúng ít nhất %1$d%% để qua lượt.</string>
     <string name="vocab_batch_start">Bắt đầu lượt học</string>
-    <string name="vocab_intro_next">Đã hiểu, kiểm tra từ này</string>
+    <string name="vocab_intro_next">Từ tiếp theo</string>
+    <string name="vocab_intro_check">Đã xem hết, bắt đầu kiểm tra</string>
     <string name="vocab_option_desc">Phương án %1$s</string>
     <string name="vocab_feedback_correct_choice">Đáp án đúng: %1$s · Bạn chọn: %2$s</string>
     <string name="vocab_continue_match">Tiếp tục</string>

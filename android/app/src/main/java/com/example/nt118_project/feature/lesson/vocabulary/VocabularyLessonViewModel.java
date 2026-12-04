@@ -192,8 +192,20 @@ public final class VocabularyLessonViewModel extends ViewModel {
 
     // ---------- Điều hướng ----------
 
+    /** Lùi lại bước trước; đang kiểm tra thì không lùi về thẻ giới thiệu (sẽ lộ nghĩa và đáp án). */
+    public boolean canGoBack() {
+        LessonPlan.Step step = currentStep();
+        if (busy || step == null || stepIndex <= 0) return false;
+        return step.type == LessonPlan.INTRO || steps.get(stepIndex - 1).type != LessonPlan.INTRO;
+    }
+
+    /** Bước kế là câu hỏi đầu tiên: hết phần học, sang phần kiểm tra. */
+    public boolean nextIsCheck() {
+        return stepIndex + 1 < steps.size() && steps.get(stepIndex + 1).type != LessonPlan.INTRO;
+    }
+
     public void previousStep() {
-        if (!busy && stepIndex > 0) { stepIndex--; error = null; clearMatchSelection(); changed(); }
+        if (canGoBack()) { stepIndex--; error = null; clearMatchSelection(); changed(); }
     }
 
     public void nextVisited() {

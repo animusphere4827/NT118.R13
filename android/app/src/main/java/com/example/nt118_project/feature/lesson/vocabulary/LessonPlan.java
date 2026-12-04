@@ -8,8 +8,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Lập kế hoạch một lượt học kiểu Duolingo: mỗi từ được giới thiệu rồi hỏi ngay, cứ 5 từ có một bài ghép cặp
- * để ôn lại. Dạng câu hỏi xoay vòng chọn từ, nghe rồi xếp chữ, xếp chữ theo nghĩa. Mọi lựa chọn đều suy ra
+ * Lập kế hoạch một lượt học: xem hết loạt từ mới (từ, nghĩa, ví dụ) trước, rồi mới kiểm tra từng từ;
+ * cứ 5 câu có một bài ghép cặp để ôn lại. Dạng câu hỏi xoay vòng chọn từ, nghe rồi xếp chữ, xếp chữ theo nghĩa. Mọi lựa chọn đều suy ra
  * từ mã lượt kiểm tra nên mở lại app vẫn ra đúng như cũ. Server chỉ chấm đáp án là chuỗi từ tiếng Anh.
  */
 public final class LessonPlan {
@@ -35,14 +35,18 @@ public final class LessonPlan {
         }
     }
 
-    /** Từ đã kiểm tra thì không giới thiệu lại; nhóm đã kiểm tra hết thì không ghép lại. */
+    /**
+     * Phần học (thẻ giới thiệu mọi từ) chỉ có khi chưa kiểm tra từ nào; đang kiểm tra dở thì vào thẳng câu kế tiếp.
+     * Nhóm đã kiểm tra hết thì không ghép lại.
+     */
     public static List<Step> build(List<VocabularySession.Question> questions, Set<Long> checked) {
         List<Step> steps = new ArrayList<>();
         if (questions == null) return steps;
+        if (checked.isEmpty()) {
+            for (int i = 0; i < questions.size(); i++) steps.add(new Step(INTRO, i, Collections.emptyList()));
+        }
         int groupStart = 0;
         for (int i = 0; i < questions.size(); i++) {
-            long id = questions.get(i).vocabulary_id;
-            if (!checked.contains(id)) steps.add(new Step(INTRO, i, Collections.emptyList()));
             steps.add(new Step(QUESTION, i, Collections.emptyList()));
             boolean groupEnd = (i + 1) % GROUP == 0 || i == questions.size() - 1;
             if (groupEnd) {
