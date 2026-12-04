@@ -115,4 +115,11 @@
     <string name="assess_selected_question">Ôn câu đã chọn</string>
     <string name="assess_selected_question_missing">Không tìm thấy câu này trong bài đã nộp.</string>
     <string name="assess_back_mistakes">Về sổ câu sai</string>
+    <string name="assess_block_prev">10 câu trước</string>
+    <string name="assess_block_next">10 câu sau</string>
+    <string name="assess_legend_short">%1$d câu trống · %2$d câu đánh dấu</string>
+    <string name="assess_timer_desc">Còn %1$s</string>
+    <string name="assess_go_question">Tới câu %1$d</string>
+    <string name="match_left_label">Từ</string>
+    <string name="match_right_label">Nghĩa</string>
 </resources>

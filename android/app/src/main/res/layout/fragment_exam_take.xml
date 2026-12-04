@@ -50,6 +50,21 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 style="@style/Text.Title" />
+            <TextView
+                android:id="@+id/txtTimer"
+                style="@style/Text.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_field"
+                android:drawableStart="@drawable/ic_clock"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/app_text_secondary"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:textStyle="bold"
+                android:accessibilityLiveRegion="none" />
             <ImageButton
                 android:id="@+id/btnFlag"
                 style="@style/IconButton"
@@ -147,12 +162,9 @@
                     android:layout_marginTop="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackground">
+                    android:gravity="center_vertical">
                     <TextView
                         android:id="@+id/txtBlock"
                         android:textStyle="bold"
@@ -160,18 +172,31 @@
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         style="@style/Text.Body" />
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="@color/app_text_secondary"
-                        android:importantForAccessibility="no" />
+                    <ImageButton
+                        android:id="@+id/btnBlockPrev"
+                        style="@style/IconButton"
+                        android:src="@drawable/ic_chevron_left"
+                        app:tint="@color/app_primary"
+                        android:contentDescription="@string/assess_block_prev" />
+                    <ImageButton
+                        android:id="@+id/btnBlockNext"
+                        style="@style/IconButton"
+                        android:src="@drawable/ic_chevron_right_bold"
+                        app:tint="@color/app_primary"
+                        android:contentDescription="@string/assess_block_next" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/gridBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+                <TextView
+                    android:id="@+id/txtLegend"
+                    android:layout_marginTop="10dp"
+                    android:layout_width="match_parent"
+                    android:gravity="center"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Caption" />
                 <LinearLayout
                     android:layout_marginTop="8dp"
                     android:layout_width="match_parent"
@@ -187,13 +212,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/assess_prev"
                         style="@style/Text.Link" />
-                    <TextView
-                        android:id="@+id/txtLegend"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Caption" />
+                    <Space
+                        android:layout_width="8dp"
+                        android:layout_height="1dp" />
                     <TextView
                         android:id="@+id/btnNext"
                         android:layout_width="0dp"

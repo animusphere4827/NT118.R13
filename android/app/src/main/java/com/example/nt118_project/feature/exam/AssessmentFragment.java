@@ -1,6 +1,7 @@
 package com.example.nt118_project.feature.exam;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,7 +36,6 @@ import com.example.nt118_project.databinding.FragmentQuizMatchBinding;
 import com.example.nt118_project.databinding.FragmentQuizOrderBinding;
 import com.example.nt118_project.databinding.FragmentQuizPart5Binding;
 import com.example.nt118_project.databinding.ItemExamOptionBinding;
-import com.example.nt118_project.databinding.ItemQuizMatchRowBinding;
 import com.example.nt118_project.databinding.ItemResultPartRowBinding;
 import com.example.nt118_project.databinding.ItemReviewQuestionBinding;
 import com.example.nt118_project.databinding.LayoutQuizFeedbackBinding;
@@ -67,6 +67,8 @@ public final class AssessmentFragment extends Fragment {
 
     private static final int BLOCK = 10;
     private static final int PER_ROW = 5;
+    /** Nhóm câu đang xem trên lưới (-1: theo câu hiện tại), nhóm vừa vẽ và câu hiện tại lần vẽ trước. */
+    private int viewBlock = -1, shownBlock, lastIndex = -1;
 
     private AssessmentViewModel model;
     private FrameLayout host;
@@ -92,7 +94,8 @@ public final class AssessmentFragment extends Fragment {
             if (host == null) return;
             TextView title = timerTitle();
             if (title != null && model.attemptId > 0 && !model.submitted()) {
-                title.setText(titleWithTime());
+                if (screen == Screen.TAKE) showTimer(title);
+                else title.setText(titleWithTime());
                 if (model.remaining() == 0) model.expire();
             }
             timer.postDelayed(this, 1000);
@@ -154,7 +157,7 @@ public final class AssessmentFragment extends Fragment {
         }
         boolean quiz = model.kind.equals("quiz");
         dismissDialog();
-        dialog = new AlertDialog.Builder(requireContext())
+        dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.assess_leave_title)
                 .setMessage(quiz ? R.string.assess_leave_msg_quiz : R.string.assess_leave_msg)
                 .setPositiveButton(quiz ? R.string.assess_leave : R.string.assess_leave_ok, (d, w) -> {
@@ -193,15 +196,18 @@ public final class AssessmentFragment extends Fragment {
         if (!blank.isEmpty()) message.append(gap).append(getString(R.string.assess_submit_blank, list(blank)));
         if (!flagged.isEmpty()) message.append(gap).append(getString(R.string.assess_submit_flagged, list(flagged)));
         dismissDialog();
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.assess_submit_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.exam_take_16, (d, w) -> model.finish())
-                .setNegativeButton(R.string.assess_check_again, null);
+                .setNegativeButton(R.string.assess_continue, null);
         if (!blank.isEmpty() || !flagged.isEmpty()) {
-            int target = (!flagged.isEmpty() ? flagged.get(0) : blank.get(0)) - 1;
-            builder.setNeutralButton(!flagged.isEmpty() ? R.string.assess_go_flagged : R.string.assess_go_blank,
-                    (d, w) -> model.move(target));
+            // Nút ngắn "Tới câu N" để ba nút nằm trên một hàng, không bị xếp chồng
+            int number = !flagged.isEmpty() ? flagged.get(0) : blank.get(0);
+            builder.setNeutralButton(getString(R.string.assess_go_question, number), (d, w) -> {
+                viewBlock = -1;
+                model.move(number - 1);
+            });
         }
         dialog = builder.show();
     }
@@ -234,7 +240,7 @@ public final class AssessmentFragment extends Fragment {
         if (conflictShown) return;
         conflictShown = true;
         dismissDialog();
-        dialog = new AlertDialog.Builder(requireContext())
+        dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.assess_conflict_title)
                 .setMessage(R.string.assess_conflict_msg)
                 .setCancelable(false)
@@ -305,7 +311,8 @@ public final class AssessmentFragment extends Fragment {
                 b.btnBack.setOnClickListener(v -> back());
                 b.btnFlag.setOnClickListener(v -> model.choose(nullable(value(current(), "selected_label")),
                         !yes(current(), "marked_for_review")));
-                b.btnBlock.setOnClickListener(v -> jump());
+                b.btnBlockPrev.setOnClickListener(v -> { viewBlock = Math.max(0, shownBlock - 1); render(); });
+                b.btnBlockNext.setOnClickListener(v -> { viewBlock = shownBlock + 1; render(); });
                 b.btnPrev.setOnClickListener(v -> model.move(model.index - 1));
                 b.btnNext.setOnClickListener(v -> model.move(model.index + 1));
                 b.btnSubmit.setOnClickListener(v -> confirmSubmit());
@@ -429,7 +436,8 @@ public final class AssessmentFragment extends Fragment {
         int total = questions.size();
         int answered = answeredCount();
         boolean locked = model.loading || model.submitting;
-        b.txtTitle.setText(titleWithTime());
+        b.txtTitle.setText(value(model.attempt(), "content_title"));
+        showTimer(b.txtTimer);
         boolean flagged = yes(q, "marked_for_review");
         b.btnFlag.setColorFilter(ContextCompat.getColor(requireContext(),
                 flagged ? R.color.path_orange : R.color.app_text_secondary));
@@ -459,7 +467,17 @@ public final class AssessmentFragment extends Fragment {
                     yes(q, "marked_for_review")));
         }
 
-        int block = model.index / BLOCK;
+        // Nhóm 10 câu đang xem: theo câu hiện tại, trừ khi người dùng vừa lật sang nhóm khác bằng mũi tên
+        if (model.index != lastIndex) { viewBlock = -1; lastIndex = model.index; }
+        int blocks = Math.max(1, (total + BLOCK - 1) / BLOCK);
+        int block = Math.min(viewBlock >= 0 ? viewBlock : model.index / BLOCK, blocks - 1);
+        shownBlock = block;
+        b.btnBlockPrev.setVisibility(blocks > 1 ? View.VISIBLE : View.GONE);
+        b.btnBlockNext.setVisibility(blocks > 1 ? View.VISIBLE : View.GONE);
+        b.btnBlockPrev.setEnabled(block > 0);
+        b.btnBlockPrev.setAlpha(block > 0 ? 1f : 0.35f);
+        b.btnBlockNext.setEnabled(block + 1 < blocks);
+        b.btnBlockNext.setAlpha(block + 1 < blocks ? 1f : 0.35f);
         int first = block * BLOCK;
         int last = Math.min(total, first + BLOCK);
         b.txtBlock.setText(getString(R.string.assess_block, first + 1, last, total));
@@ -506,7 +524,7 @@ public final class AssessmentFragment extends Fragment {
         }
         b.btnPrev.setVisibility(model.index > 0 ? View.VISIBLE : View.INVISIBLE);
         b.btnNext.setVisibility(model.index + 1 < total ? View.VISIBLE : View.INVISIBLE);
-        b.txtLegend.setText(getString(R.string.assess_legend, model.index + 1, total - answered, numbers(true).size()));
+        b.txtLegend.setText(getString(R.string.assess_legend_short, total - answered, numbers(true).size()));
         b.btnSubmit.setText(model.submitting ? R.string.assess_submitting : R.string.exam_take_16);
         b.btnSubmit.setEnabled(!locked);
     }
@@ -535,24 +553,6 @@ public final class AssessmentFragment extends Fragment {
             content.setTypeface(android.graphics.Typeface.SERIF);
             box.addView(content);
         }
-    }
-
-    private void jump() {
-        JsonArray questions = model.questions();
-        String[] names = new String[questions.size()];
-        for (int i = 0; i < questions.size(); i++) {
-            JsonObject q = questions.get(i).getAsJsonObject();
-            String name = value(q, "selected_label").isEmpty()
-                    ? getString(R.string.assess_cell_desc, i + 1)
-                    : getString(R.string.assess_jump_answered, i + 1);
-            names[i] = yes(q, "marked_for_review") ? getString(R.string.assess_jump_marked, name) : name;
-        }
-        dismissDialog();
-        dialog = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.assess_jump_title)
-                .setItems(names, (d, which) -> model.move(which))
-                .setNegativeButton(R.string.assess_close, null)
-                .show();
     }
 
     // ---------- Quiz ----------
@@ -634,35 +634,34 @@ public final class AssessmentFragment extends Fragment {
         List<String[]> pairs = answered ? pairsOf(q.get("answer")) : pairsOf(model.quizDraft());
         JsonObject solution = answered ? q.getAsJsonObject("feedback").getAsJsonObject("correct_answer") : null;
 
-        b.matchRows.removeAllViews();
-        int count = Math.max(left.size(), right.size());
-        for (int i = 0; i < count; i++) {
-            ItemQuizMatchRowBinding row = ItemQuizMatchRowBinding.inflate(getLayoutInflater(), b.matchRows, true);
-            if (i < left.size()) {
-                JsonObject item = left.get(i).getAsJsonObject();
-                String id = value(item, "id");
-                int pair = pairIndex(pairs, id, 0);
-                row.txtLeft.setText(pair < 0 ? value(item, "text") : getString(R.string.assess_pair_prefix, pair + 1, value(item, "text")));
-                if (answered) {
-                    boolean ok = pair >= 0 && pairs.get(pair)[1].equals(expectedRight(solution, id));
-                    row.txtLeft.setBackgroundResource(ok ? R.drawable.bg_option_correct : R.drawable.bg_option_wrong);
-                } else {
-                    row.txtLeft.setSelected(id.equals(pendingLeft) || pair >= 0);
-                    row.txtLeft.setOnClickListener(v -> tapLeft(id));
-                }
+        // Hai cột tách rời: từ bên trái, nghĩa bên phải; ô mỗi cột cao theo nội dung của mình
+        com.example.nt118_project.core.ui.MatchColumns columns = new com.example.nt118_project.core.ui.MatchColumns(
+                b.matchRows, getString(R.string.match_left_label), getString(R.string.match_right_label));
+        for (int i = 0; i < left.size(); i++) {
+            JsonObject item = left.get(i).getAsJsonObject();
+            String id = value(item, "id");
+            int pair = pairIndex(pairs, id, 0);
+            TextView cell = columns.cell(columns.left);
+            cell.setTypeface(android.graphics.Typeface.SERIF);
+            cell.setText(pair < 0 ? value(item, "text") : getString(R.string.assess_pair_prefix, pair + 1, value(item, "text")));
+            if (answered) {
+                boolean ok = pair >= 0 && pairs.get(pair)[1].equals(expectedRight(solution, id));
+                cell.setBackgroundResource(ok ? R.drawable.bg_option_correct : R.drawable.bg_option_wrong);
+                cell.setClickable(false);
             } else {
-                row.txtLeft.setVisibility(View.INVISIBLE);
+                cell.setSelected(id.equals(pendingLeft) || pair >= 0);
+                cell.setOnClickListener(v -> tapLeft(id));
             }
-            if (i < right.size()) {
-                JsonObject item = right.get(i).getAsJsonObject();
-                String id = value(item, "id");
-                int pair = pairIndex(pairs, id, 1);
-                row.txtRight.setText(pair < 0 ? value(item, "text") : getString(R.string.assess_pair_prefix, pair + 1, value(item, "text")));
-                row.txtRight.setSelected(!answered && pair >= 0);
-                if (!answered) row.txtRight.setOnClickListener(v -> tapRight(id));
-            } else {
-                row.txtRight.setVisibility(View.INVISIBLE);
-            }
+        }
+        for (int i = 0; i < right.size(); i++) {
+            JsonObject item = right.get(i).getAsJsonObject();
+            String id = value(item, "id");
+            int pair = pairIndex(pairs, id, 1);
+            TextView cell = columns.cell(columns.right);
+            cell.setText(pair < 0 ? value(item, "text") : getString(R.string.assess_pair_prefix, pair + 1, value(item, "text")));
+            cell.setSelected(!answered && pair >= 0);
+            if (!answered) cell.setOnClickListener(v -> tapRight(id));
+            else cell.setClickable(false);
         }
         b.txtPaired.setText(getString(R.string.assess_paired, pairs.size(), left.size()));
         bindFeedback(b.feedback, q);
@@ -1082,12 +1081,23 @@ public final class AssessmentFragment extends Fragment {
     private TextView timerTitle() {
         if (screen == null || binding == null) return null;
         switch (screen) {
-            case TAKE: return ((FragmentExamTakeBinding) binding).txtTitle;
+            case TAKE: return ((FragmentExamTakeBinding) binding).txtTimer;
             case FILL: return ((FragmentQuizPart5Binding) binding).header.txtTitle;
             case MATCH: return ((FragmentQuizMatchBinding) binding).header.txtTitle;
             case ORDER: return ((FragmentQuizOrderBinding) binding).header.txtTitle;
             default: return null;
         }
+    }
+
+    /** Đồng hồ riêng ở góc phải để tiêu đề dài không che mất thời gian; dưới 5 phút chuyển đỏ. */
+    private void showTimer(TextView timer) {
+        long seconds = AttemptDraft.displaySeconds(model.remaining());
+        String clock = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
+        timer.setText(clock);
+        timer.setContentDescription(getString(R.string.assess_timer_desc, clock));
+        int color = ContextCompat.getColor(requireContext(), seconds < 300 ? R.color.app_error : R.color.app_text);
+        timer.setTextColor(color);
+        timer.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
     }
 
     private String titleWithTime() {
