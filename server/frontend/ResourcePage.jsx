@@ -6,9 +6,8 @@ import {Dialog} from './Dialog.jsx';
 import {RecordDetails} from './RecordDetails.jsx';
 import {BroadcastDialog} from './BroadcastDialog.jsx';
 import {RelationSelect} from './RelationSelect.jsx';
+import {cellValue,historyColumns} from './table-values.js';
 
-const display=value=>value===null||value===undefined?'—':typeof value==='boolean'?(value?'Có':'Không'):typeof value==='object'?JSON.stringify(value):String(value);
-const cellValue=(column,value)=>column==='test_format'?(value==='FULL'?'Đề đầy đủ':'Đề mini'):column==='time_limit'?value/60+' phút':display(value);
 const caption=row=>row.word||row.title||row.prompt||row.name||row.full_name||row.question_text||row.front_text||'#'+row.id;
 
 export function ResourcePage({resource,meta,readonly,listColumns={},columnNames={},labels={}}) {
@@ -39,10 +38,10 @@ export function ResourcePage({resource,meta,readonly,listColumns={},columnNames=
     finally{setDeleting(null);}
   }
   const title=resource==='question_groups'?'Bài đọc Reading':meta?.label||labels[resource];
-  const extraNames={passage_count:'Đoạn văn',question_count:'Số câu',is_published:'Có câu xuất bản',part_id:'Part',test_format:'Loại đề'};
+  const extraNames={passage_count:'Đoạn văn',question_count:'Số câu',is_published:'Có câu xuất bản',part_id:'Part',test_format:'Loại đề',result:'Kết quả',content_title:'Tên bài'};
   const columns=resource==='question_groups'?['id','title','part_id','passage_count','question_count','is_published']:
     ['mock_tests','practice_sets'].includes(resource)?['id','title',resource==='mock_tests'?'test_format':'part_id','time_limit','question_count','status']:
-    listColumns[resource]||(meta?['id',...meta.fields.filter(field=>field.type!=='password').map(field=>field.name).slice(0,5)]:
+    listColumns[resource]||historyColumns[resource]||(meta?['id',...meta.fields.filter(field=>field.type!=='password').map(field=>field.name).slice(0,5)]:
       data?.rows[0]?Object.keys(data.rows[0]).filter(key=>!['snapshot','password_hash'].includes(key)).slice(0,7):['id']);
   const stateField=meta?.fields.find(field=>field.name==='status');
   const relationFilter=meta?.fields.find(field=>['topic_id','group_id'].includes(field.name));
