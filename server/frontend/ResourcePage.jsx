@@ -3,6 +3,7 @@ import {api} from './api.js';
 import {Editor,choices} from './Editor.jsx';
 import {ReadingEditor,ExamEditor} from './ContentEditors.jsx';
 import {Dialog} from './Dialog.jsx';
+import {RecordDetails} from './RecordDetails.jsx';
 import {BroadcastDialog} from './BroadcastDialog.jsx';
 import {RelationSelect} from './RelationSelect.jsx';
 
@@ -95,6 +96,6 @@ export function ResourcePage({resource,meta,readonly,listColumns={},columnNames=
       setRefresh(n=>n+1);
       setNotice(count?'Đã gửi đến '+count+' học viên.':'Hiện không có học viên đang hoạt động.');
     }}/>}
-    {detail&&<Dialog title={'Chi tiết #'+detail.id} onClose={()=>setDetail(null)}><pre>{JSON.stringify(detail,null,2)}</pre></Dialog>}
+    {detail&&<Dialog title={'Chi tiết #'+detail.id} onClose={()=>setDetail(null)}><RecordDetails resource={resource} record={detail}/></Dialog>}
   </>;
 }
