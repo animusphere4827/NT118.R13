@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {api} from './api.js';
 import {Dialog} from './Dialog.jsx';
 import {RelationSelect} from './RelationSelect.jsx';
+import {QuizFields} from './QuizFields.jsx';
 
 export const choices={
   quizType:[['FILL_BLANK','Điền khuyết'],['MATCH','Nối cặp'],['ORDER','Sắp xếp câu']],
@@ -13,15 +14,12 @@ export const choices={
   passageType:[['EMAIL','Email'],['LETTER','Thư'],['MEMO','Bản ghi nhớ'],['NOTICE','Thông báo'],['ADVERTISEMENT','Quảng cáo'],['ARTICLE','Bài báo'],['FORM','Biểu mẫu'],['SCHEDULE','Lịch trình'],['INVOICE','Hóa đơn'],['CHAT','Tin nhắn'],['WEB_PAGE','Trang web'],['REVIEW','Đánh giá'],['OTHER','Khác']],
   questionType:[['WORD_FORM','Từ loại'],['VERB_TENSE','Thì động từ'],['PREPOSITION','Giới từ'],['CONJUNCTION','Liên từ'],['PRONOUN','Đại từ'],['VOCABULARY','Từ vựng'],['COLLOCATION','Collocation'],['SENTENCE_INSERTION','Điền câu'],['MAIN_IDEA','Ý chính'],['DETAIL','Chi tiết'],['INFERENCE','Suy luận'],['VOCAB_IN_CONTEXT','Từ trong ngữ cảnh'],['NOT_TRUE','NOT true'],['PURPOSE','Mục đích'],['OTHER','Khác']]
 };
-// Mẫu JSON cho từng dạng quiz, điền sẵn khi tạo câu mới hoặc đổi dạng câu
 const quizTemplates={
   FILL_BLANK:{payload:{text:'Please submit the report _____ Friday.'},solution:{answers:['by']}},
   MATCH:{payload:{left:[{id:'l1',text:'invoice'},{id:'l2',text:'deadline'}],right:[{id:'r1',text:'hóa đơn'},{id:'r2',text:'hạn chót'}]},
     solution:{pairs:[{left_id:'l1',right_id:'r1'},{left_id:'l2',right_id:'r2'}]}},
   ORDER:{payload:{tokens:[{id:'t1',text:'The meeting'},{id:'t2',text:'starts'},{id:'t3',text:'at nine'}]},solution:{order:['t1','t2','t3']}}
 };
-const quizHints={payload:'FILL_BLANK: {"text": "... _____ ..."} · MATCH: {"left": [{"id","text"}], "right": [...]} · ORDER: {"tokens": [{"id","text"}]}',
-  solution:'FILL_BLANK: {"answers": ["đáp án"]} · MATCH: {"pairs": [{"left_id","right_id"}]} · ORDER: {"order": ["t1","t2"]}'};
 const lessonContent={VOCABULARY:'vocabulary_topic_id',GRAMMAR:'grammar_lesson_id',PRACTICE_PART5:'practice_set_id',READING:'reading_group_id',MOCK_TEST:'mock_test_id'};
 const pretty=value=>JSON.stringify(value,null,2);
 export const emptyOptions=()=>[...'ABCD'].map((label,index)=>({label,option_text:'',is_correct:index===0}));
@@ -68,10 +66,11 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
     onClose();
   }
   function set(name,value) {
+    if(resource==='quiz_questions'&&name==='type'&&value!==values.type&&
+      !window.confirm('Đổi dạng câu sẽ thay nội dung và đáp án hiện tại bằng mẫu của dạng mới. Tiếp tục?'))return;
     setValues(current=>{
       const next={...current,[name]:value,...(resource==='questions'&&name==='part_id'?{group_id:null}:{})};
-      // Câu quiz mới: đổi dạng câu thì thay mẫu JSON tương ứng
-      if(resource==='quiz_questions'&&name==='type'&&!record&&quizTemplates[value]){next.payload=pretty(quizTemplates[value].payload);next.solution=pretty(quizTemplates[value].solution);}
+      if(resource==='quiz_questions'&&name==='type'&&quizTemplates[value]){next.payload=pretty(quizTemplates[value].payload);next.solution=pretty(quizTemplates[value].solution);}
       // Bài lộ trình: đổi loại bài thì bỏ nội dung của loại cũ
       if(resource==='course_lessons'&&name==='type')for(const column of Object.values(lessonContent))if(column!==lessonContent[value])next[column]=null;
       return next;
@@ -97,14 +96,14 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
     {loading?<p className="editor-note">Đang tải…</p>:loadError?<div className="editor-note"><p role="alert" className="error">{loadError}</p><button onClick={()=>setRetry(n=>n+1)}>Tải lại</button></div>:
       <form onSubmit={save}>
         <fieldset disabled={saving} className="editor-fields"><div className="form-grid">
-          {meta.fields.filter(field=>!(resource==='questions'&&field.name==='group_id'&&Number(values.part_id)===5))
+          {meta.fields.filter(field=>!(resource==='quiz_questions'&&['payload','solution'].includes(field.name))).filter(field=>!(resource==='questions'&&field.name==='group_id'&&Number(values.part_id)===5))
             .filter(field=>!(resource==='course_lessons'&&Object.values(lessonContent).includes(field.name)&&lessonContent[values.type]!==field.name)).map(field=>{
             const attributes={required:field.required || (resource==='users'&&field.name==='password'&&!record),maxLength:field.maxLength,min:field.min,max:field.max};
             const value=values[field.name]??'';
             const linked={...field,...(field.name==='group_id'&&resource==='questions'?{filters:{part_id:values.part_id}}:{})};
             return <label key={field.name} className={['textarea','json'].includes(field.type)?'wide':''}>{field.label}{attributes.required&&<span className="required-mark"> *</span>}
               {field.type==='json'?<><textarea required spellCheck={false} className="json-input" rows={7} value={value} onChange={event=>set(field.name,event.target.value)}/>
-                {quizHints[field.name]&&<small className="field-hint">{quizHints[field.name]}</small>}</>:
+</>:
                 field.type==='textarea'?<textarea {...attributes} rows={field.name==='content'?7:3} value={value} onChange={event=>set(field.name,event.target.value)}/>:
                 field.type==='relation'?<RelationSelect field={linked} value={values[field.name]} onChange={value=>set(field.name,value)}/>:
                 field.type==='boolean'?<input type="checkbox" checked={Boolean(value)} onChange={event=>set(field.name,event.target.checked)}/>:
@@ -114,6 +113,9 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
                   onChange={event=>set(field.name,field.type==='number'&&event.target.value!==''?Number(event.target.value):event.target.value)}/>}
             </label>;
           })}
+          {resource==='quiz_questions'&&<QuizFields type={values.type}
+            payload={JSON.parse(values.payload)} solution={JSON.parse(values.solution)}
+            onChange={(payload,solution)=>setValues(current=>({...current,payload:pretty(payload),solution:pretty(solution)}))}/>}
         </div>{resource==='questions'&&<QuestionOptions name="correct-option" value={options} onChange={setOptions}/>}</fieldset>
         {error&&<div role="alert" className="error">{error}</div>}
         <div className="modal-footer"><button type="button" className="secondary" disabled={saving} onClick={close}>Hủy</button>
