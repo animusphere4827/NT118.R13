@@ -1,8 +1,9 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {api} from './api.js';
 import {Dialog} from './Dialog.jsx';
 import {RelationSelect} from './RelationSelect.jsx';
 import {QuizFields} from './QuizFields.jsx';
+import {createQuizDraft,changeQuizType} from './quiz-drafts.js';
 
 export const choices={
   quizType:[['FILL_BLANK','Điền khuyết'],['MATCH','Nối cặp'],['ORDER','Sắp xếp câu']],
@@ -13,12 +14,6 @@ export const choices={
   notificationType:[['SYSTEM','Hệ thống'],['STUDY_REMINDER','Nhắc học'],['NEW_CONTENT','Nội dung mới'],['RESULT','Kết quả'],['ACHIEVEMENT','Thành tựu']],
   passageType:[['EMAIL','Email'],['LETTER','Thư'],['MEMO','Bản ghi nhớ'],['NOTICE','Thông báo'],['ADVERTISEMENT','Quảng cáo'],['ARTICLE','Bài báo'],['FORM','Biểu mẫu'],['SCHEDULE','Lịch trình'],['INVOICE','Hóa đơn'],['CHAT','Tin nhắn'],['WEB_PAGE','Trang web'],['REVIEW','Đánh giá'],['OTHER','Khác']],
   questionType:[['WORD_FORM','Từ loại'],['VERB_TENSE','Thì động từ'],['PREPOSITION','Giới từ'],['CONJUNCTION','Liên từ'],['PRONOUN','Đại từ'],['VOCABULARY','Từ vựng'],['COLLOCATION','Collocation'],['SENTENCE_INSERTION','Điền câu'],['MAIN_IDEA','Ý chính'],['DETAIL','Chi tiết'],['INFERENCE','Suy luận'],['VOCAB_IN_CONTEXT','Từ trong ngữ cảnh'],['NOT_TRUE','NOT true'],['PURPOSE','Mục đích'],['OTHER','Khác']]
-};
-const quizTemplates={
-  FILL_BLANK:{payload:{text:'Please submit the report _____ Friday.'},solution:{answers:['by']}},
-  MATCH:{payload:{left:[{id:'l1',text:'invoice'},{id:'l2',text:'deadline'}],right:[{id:'r1',text:'hóa đơn'},{id:'r2',text:'hạn chót'}]},
-    solution:{pairs:[{left_id:'l1',right_id:'r1'},{left_id:'l2',right_id:'r2'}]}},
-  ORDER:{payload:{tokens:[{id:'t1',text:'The meeting'},{id:'t2',text:'starts'},{id:'t3',text:'at nine'}]},solution:{order:['t1','t2','t3']}}
 };
 const lessonContent={VOCABULARY:'vocabulary_topic_id',GRAMMAR:'grammar_lesson_id',PRACTICE_PART5:'practice_set_id',READING:'reading_group_id',MOCK_TEST:'mock_test_id'};
 const pretty=value=>JSON.stringify(value,null,2);
@@ -39,6 +34,7 @@ export function QuestionOptions({value,onChange,name}) {
   </fieldset>;
 }
 export function Editor({resource,meta,record,onClose,onSaved}) {
+  const quizDrafts=useRef({});
   const [values,setValues]=useState({}),[options,setOptions]=useState(emptyOptions);
   const [initial,setInitial]=useState(''),[version,setVersion]=useState('');
   const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[loadError,setLoadError]=useState(''),[error,setError]=useState(''),[retry,setRetry]=useState(0);
@@ -52,9 +48,9 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
           (field.type==='boolean'?false:choices[field.type]?choices[field.type][0][0]:field.type==='number'?1:field.nullable?null:'')]));
         if(resource==='users'){init.password='';if(!record)init.target_score=300;}
         for(const field of meta.fields)if(field.type==='json')init[field.name]=data[field.name]?pretty(data[field.name]):'';
-        if(resource==='quiz_questions'&&!record){const sample=quizTemplates[init.type]||quizTemplates.FILL_BLANK;init.payload=pretty(sample.payload);init.solution=pretty(sample.solution);}
+        if(resource==='quiz_questions'&&!record)Object.assign(init,createQuizDraft(init.type));
         const answers=data.options||emptyOptions();
-        if(live){setValues(init);setOptions(answers);setVersion(data.edit_version||'');setInitial(JSON.stringify([init,answers]));}
+        if(live){quizDrafts.current={};setValues(init);setOptions(answers);setVersion(data.edit_version||'');setInitial(JSON.stringify([init,answers]));}
       } catch(error){if(live)setLoadError(error.message);}
       finally{if(live)setLoading(false);}
     }
@@ -66,11 +62,19 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
     onClose();
   }
   function set(name,value) {
-    if(resource==='quiz_questions'&&name==='type'&&value!==values.type&&
-      !window.confirm('Đổi dạng câu sẽ thay nội dung và đáp án hiện tại bằng mẫu của dạng mới. Tiếp tục?'))return;
+    if(resource==='quiz_questions'&&name==='type') {
+      if(value===values.type)return;
+      const label=choices.quizType.find(([type])=>type===value)[1];
+      if(!window.confirm('Đổi sang '+label+'? Nội dung và đáp án của dạng hiện tại có thể không phù hợp. Form sẽ mở bản nháp của dạng đã chọn hoặc để trống nếu chưa nhập. Bạn cần hoàn thiện và kiểm tra trước khi lưu. Bản nháp dạng hiện tại được giữ đến khi đóng form.')) {
+        setValues(current=>({...current}));
+        return;
+      }
+      setError('');
+      setValues(changeQuizType(values,value,quizDrafts.current));
+      return;
+    }
     setValues(current=>{
       const next={...current,[name]:value,...(resource==='questions'&&name==='part_id'?{group_id:null}:{})};
-      if(resource==='quiz_questions'&&name==='type'&&quizTemplates[value]){next.payload=pretty(quizTemplates[value].payload);next.solution=pretty(quizTemplates[value].solution);}
       // Bài lộ trình: đổi loại bài thì bỏ nội dung của loại cũ
       if(resource==='course_lessons'&&name==='type')for(const column of Object.values(lessonContent))if(column!==lessonContent[value])next[column]=null;
       return next;
@@ -113,7 +117,7 @@ export function Editor({resource,meta,record,onClose,onSaved}) {
                   onChange={event=>set(field.name,field.type==='number'&&event.target.value!==''?Number(event.target.value):event.target.value)}/>}
             </label>;
           })}
-          {resource==='quiz_questions'&&<QuizFields type={values.type}
+          {resource==='quiz_questions'&&<QuizFields key={values.type} type={values.type}
             payload={JSON.parse(values.payload)} solution={JSON.parse(values.solution)}
             onChange={(payload,solution)=>setValues(current=>({...current,payload:pretty(payload),solution:pretty(solution)}))}/>}
         </div>{resource==='questions'&&<QuestionOptions name="correct-option" value={options} onChange={setOptions}/>}</fieldset>
